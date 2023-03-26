@@ -8,7 +8,7 @@ from gi.repository import Adw
 
 class Notification(Adw.MessageDialog):
   def __init__(self, message, parent=None):
-    Adw.MessageDialog.__init__(self)
+    Adw.MessageDialog.__init__(self, transient_for=parent)
 
     self.set_body(message)
     self.add_response("ok", "Ok")

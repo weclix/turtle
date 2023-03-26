@@ -5,7 +5,7 @@ import turtlegit
 
 args = sys.argv
 
-usage = """Usage: turtlegit <module> [path1] [path2] ..."""
+usage = """Usage: turtlegit <module> [path1]"""
 if len(args) < 2 or args[1] == "-h":
     raise SystemExit(usage)
 
