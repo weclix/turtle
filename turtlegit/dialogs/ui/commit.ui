@@ -4,7 +4,7 @@
   <template class="CommitWindow" parent="AdwApplicationWindow">
     <property name="title"></property>
     <property name="default-width">600</property>
-    <property name="default-height">400</property>
+    <property name="default-height">540</property>
     <child>
       <object class="GtkBox">
         <property name="orientation">vertical</property>
@@ -19,6 +19,16 @@
                   <class name="suggested-action"/>
                 </style>
                 <signal name="clicked" handler="commit_clicked" />
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="refresh_button">
+                <signal name="clicked" handler="refresh_clicked" />
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">view-refresh</property>
+                  </object>
+                </child>
               </object>
             </child>
           </object>
@@ -40,9 +50,8 @@
                   <class name="boxed-list"/>
                 </style>
                 <child>
-                  <object class="AdwEntryRow">
+                  <object class="AdwEntryRow" id="message">
                     <property name="title">Message</property>
-                    <!-- <property name="subtitle">Search case-sensitive</property> -->
                   </object>
                 </child>
                 <child>
@@ -50,8 +59,9 @@
                     <property name="title">Amend</property>
                     <property name="subtitle">Amend last commit</property>
                     <child>
-                      <object class="GtkSwitch" id="whole_words">
+                      <object class="GtkSwitch" id="amend">
                         <property name="valign">center</property>
+                        <signal name="state-set" handler="amend_toggle_handler" />
                       </object>
                     </child>
                   </object>
@@ -61,8 +71,22 @@
                     <property name="title">Show unversioned</property>
                     <property name="subtitle">Show unversioned files</property>
                     <child>
-                      <object class="GtkSwitch" id="regular_expressions">
+                      <object class="GtkSwitch" id="show_unversioned">
                         <property name="valign">center</property>
+                        <property name="active">1</property>
+                        <signal name="state-set" handler="show_unversioned_toggle_handler" />
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow">
+                    <property name="title">Show ignored</property>
+                    <property name="subtitle">Show ignored files</property>
+                    <child>
+                      <object class="GtkSwitch" id="show_ignored">
+                        <property name="valign">center</property>
+                        <signal name="state-set" handler="show_ignored_toggle_handler" />
                       </object>
                     </child>
                   </object>
@@ -77,10 +101,6 @@
                     <property name="vexpand">true</property>
                     <property name="model">
                       <object class="GtkSingleSelection" id="selection_model">
-                        <!-- <property name="model">
-                          <object class="GtkSortListModel" id="sort_model">
-                          </object>
-                        </property> -->
                       </object>
                     </property>
                     <style>
@@ -109,7 +129,7 @@
                         </property>
                       </object>
                     </child>
-                    <!-- <child>
+                    <!-- <child> TODO do we want an extension column?
                       <object class="GtkColumnViewColumn">
                         <property name="title">Extension</property>
                         <property name="factory">

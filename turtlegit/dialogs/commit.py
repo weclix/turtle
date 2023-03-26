@@ -1,12 +1,15 @@
 import gi
 import os
+import pygit2
 
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gdk, GLib, Gio, GObject
 gi.require_version("Adw", "1")
 from gi.repository import Adw
 
-import pygit2
+import turtlegit
+from turtlegit.dialogs.question import Question
+from turtlegit.dialogs.notification import Notification
 
 status_map = {
   pygit2.GIT_STATUS_CURRENT: "current",
@@ -50,6 +53,11 @@ class CommitListModel(Gio.ListStore):
 class CommitWindow(Adw.ApplicationWindow):
   __gtype_name__ = "CommitWindow"
 
+  commit_button = Gtk.Template.Child()
+  amend = Gtk.Template.Child()
+  message = Gtk.Template.Child()
+  show_unversioned = Gtk.Template.Child()
+  show_ignored = Gtk.Template.Child()
   listview = Gtk.Template.Child()
   selection_model = Gtk.Template.Child()
   
@@ -57,7 +65,17 @@ class CommitWindow(Adw.ApplicationWindow):
     Adw.ApplicationWindow.__init__(self)
 
     self.repo = pygit2.Repository(path)
-    self.status = self.repo.status()
+    self.__update()
+
+  def __update(self):
+    self.commit_button.set_sensitive(False)
+
+    show_unversioned = "all"
+    if not self.show_unversioned.get_active():
+      show_unversioned = "no"
+    show_ignored = self.show_ignored.get_active()
+
+    self.status = self.repo.status(untracked_files=show_unversioned, ignored=show_ignored)
 
     self.model = CommitListModel(self.status)
     self.selection_model.set_model(self.model)
@@ -65,25 +83,76 @@ class CommitWindow(Adw.ApplicationWindow):
     for file in self.status:
       self.model.append(CommitListModelEntry(path=file, status=self.status[file]))
 
+    self.commit_button.set_sensitive(True)
+
+  def __commit(self, response=True):
+    if response:
+      message = self.message.get_text()
+      index = self.repo.index
+      count = self.model.get_n_items()
+
+      i = 0
+      total = 0
+      while i < count:
+        item = self.model.get_item(i)
+        i += 1
+        if item.selected:
+          index.add(item.path)
+          total += 1
+
+      if total > 0:
+        index.write()
+
+        try:
+          ref = self.repo.head.name
+          parents = [self.repo.head.target]
+        except:
+          ref = "HEAD"
+          parents = []
+
+        try:
+          tree = index.write_tree()
+
+          (name, mail) = turtlegit.get_author()
+          signature = pygit2.Signature(name, mail)
+          self.repo.create_commit(ref, signature, signature, message, tree, parents)
+
+          summary = "{} file(s) committed.".format(total)
+        except Exception as e:
+          summary = "Commit failed."
+      else:
+        summary = "No files committed."
+
+      notification = Notification(summary, self)
+      notification.present()
+      notification.connect("response", self.on_close)
+
+  def on_close(self, widget, response):
+    self.close()
+
   @Gtk.Template.Callback()
   def commit_clicked(self, widget):
-    index = self.repo.index
-    count = self.model.get_n_items()
-    i = 0
-    while i < count:
-      item = self.model.get_item(i)
-      i += 1
-      if item.selected:
-        index.add(item.path)
+    if len(self.message.get_text()) == 0:
+      question = Question("Empty commit message. Do you want to continue?", self.__commit, self)
+      question.present()
+    else:
+      self.__commit()
 
-    index.write()
+  @Gtk.Template.Callback()
+  def refresh_clicked(self, widget):
+    self.__update()
 
-    ref = self.repo.head.name
-    parents = [self.repo.head.target]
-    tree = index.write_tree()
-    self.repo.create_commit(ref, pygit2.Signature("test", "mail"), pygit2.Signature("test", "mail"), "asd", tree, parents)
+  @Gtk.Template.Callback()
+  def amend_toggle_handler(self, widget, state):
+    pass
 
-    self.close()
+  @Gtk.Template.Callback()
+  def show_unversioned_toggle_handler(self, widget, state):
+    self.__update()
+
+  @Gtk.Template.Callback()
+  def show_ignored_toggle_handler(self, widget, state):
+    self.__update()
 
   @Gtk.Template.Callback()
   def column_selected_setup_handler(self, factory, listitem):
@@ -100,6 +169,7 @@ class CommitWindow(Adw.ApplicationWindow):
   @Gtk.Template.Callback()
   def column_path_setup_handler(self, factory, listitem):
     label = Gtk.Label()
+    label.set_halign(Gtk.Align.START)
     listitem.set_child(label)
 
   @Gtk.Template.Callback()
