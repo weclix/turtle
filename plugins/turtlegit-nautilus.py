@@ -2,7 +2,7 @@ import os
 from gi.repository import Nautilus, GObject, Gio, Gtk
 import pygit2
 
-class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider):
+class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):
   def __init__(self):
     pass
 
@@ -16,7 +16,6 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider):
     self.__open_turtlegit(path)
 
   def __create_menu_entries(self, path):
-    print("__create_menu_entries")
     commit = Nautilus.MenuItem(name='TurtleGitMenuProvider::Commit',
                                 label='Commit',
                                 tip='',
@@ -82,14 +81,21 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider):
     return menu_items
 
   def get_file_items(self, files):
-    print("get_file_items")
     if len(files) == 1:
       items = self.__create_menus(files[0])
 
       return items
 
   def get_background_items(self, file):
-    print("get_background_items")
     items = self.__create_menus(file)
 
     return items
+
+  def update_file_info(self, item):
+    try:
+      # TODO for now only show a question icon in git repositories
+      path = item.get_location().get_path()
+      repo = pygit2.Repository(path)
+      item.add_emblem("emblem-dialog-question")
+    except:
+      pass

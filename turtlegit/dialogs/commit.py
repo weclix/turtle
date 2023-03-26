@@ -85,7 +85,6 @@ class CommitWindow(Adw.ApplicationWindow):
 
     self.close()
 
-
   @Gtk.Template.Callback()
   def column_selected_setup_handler(self, factory, listitem):
     checkbox = Gtk.CheckButton()
