@@ -1,0 +1,148 @@
+import gi
+import os
+
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, Gdk, GLib, Gio, GObject
+gi.require_version("Adw", "1")
+from gi.repository import Adw
+
+import pygit2
+
+status_map = {
+  pygit2.GIT_STATUS_CURRENT: "current",
+  pygit2.GIT_STATUS_INDEX_NEW: "new",
+  pygit2.GIT_STATUS_INDEX_MODIFIED: "modified",
+  pygit2.GIT_STATUS_INDEX_DELETED: "deleted",
+  pygit2.GIT_STATUS_INDEX_RENAMED: "renamed",
+  pygit2.GIT_STATUS_INDEX_TYPECHANGE: "typechange",
+  pygit2.GIT_STATUS_WT_NEW: "new",
+  pygit2.GIT_STATUS_WT_MODIFIED: "modified",
+  pygit2.GIT_STATUS_WT_DELETED: "deleted",
+  pygit2.GIT_STATUS_WT_TYPECHANGE: "typechange",
+  pygit2.GIT_STATUS_WT_RENAMED: "renamed",
+  pygit2.GIT_STATUS_WT_UNREADABLE: "unreadable",
+  pygit2.GIT_STATUS_IGNORED: "ignored",
+  pygit2.GIT_STATUS_CONFLICTED: "conflicted",
+}
+
+class CommitListModelEntry(GObject.Object):
+  selected = False
+  path = None
+  status = pygit2.GIT_STATUS_CURRENT
+
+  def __init__(self, path, status):
+    GObject.Object.__init__(self)
+    self.path = path
+    self.status = status
+  
+  def set_selected(self, selected):
+    self.selected = selected
+
+class CommitListModel(Gio.ListStore):
+  data = None
+
+  def __init__(self, data):
+    Gio.ListStore.__init__(self)
+
+    # self.data = data
+
+@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit.ui")
+class CommitWindow(Adw.ApplicationWindow):
+  __gtype_name__ = "CommitWindow"
+
+  listview = Gtk.Template.Child()
+  selection_model = Gtk.Template.Child()
+  
+  def __init__(self, path):
+    Adw.ApplicationWindow.__init__(self)
+
+    self.repo = pygit2.Repository(path)
+    self.status = self.repo.status()
+
+    self.model = CommitListModel(self.status)
+    self.selection_model.set_model(self.model)
+
+    for file in self.status:
+      self.model.append(CommitListModelEntry(path=file, status=self.status[file]))
+
+  @Gtk.Template.Callback()
+  def commit_clicked(self, widget):
+    index = self.repo.index
+    count = self.model.get_n_items()
+    i = 0
+    while i < count:
+      item = self.model.get_item(i)
+      i += 1
+      if item.selected:
+        index.add(item.path)
+
+    index.write()
+
+    ref = self.repo.head.name
+    parents = [self.repo.head.target]
+    tree = index.write_tree()
+    self.repo.create_commit(ref, pygit2.Signature("test", "mail"), pygit2.Signature("test", "mail"), "asd", tree, parents)
+
+    self.close()
+
+
+  @Gtk.Template.Callback()
+  def column_selected_setup_handler(self, factory, listitem):
+    checkbox = Gtk.CheckButton()
+    listitem.set_child(checkbox)
+
+  @Gtk.Template.Callback()
+  def column_selected_bind_handler(self, factory, listitem):
+    item = listitem.get_item()
+    checkbox = listitem.get_child()
+    checkbox.set_active(item.selected)
+    checkbox.connect("toggled", lambda state: item.set_selected(state))
+  
+  @Gtk.Template.Callback()
+  def column_path_setup_handler(self, factory, listitem):
+    label = Gtk.Label()
+    listitem.set_child(label)
+
+  @Gtk.Template.Callback()
+  def column_path_bind_handler(self, factory, listitem):
+    item = listitem.get_item()
+    label = listitem.get_child()
+    label.set_label(item.path)
+    
+  @Gtk.Template.Callback()
+  def column_status_setup_handler(self, factory, listitem):
+    label = Gtk.Label()
+    listitem.set_child(label)
+
+  @Gtk.Template.Callback()
+  def column_status_bind_handler(self, factory, listitem):
+    item = listitem.get_item()
+    label = listitem.get_child()
+
+    label.set_label(status_map[item.status])
+
+def on_activate(app):
+  from sys import argv
+  from optparse import OptionParser
+  parser = OptionParser()
+  (options, args) = parser.parse_args(argv)
+
+  if len(args) > 1:
+    try:
+      window = CommitWindow(args[1])
+    except Exception as e:
+      window = Adw.MessageDialog()
+      error = "Commit not possible: " + str(e)
+      window.set_body(error)
+      window.add_response("ok", "Ok")
+      raise e
+
+    app.add_window(window)
+    window.set_visible(True)
+  else:
+    pass
+
+if __name__ == "__main__":
+  app = Adw.Application()
+  app.connect('activate', on_activate)
+  app.run()

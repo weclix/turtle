@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="CommitWindow" parent="AdwApplicationWindow">
+    <property name="title"></property>
+    <property name="default-width">600</property>
+    <property name="default-height">400</property>
+    <child>
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+
+        <!-- headerbar -->
+        <child>
+          <object class="AdwHeaderBar">
+            <child>
+              <object class="GtkButton" id="commit_button">
+                <property name="label">Commit</property>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+                <signal name="clicked" handler="commit_clicked" />
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <!-- content -->
+        <child>
+          <object class="GtkBox">
+            <property name="margin-top">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">12</property>
+            <property name="margin-start">12</property>
+            <property name="spacing">12</property>
+            <property name="orientation">vertical</property>
+
+            <child>
+              <object class="AdwClamp">
+                <!-- <property name="tightening-threshold">1000</property> -->
+                <child>
+                  <object class="GtkListBox">
+                    <style>
+                      <class name="boxed-list"/>
+                    </style>
+                    <child>
+                      <object class="AdwEntryRow">
+                        <property name="title">Message</property>
+                        <!-- <property name="subtitle">Search case-sensitive</property> -->
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwActionRow">
+                        <property name="title">Amend</property>
+                        <property name="subtitle">Amend last commit</property>
+                        <child>
+                          <object class="GtkSwitch" id="whole_words">
+                            <property name="valign">center</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="AdwActionRow">
+                        <property name="title">Show unversioned</property>
+                        <property name="subtitle">Show unversioned files</property>
+                        <child>
+                          <object class="GtkSwitch" id="regular_expressions">
+                            <property name="valign">center</property>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <child>
+              <object class="GtkScrolledWindow">
+                <child>
+                  <object class="GtkColumnView" id="listview">
+                    <property name="vexpand">true</property>
+                    <property name="model">
+                      <object class="GtkSingleSelection" id="selection_model">
+                        <!-- <property name="model">
+                          <object class="GtkSortListModel" id="sort_model">
+                          </object>
+                        </property> -->
+                      </object>
+                    </property>
+                    <style>
+                      <class name="card"/>
+                    </style>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title"></property>
+                        <property name="factory">
+                          <object class="GtkSignalListItemFactory">
+                            <signal name="setup" handler="column_selected_setup_handler" />
+                            <signal name="bind" handler="column_selected_bind_handler" />
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title">Path</property>
+                        <property name="expand">1</property>
+                        <property name="factory">
+                          <object class="GtkSignalListItemFactory">
+                            <signal name="setup" handler="column_path_setup_handler" />
+                            <signal name="bind" handler="column_path_bind_handler" />
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <!-- <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title">Extension</property>
+                        <property name="factory">
+                          <object class="GtkSignalListItemFactory">
+                            <signal name="setup" handler="column_status_setup_handler" />
+                            <signal name="bind" handler="column_status_bind_handler" />
+                          </object>
+                        </property>
+                      </object>
+                    </child> -->
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title">Status</property>
+                        <property name="factory">
+                          <object class="GtkSignalListItemFactory">
+                            <signal name="setup" handler="column_status_setup_handler" />
+                            <signal name="bind" handler="column_status_bind_handler" />
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+  </template>
+</interface>
