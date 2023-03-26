@@ -35,39 +35,34 @@
             <property name="orientation">vertical</property>
 
             <child>
-              <object class="AdwClamp">
-                <!-- <property name="tightening-threshold">1000</property> -->
+              <object class="GtkListBox">
+                <style>
+                  <class name="boxed-list"/>
+                </style>
                 <child>
-                  <object class="GtkListBox">
-                    <style>
-                      <class name="boxed-list"/>
-                    </style>
+                  <object class="AdwEntryRow">
+                    <property name="title">Message</property>
+                    <!-- <property name="subtitle">Search case-sensitive</property> -->
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow">
+                    <property name="title">Amend</property>
+                    <property name="subtitle">Amend last commit</property>
                     <child>
-                      <object class="AdwEntryRow">
-                        <property name="title">Message</property>
-                        <!-- <property name="subtitle">Search case-sensitive</property> -->
+                      <object class="GtkSwitch" id="whole_words">
+                        <property name="valign">center</property>
                       </object>
                     </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow">
+                    <property name="title">Show unversioned</property>
+                    <property name="subtitle">Show unversioned files</property>
                     <child>
-                      <object class="AdwActionRow">
-                        <property name="title">Amend</property>
-                        <property name="subtitle">Amend last commit</property>
-                        <child>
-                          <object class="GtkSwitch" id="whole_words">
-                            <property name="valign">center</property>
-                          </object>
-                        </child>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="AdwActionRow">
-                        <property name="title">Show unversioned</property>
-                        <property name="subtitle">Show unversioned files</property>
-                        <child>
-                          <object class="GtkSwitch" id="regular_expressions">
-                            <property name="valign">center</property>
-                          </object>
-                        </child>
+                      <object class="GtkSwitch" id="regular_expressions">
+                        <property name="valign">center</property>
                       </object>
                     </child>
                   </object>
