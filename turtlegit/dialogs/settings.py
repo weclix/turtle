@@ -12,22 +12,38 @@ from gi.repository import Adw
 class SettingsWindow(Adw.PreferencesWindow):
   __gtype_name__ = "SettingsWindow"
 
+  git_group = Gtk.Template.Child()
   git_name = Gtk.Template.Child()
   git_mail = Gtk.Template.Child()
+
+  in_repo = False
+  repo = None
   
-  def __init__(self):
+  def __init__(self, path=None):
     Adw.PreferencesWindow.__init__(self)
 
-    self.gitconfig_toggled_handler(None, False)
-
-  @Gtk.Template.Callback()
-  def gitconfig_toggled_handler(self, widget, state):
-    self.git_name.set_sensitive(not state)
-    self.git_mail.set_sensitive(not state)
-
+    try:
+      if path is not None:
+        self.in_repo = True
+        self.repo = pygit2.Repository(path)
+    except Exception as e:
+      self.in_repo = False
+    
+    if self.in_repo:
+      self.git_name.set_text(self.repo.default_signature.name)
+      self.git_mail.set_text(self.repo.default_signature.email)
+    else:
+      self.git_group.set_title("Git [disabled, not opened from a repository]")
+      self.git_name.set_sensitive(False)
+      self.git_mail.set_sensitive(False)
 
 def on_activate(app):
-  window = SettingsWindow()
+  from sys import argv
+  from optparse import OptionParser
+  parser = OptionParser()
+  (options, args) = parser.parse_args(argv)
+
+  window = SettingsWindow(args[1] if len(args) > 1 else None)
   app.add_window(window)
   window.set_visible(True)
 

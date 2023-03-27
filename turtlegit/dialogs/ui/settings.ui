@@ -34,7 +34,7 @@
         </child>
 
         <child>
-          <object class="AdwPreferencesGroup">
+          <object class="AdwPreferencesGroup" id="git_group">
             <property name="title">Git</property>
 
             <child>
@@ -45,18 +45,6 @@
             <child>
               <object class="AdwEntryRow" id="git_mail">
                 <property name="title">E-Mail</property>
-              </object>
-            </child>
-            <child>
-              <object class="AdwActionRow">
-                <property name="title">Use .gitconfig</property>
-                <property name="subtitle">Use .gitconfig instead</property>
-                <child>
-                  <object class="GtkSwitch">
-                    <property name="valign">center</property>
-                    <signal name="state-set" handler="gitconfig_toggled_handler" />
-                  </object>
-                </child>
               </object>
             </child>
 

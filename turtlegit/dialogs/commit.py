@@ -136,8 +136,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         try:
           tree = index.write_tree()
 
-          (name, mail) = turtlegit.get_author()
-          signature = pygit2.Signature(name, mail)
+          signature = turtlegit.get_author(self.repo)
 
           if amend:
             commit = self.repo[self.repo.head.target]
