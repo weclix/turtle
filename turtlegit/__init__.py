@@ -29,5 +29,3 @@ def get_author():
   except Exception as e: pass
 
   return None, None
-
-

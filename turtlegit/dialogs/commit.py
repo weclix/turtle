@@ -10,6 +10,7 @@ from gi.repository import Adw
 import turtlegit
 from turtlegit.dialogs.question import Question
 from turtlegit.dialogs.notification import Notification
+from turtlegit.dialogs.dialogbase import DialogBase
 
 status_map = {
   pygit2.GIT_STATUS_CURRENT: "current",
@@ -38,8 +39,8 @@ class CommitListModelEntry(GObject.Object):
     self.path = path
     self.status = status
   
-  def set_selected(self, selected):
-    self.selected = selected
+  def set_selected(self, widget):
+    self.selected = widget.get_active()
 
 class CommitListModel(Gio.ListStore):
   data = None
@@ -50,7 +51,7 @@ class CommitListModel(Gio.ListStore):
     # self.data = data
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit.ui")
-class CommitWindow(Adw.ApplicationWindow):
+class CommitWindow(Adw.ApplicationWindow, DialogBase):
   __gtype_name__ = "CommitWindow"
 
   commit_button = Gtk.Template.Child()
@@ -63,12 +64,22 @@ class CommitWindow(Adw.ApplicationWindow):
   
   def __init__(self, path):
     Adw.ApplicationWindow.__init__(self)
+    DialogBase.__init__(self)
 
     self.repo = pygit2.Repository(path)
     self.__update()
 
+
+  def _on_cancel_clicked(self):
+    self.close()
+
+  def _on_refresh_clicked(self):
+    self.__update()
+
   def __update(self):
     self.commit_button.set_sensitive(False)
+
+    self.set_title("branch: " + self.repo.head.shorthand)
 
     show_unversioned = "all"
     if not self.show_unversioned.get_active():
@@ -125,13 +136,13 @@ class CommitWindow(Adw.ApplicationWindow):
 
       notification = Notification(summary, self)
       notification.present()
-      notification.connect("response", self.on_close)
+      notification.connect("response", self._on_close)
 
-  def on_close(self, widget, response):
+  def _on_close(self, widget, response):
     self.close()
 
   @Gtk.Template.Callback()
-  def commit_clicked(self, widget):
+  def _ok_clicked(self, widget):
     if len(self.message.get_text()) == 0:
       question = Question("Empty commit message. Do you want to continue?", self.__commit, self)
       question.present()
@@ -139,7 +150,7 @@ class CommitWindow(Adw.ApplicationWindow):
       self.__commit()
 
   @Gtk.Template.Callback()
-  def refresh_clicked(self, widget):
+  def _refresh_clicked(self, widget):
     self.__update()
 
   @Gtk.Template.Callback()
@@ -164,7 +175,7 @@ class CommitWindow(Adw.ApplicationWindow):
     item = listitem.get_item()
     checkbox = listitem.get_child()
     checkbox.set_active(item.selected)
-    checkbox.connect("toggled", lambda state: item.set_selected(state))
+    checkbox.connect("toggled", lambda widget: item.set_selected(widget))
   
   @Gtk.Template.Callback()
   def column_path_setup_handler(self, factory, listitem):

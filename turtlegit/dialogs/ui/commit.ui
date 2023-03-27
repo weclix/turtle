@@ -18,12 +18,12 @@
                 <style>
                   <class name="suggested-action"/>
                 </style>
-                <signal name="clicked" handler="commit_clicked" />
+                <signal name="clicked" handler="_ok_clicked" />
               </object>
             </child>
             <child>
               <object class="GtkButton" id="refresh_button">
-                <signal name="clicked" handler="refresh_clicked" />
+                <signal name="clicked" handler="_refresh_clicked" />
                 <child>
                   <object class="GtkImage">
                     <property name="icon-name">view-refresh</property>
