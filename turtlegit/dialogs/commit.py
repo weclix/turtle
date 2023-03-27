@@ -61,6 +61,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
   show_ignored = Gtk.Template.Child()
   listview = Gtk.Template.Child()
   selection_model = Gtk.Template.Child()
+
+  original_message = ""
   
   def __init__(self, path):
     Adw.ApplicationWindow.__init__(self)
@@ -76,10 +78,18 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
   def _on_refresh_clicked(self):
     self.__update()
 
-  def __update(self):
+  def __update(self, amend_changed=False):
     self.commit_button.set_sensitive(False)
 
     self.set_title("branch: " + self.repo.head.shorthand)
+
+    if amend_changed:
+      if self.amend.get_active():
+        self.original_message = self.message.get_text()
+        branch = self.repo[self.repo.head.target]
+        self.message.set_text(branch.message)
+      else:
+        self.message.set_text(self.original_message)
 
     show_unversioned = "all"
     if not self.show_unversioned.get_active():
@@ -99,9 +109,18 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
   def __commit(self, response=True):
     if response:
       message = self.message.get_text()
+      amend = self.amend.get_active()
+
+      try:
+        ref = self.repo.head.name
+        parents = [self.repo.head.target]
+      except:
+        ref = "HEAD"
+        parents = []
+        amend = False
+
       index = self.repo.index
       count = self.model.get_n_items()
-
       i = 0
       total = 0
       while i < count:
@@ -115,18 +134,16 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         index.write()
 
         try:
-          ref = self.repo.head.name
-          parents = [self.repo.head.target]
-        except:
-          ref = "HEAD"
-          parents = []
-
-        try:
           tree = index.write_tree()
 
           (name, mail) = turtlegit.get_author()
           signature = pygit2.Signature(name, mail)
-          self.repo.create_commit(ref, signature, signature, message, tree, parents)
+
+          if amend:
+            commit = self.repo[self.repo.head.target]
+            self.repo.amend_commit(commit, "HEAD", None, signature, None, tree)
+          else:
+            self.repo.create_commit(ref, signature, signature, message, tree, parents)
 
           summary = "{} file(s) committed.".format(total)
         except Exception as e:
@@ -155,7 +172,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
   @Gtk.Template.Callback()
   def amend_toggle_handler(self, widget, state):
-    pass
+    self.__update(amend_changed=True)
 
   @Gtk.Template.Callback()
   def show_unversioned_toggle_handler(self, widget, state):
@@ -198,8 +215,14 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
   def column_status_bind_handler(self, factory, listitem):
     item = listitem.get_item()
     label = listitem.get_child()
-
-    label.set_label(status_map[item.status])
+    if item.status in status_map:
+      label.set_label(status_map[item.status])
+    else:
+      # if multiple status bits are set, chose the first one
+      for status in status_map.keys():
+        if status > 0 and item.status & status:
+          label.set_label(status_map[status])
+          break
 
 def on_activate(app):
   from sys import argv
