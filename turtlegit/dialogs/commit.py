@@ -3,6 +3,7 @@ import os
 import gi
 import pygit2
 import turtlegit
+from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.question import Question
 from turtlegit.dialogs.notification import Notification
@@ -54,7 +55,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     Adw.ApplicationWindow.__init__(self)
     DialogBase.__init__(self)
 
-    self.repo = pygit2.Repository(path)
+    self.turtle = Turtle(path)
     self.__update()
 
 
@@ -67,28 +68,28 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
   def __update(self, amend_changed=False):
     self.commit_button.set_sensitive(False)
 
-    self.set_title("branch: " + self.repo.head.shorthand)
+    amend = self.amend.get_active()
+
+    status, branch_name, amend_message = self.turtle.get_commit_info(
+      show_unversioned=self.show_unversioned.get_active(),
+      show_ignored=self.show_ignored.get_active(),
+      amend=amend
+    )
+
+    self.set_title("branch: " + branch_name)
 
     if amend_changed:
-      if self.amend.get_active():
+      if amend:
         self.original_message = self.message.get_text()
-        branch = self.repo[self.repo.head.target]
-        self.message.set_text(branch.message)
+        self.message.set_text(amend_message)
       else:
         self.message.set_text(self.original_message)
-
-    show_unversioned = "all"
-    if not self.show_unversioned.get_active():
-      show_unversioned = "no"
-    show_ignored = self.show_ignored.get_active()
-
-    self.status = self.repo.status(untracked_files=show_unversioned, ignored=show_ignored)
 
     self.model = CommitListModel()
     self.selection_model.set_model(self.model)
 
-    for file in self.status:
-      self.model.append(CommitListModelEntry(path=file, status=self.status[file]))
+    for file in status:
+      self.model.append(CommitListModelEntry(path=file, status=status[file]))
 
     self.commit_button.set_sensitive(True)
 
