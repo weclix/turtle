@@ -1,8 +1,8 @@
 """ push dialog """
 import os
 from datetime import datetime
-import pygit2
 import gi
+from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.notification import Notification
 from turtlegit.dialogs.dialogbase import DialogBase
@@ -58,11 +58,11 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     Adw.ApplicationWindow.__init__(self)
     DialogBase.__init__(self)
 
-    self.repo = pygit2.Repository(path)
+    self.turtle = Turtle(path)
 
     try:
       # TODO is this the best way to find the "repository name"?
-      name = self.repo.path
+      name = self.turtle.repo.path
       name = name.removesuffix("/.git/")
       pieces = name.split("/")
       name = pieces[-1]
@@ -83,14 +83,14 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     self.is_updating = True
     self.push_button.set_sensitive(False)
 
+    current_remote, current_branch, local_branches, remotes = self.turtle.get_push_info()
+
     index = 0
     i = 0
-    current_branch_name = self.repo.head.shorthand
-    current_branch = self.repo.branches.local[current_branch_name]
     while self.branch_model.get_n_items() > 0:
       self.branch_model.remove(0)
-    for branch in self.repo.branches.local:
-      if branch == current_branch_name:
+    for branch in local_branches:
+      if branch == current_branch:
         index = i
       self.branch_model.append(branch)
       i += 1
@@ -99,14 +99,9 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
 
     index = 0
     i = 0
-    try:
-      current_remote = current_branch.upstream.remote_name
-    except Exception:
-      current_remote = None
-
     while self.upstream_model.get_n_items() > 0:
       self.upstream_model.remove(0)
-    for remote in self.repo.remotes:
+    for remote in remotes:
       if remote.name == current_remote:
         index = i
       self.upstream_model.append(remote.name)
@@ -122,6 +117,9 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
   def __update_commits(self, push_button_disabled=False):
     self.push_button.set_sensitive(False)
 
+    self.model = PushListModel()
+    self.selection_model.set_model(self.model)
+
     try:
       branch_name = self.branch.get_selected_item().get_string()
     except Exception:
@@ -131,32 +129,10 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     except Exception:
       remote_name = None
 
-    upstream_name = None
-    if remote_name is not None and branch_name is not None:
-      upstream_name = remote_name + "/" + branch_name
+    commit_list = self.turtle.get_commits_for_push(branch_name=branch_name, remote_name=remote_name)
 
-    branch = self.repo.branches.get(branch_name)
-
-    latest_commit_id = branch.target
-    latest_commit = self.repo.revparse_single(latest_commit_id.hex)
-
-    if upstream_name:
-      self.model = PushListModel()
-      self.selection_model.set_model(self.model)
-
-      walker = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
-      upstream = self.repo.branches.remote.get(upstream_name)
-      if upstream:
-        first_commit_id = upstream.target
-        first_commit = self.repo.revparse_single(first_commit_id.hex)
-
-        walker.hide(first_commit.id)
-
-        for commit in walker:
+    for commit in commit_list:
           self.model.append(PushListModelEntry(date=commit.commit_time, hash=commit.short_id, message=commit.message))
-      else:
-        self.model = None
-        self.selection_model.set_model(None)
 
     if not push_button_disabled:
       self.push_button.set_sensitive(True)
@@ -222,25 +198,6 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     item = listitem.get_item()
     label = listitem.get_child()
     label.set_label(item.message)
-
-
-def on_activate(app):
-  from sys import argv
-  from optparse import OptionParser
-  parser = OptionParser()
-  (options, args) = parser.parse_args(argv)
-
-  if len(args) > 1:
-    try:
-      window = PushWindow(args[1])
-    except Exception as exc:
-      error = "Push not possible: " + str(exc)
-      window = Notification(error)
-
-    app.add_window(window)
-    window.set_visible(True)
-  else:
-    pass
 
 if __name__ == "__main__":
   TurtleApp(PushWindow).run()

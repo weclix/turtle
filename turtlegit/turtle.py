@@ -25,3 +25,44 @@ class Turtle():
     status = self.repo.status(untracked_files=show_unversioned, ignored=show_ignored)
 
     return status, branch_name, message
+
+  def get_push_info(self):
+    """ get relevant push info """
+    current_branch_name = self.repo.head.shorthand
+
+    try:
+      current_branch = self.repo.branches.local[current_branch_name]
+    except Exception:
+      current_branch = None
+
+    try:
+      current_remote = current_branch.upstream.remote_name
+    except Exception:
+      current_remote = None
+
+    return current_remote, current_branch_name, self.repo.branches.local, self.repo.remotes
+
+  def get_commits_for_push(self, branch_name, remote_name):
+    """ get commits to be pushed """
+
+    commit_list = []
+
+    upstream_name = None
+    if remote_name is not None and branch_name is not None:
+      upstream_name = remote_name + "/" + branch_name
+
+    branch = self.repo.branches.get(branch_name)
+
+    latest_commit_id = branch.target
+    latest_commit = self.repo.revparse_single(latest_commit_id.hex)
+
+    if upstream_name:
+      commit_list = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
+      upstream = self.repo.branches.remote.get(upstream_name)
+      if upstream:
+        first_commit_id = upstream.target
+        first_commit = self.repo.revparse_single(first_commit_id.hex)
+
+        commit_list.hide(first_commit.id)
+
+    return commit_list
