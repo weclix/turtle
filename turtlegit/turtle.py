@@ -35,6 +35,40 @@ class Turtle():
 
     return status, branch_name, message
 
+  def commit(self, message, amend, files):
+    """ commit files """
+    try:
+      ref = self.repo.head.name
+      parents = [self.repo.head.target]
+    except Exception:
+      ref = "HEAD"
+      parents = []
+      amend = False
+
+    index = self.repo.index
+    total = len(files)
+
+    for file in files:
+      index.add(file)
+
+    if total > 0:
+      index.write()
+
+      try:
+        tree = index.write_tree()
+
+        signature = turtlegit.get_author(self.repo)
+
+        if amend:
+          commit = self.repo[self.repo.head.target]
+          self.repo.amend_commit(commit, "HEAD", None, signature, None, tree)
+        else:
+          self.repo.create_commit(ref, signature, signature, message, tree, parents)
+      except Exception:
+        total = -1
+
+    return total
+
   def get_push_info(self):
     """ get relevant push info """
     current_branch_name = self.repo.head.shorthand

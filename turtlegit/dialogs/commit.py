@@ -97,43 +97,22 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     if response:
       message = self.message.get_text()
       amend = self.amend.get_active()
+      files = []
 
-      try:
-        ref = self.repo.head.name
-        parents = [self.repo.head.target]
-      except Exception:
-        ref = "HEAD"
-        parents = []
-        amend = False
-
-      index = self.repo.index
       count = self.model.get_n_items()
       i = 0
-      total = 0
       while i < count:
         item = self.model.get_item(i)
         i += 1
         if item.selected:
-          index.add(item.path)
-          total += 1
+          files.append(item.path)
+
+      total = self.turtle.commit(message, amend, files)
 
       if total > 0:
-        index.write()
-
-        try:
-          tree = index.write_tree()
-
-          signature = turtlegit.get_author(self.repo)
-
-          if amend:
-            commit = self.repo[self.repo.head.target]
-            self.repo.amend_commit(commit, "HEAD", None, signature, None, tree)
-          else:
-            self.repo.create_commit(ref, signature, signature, message, tree, parents)
-
-          summary = f"{total} file(s) committed."
-        except Exception:
-          summary = "Commit failed."
+        summary = f"{total} file(s) committed."
+      elif total < 0:
+        summary = "Commit failed."
       else:
         summary = "No files committed."
 
