@@ -13,22 +13,6 @@ from gi.repository import Gtk, Gio, GObject
 gi.require_version("Adw", "1")
 from gi.repository import Adw
 
-status_map = {
-  pygit2.GIT_STATUS_CURRENT: "current",
-  pygit2.GIT_STATUS_INDEX_NEW: "new",
-  pygit2.GIT_STATUS_INDEX_MODIFIED: "modified",
-  pygit2.GIT_STATUS_INDEX_DELETED: "deleted",
-  pygit2.GIT_STATUS_INDEX_RENAMED: "renamed",
-  pygit2.GIT_STATUS_INDEX_TYPECHANGE: "typechange",
-  pygit2.GIT_STATUS_WT_NEW: "new",
-  pygit2.GIT_STATUS_WT_MODIFIED: "modified",
-  pygit2.GIT_STATUS_WT_DELETED: "deleted",
-  pygit2.GIT_STATUS_WT_TYPECHANGE: "typechange",
-  pygit2.GIT_STATUS_WT_RENAMED: "renamed",
-  pygit2.GIT_STATUS_WT_UNREADABLE: "unreadable",
-  pygit2.GIT_STATUS_IGNORED: "ignored",
-  pygit2.GIT_STATUS_CONFLICTED: "conflicted",
-}
 
 class CommitListModelEntry(GObject.Object):
   """ an entry in the commit mode, which represents a single file """
@@ -193,7 +177,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     item = listitem.get_item()
     checkbox = listitem.get_child()
     checkbox.set_active(item.selected)
-    checkbox.connect("toggled", lambda widget: item.set_selected(widget))
+    checkbox.connect("toggled", item.set_selected)
   
   @Gtk.Template.Callback()
   def _column_path_setup_handler(self, factory, listitem):
@@ -216,11 +200,11 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
   def _column_status_bind_handler(self, factory, listitem):
     item = listitem.get_item()
     label = listitem.get_child()
-    if item.status in status_map:
-      label.set_label(status_map[item.status])
+    if item.status in turtlegit.status_map:
+      label.set_label(turtlegit.status_map[item.status])
     else:
       # if multiple status bits are set, chose the first one
-      for key, status in status_map.items():
+      for key, status in turtlegit.status_map.items():
         if key > 0 and item.status & key:
           label.set_label(status)
           break

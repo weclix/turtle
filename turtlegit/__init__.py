@@ -4,7 +4,25 @@ import subprocess
 import pygit2
 from gi.repository import GLib
 
+status_map = {
+  pygit2.GIT_STATUS_CURRENT: "current",
+  pygit2.GIT_STATUS_INDEX_NEW: "new",
+  pygit2.GIT_STATUS_INDEX_MODIFIED: "modified",
+  pygit2.GIT_STATUS_INDEX_DELETED: "deleted",
+  pygit2.GIT_STATUS_INDEX_RENAMED: "renamed",
+  pygit2.GIT_STATUS_INDEX_TYPECHANGE: "typechange",
+  pygit2.GIT_STATUS_WT_NEW: "new",
+  pygit2.GIT_STATUS_WT_MODIFIED: "modified",
+  pygit2.GIT_STATUS_WT_DELETED: "deleted",
+  pygit2.GIT_STATUS_WT_TYPECHANGE: "typechange",
+  pygit2.GIT_STATUS_WT_RENAMED: "renamed",
+  pygit2.GIT_STATUS_WT_UNREADABLE: "unreadable",
+  pygit2.GIT_STATUS_IGNORED: "ignored",
+  pygit2.GIT_STATUS_CONFLICTED: "conflicted",
+}
+
 def launch_dialog(module, args):
+  """ helper function to launch a turtle dialog """
   basedir, head = os.path.split(os.path.dirname(os.path.realpath(__file__)))
   path = os.path.join(basedir, "turtlegit", "dialogs", module + ".py")
 
@@ -12,13 +30,14 @@ def launch_dialog(module, args):
   if os.path.exists(path):
     if "PYTHON" in list(os.environ.keys()):
       executable = os.environ["PYTHON"]
-    proc = subprocess.run([executable, path] + args, cwd=basedir)
+    subprocess.run([executable, path] + args, cwd=basedir, check=False)
 
   else:
     path = os.path.join(basedir, "turtlegit", "dialogs", "notification.py")
     if os.path.exists(path):
-      proc = subprocess.run([executable, path, "turtlegit module '" + module + "' not available"], cwd=basedir)
+      subprocess.run([executable, path, "turtlegit module '" + module + "' not available"], cwd=basedir, check=False)
 
 def get_author(repo):
-  if type(repo) is pygit2.Repository:
+  """ get the author signature """
+  if isinstance(repo, pygit2.Repository):
     return repo.default_signature
