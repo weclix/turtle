@@ -3,6 +3,7 @@ import os
 from datetime import datetime
 import pygit2
 import gi
+from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.notification import Notification
 from turtlegit.dialogs.dialogbase import DialogBase
 
@@ -86,6 +87,8 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     i = 0
     current_branch_name = self.repo.head.shorthand
     current_branch = self.repo.branches.local[current_branch_name]
+    while self.branch_model.get_n_items() > 0:
+      self.branch_model.remove(0)
     for branch in self.repo.branches.local:
       if branch == current_branch_name:
         index = i
@@ -101,6 +104,8 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     except Exception:
       current_remote = None
 
+    while self.upstream_model.get_n_items() > 0:
+      self.upstream_model.remove(0)
     for remote in self.repo.remotes:
       if remote.name == current_remote:
         index = i
@@ -238,6 +243,4 @@ def on_activate(app):
     pass
 
 if __name__ == "__main__":
-  app = Adw.Application()
-  app.connect('activate', on_activate)
-  app.run()
+  TurtleApp(PushWindow).run()

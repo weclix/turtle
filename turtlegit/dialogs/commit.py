@@ -3,6 +3,7 @@ import os
 import gi
 import pygit2
 import turtlegit
+from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.question import Question
 from turtlegit.dialogs.notification import Notification
 from turtlegit.dialogs.dialogbase import DialogBase
@@ -30,6 +31,7 @@ status_map = {
 }
 
 class CommitListModelEntry(GObject.Object):
+  """ an entry in the commit mode, which represents a single file """
   selected = False
   path = None
   status = pygit2.GIT_STATUS_CURRENT
@@ -38,17 +40,16 @@ class CommitListModelEntry(GObject.Object):
     GObject.Object.__init__(self)
     self.path = path
     self.status = status
-  
+
   def set_selected(self, widget):
+    """ (de)select this file to be committed """
     self.selected = widget.get_active()
 
 class CommitListModel(Gio.ListStore):
-  data = None
+  """ commit model, contains files to commit """
 
-  def __init__(self, data):
+  def __init__(self):
     Gio.ListStore.__init__(self)
-
-    # self.data = data
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit.ui")
 class CommitWindow(Adw.ApplicationWindow, DialogBase):
@@ -64,7 +65,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
   selection_model = Gtk.Template.Child()
 
   original_message = ""
-  
+
   def __init__(self, path):
     Adw.ApplicationWindow.__init__(self)
     DialogBase.__init__(self)
@@ -99,7 +100,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
     self.status = self.repo.status(untracked_files=show_unversioned, ignored=show_ignored)
 
-    self.model = CommitListModel(self.status)
+    self.model = CommitListModel()
     self.selection_model.set_model(self.model)
 
     for file in self.status:
@@ -224,27 +225,5 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
           label.set_label(status)
           break
 
-def on_activate(app):
-  from sys import argv
-  from optparse import OptionParser
-  parser = OptionParser()
-  (options, args) = parser.parse_args(argv)
-
-  if len(args) > 1:
-    try:
-      window = CommitWindow(args[1])
-    except Exception as exc:
-      error = "Commit not possible: " + str(exc)
-      window = Notification(error)
-      # raise exception for debug purposes
-      # raise e
-
-    app.add_window(window)
-    window.set_visible(True)
-  else:
-    pass
-
 if __name__ == "__main__":
-  app = Adw.Application()
-  app.connect('activate', on_activate)
-  app.run()
+  TurtleApp(CommitWindow).run()

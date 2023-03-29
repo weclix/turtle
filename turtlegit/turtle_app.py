@@ -1,0 +1,37 @@
+""" turtle app """
+from sys import argv
+import gi
+from turtlegit.dialogs.notification import Notification
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk
+gi.require_version("Adw", "1")
+from gi.repository import Adw
+
+class TurtleApp(Adw.Application):
+  """ turtle application """
+  window_class = None
+
+  def __init__(self, window_class=None):
+    Adw.Application.__init__(self)
+
+    if window_class:
+      self.window_class = window_class
+    self.connect('activate', self._on_activate)
+
+  def _on_activate(self, app):
+    if len(argv) > 1:
+      try:
+        window = self.window_class(argv[1])
+      except Exception as exc:
+        error = "Commit not possible: " + str(exc)
+        window = Notification(error)
+        # raise exception for debug purposes
+        # raise e
+
+      if isinstance(window, Gtk.Window):
+        app.add_window(window)
+        window.set_visible(True)
+      elif isinstance(window.window, Gtk.Window):
+        # special case for about window
+        app.add_window(window.window)
+        window.window.set_visible(True)
