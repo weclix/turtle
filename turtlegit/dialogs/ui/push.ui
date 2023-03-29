@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="PushWindow" parent="AdwApplicationWindow">
+    <property name="title"></property>
+    <property name="default-width">600</property>
+    <property name="default-height">540</property>
+    <child>
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+
+        <!-- headerbar -->
+        <child>
+          <object class="AdwHeaderBar">
+            <child>
+              <object class="GtkButton" id="push_button">
+                <property name="label">Push</property>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+                <signal name="clicked" handler="_ok_clicked" />
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="refresh_button">
+                <signal name="clicked" handler="_refresh_clicked" />
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">view-refresh</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <!-- content -->
+        <child>
+          <object class="GtkBox">
+            <property name="margin-top">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-bottom">12</property>
+            <property name="margin-start">12</property>
+            <property name="spacing">12</property>
+            <property name="orientation">vertical</property>
+
+            <child>
+              <object class="GtkListBox">
+                <style>
+                  <class name="boxed-list"/>
+                </style>
+                <child>
+                  <object class="AdwComboRow" id="branch">
+                    <property name="title">Branch</property>
+                    <property name="selectable">0</property>
+                    <property name="model">
+                      <object class="GtkStringList" id="branch_model">
+                      </object>
+                    </property>
+                    <signal name="notify::selected-item" handler="_branch_changed_handler" />
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwComboRow" id="upstream">
+                    <property name="title">Upstream</property>
+                    <property name="selectable">0</property>
+                    <property name="model">
+                      <object class="GtkStringList" id="upstream_model">
+                      </object>
+                    </property>
+                    <signal name="notify::selected-item" handler="_upstream_changed_handler" />
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <child>
+              <object class="GtkScrolledWindow">
+                <child>
+                  <object class="GtkColumnView" id="listview">
+                    <property name="vexpand">true</property>
+                    <property name="model">
+                      <object class="GtkSingleSelection" id="selection_model">
+                      </object>
+                    </property>
+                    <style>
+                      <class name="card"/>
+                    </style>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title">Date</property>
+                        <property name="factory">
+                          <object class="GtkSignalListItemFactory">
+                            <signal name="setup" handler="column_date_setup_handler" />
+                            <signal name="bind" handler="column_date_bind_handler" />
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title">Hash</property>
+                        <property name="factory">
+                          <object class="GtkSignalListItemFactory">
+                            <signal name="setup" handler="column_hash_setup_handler" />
+                            <signal name="bind" handler="column_hash_bind_handler" />
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkColumnViewColumn">
+                        <property name="title">Message</property>
+                        <property name="expand">1</property>
+                        <property name="factory">
+                          <object class="GtkSignalListItemFactory">
+                            <signal name="setup" handler="column_message_setup_handler" />
+                            <signal name="bind" handler="column_message_bind_handler" />
+                          </object>
+                        </property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+  </template>
+</interface>

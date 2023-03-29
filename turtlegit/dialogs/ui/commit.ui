@@ -52,12 +52,14 @@
                 <child>
                   <object class="AdwEntryRow" id="message">
                     <property name="title">Message</property>
+                    <property name="selectable">0</property>
                   </object>
                 </child>
                 <child>
                   <object class="AdwActionRow">
                     <property name="title">Amend</property>
                     <property name="subtitle">Amend last commit</property>
+                    <property name="selectable">0</property>
                     <child>
                       <object class="GtkSwitch" id="amend">
                         <property name="valign">center</property>
@@ -70,6 +72,7 @@
                   <object class="AdwActionRow">
                     <property name="title">Show unversioned</property>
                     <property name="subtitle">Show unversioned files</property>
+                    <property name="selectable">0</property>
                     <child>
                       <object class="GtkSwitch" id="show_unversioned">
                         <property name="valign">center</property>
@@ -83,6 +86,7 @@
                   <object class="AdwActionRow">
                     <property name="title">Show ignored</property>
                     <property name="subtitle">Show ignored files</property>
+                    <property name="selectable">0</property>
                     <child>
                       <object class="GtkSwitch" id="show_ignored">
                         <property name="valign">center</property>

@@ -233,11 +233,10 @@ def on_activate(app):
     try:
       window = CommitWindow(args[1])
     except Exception as e:
-      window = Adw.MessageDialog()
       error = "Commit not possible: " + str(e)
-      window.set_body(error)
-      window.add_response("ok", "Ok")
-      raise e
+      window = Notification(error)
+      # raise exception for debug purposes
+      # raise e
 
     app.add_window(window)
     window.set_visible(True)
