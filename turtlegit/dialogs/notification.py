@@ -1,5 +1,5 @@
+""" notification dialog"""
 import gi
-
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gdk, GLib, Gio, GObject
 gi.require_version("Adw", "1")
@@ -7,6 +7,7 @@ from gi.repository import Adw
 
 
 class Notification(Adw.MessageDialog):
+  """ notification dialog, shows a message and has an ok button """
   def __init__(self, message, parent=None):
     Adw.MessageDialog.__init__(self, transient_for=parent)
 

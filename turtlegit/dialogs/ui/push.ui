@@ -91,8 +91,8 @@
                         <property name="title">Date</property>
                         <property name="factory">
                           <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="column_date_setup_handler" />
-                            <signal name="bind" handler="column_date_bind_handler" />
+                            <signal name="setup" handler="_column_date_setup_handler" />
+                            <signal name="bind" handler="_column_date_bind_handler" />
                           </object>
                         </property>
                       </object>
@@ -102,8 +102,8 @@
                         <property name="title">Hash</property>
                         <property name="factory">
                           <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="column_hash_setup_handler" />
-                            <signal name="bind" handler="column_hash_bind_handler" />
+                            <signal name="setup" handler="_column_hash_setup_handler" />
+                            <signal name="bind" handler="_column_hash_bind_handler" />
                           </object>
                         </property>
                       </object>
@@ -114,8 +114,8 @@
                         <property name="expand">1</property>
                         <property name="factory">
                           <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="column_message_setup_handler" />
-                            <signal name="bind" handler="column_message_bind_handler" />
+                            <signal name="setup" handler="_column_message_setup_handler" />
+                            <signal name="bind" handler="_column_message_bind_handler" />
                           </object>
                         </property>
                       </object>

@@ -63,7 +63,7 @@
                     <child>
                       <object class="GtkSwitch" id="amend">
                         <property name="valign">center</property>
-                        <signal name="state-set" handler="amend_toggle_handler" />
+                        <signal name="state-set" handler="_amend_toggle_handler" />
                       </object>
                     </child>
                   </object>
@@ -77,7 +77,7 @@
                       <object class="GtkSwitch" id="show_unversioned">
                         <property name="valign">center</property>
                         <property name="active">1</property>
-                        <signal name="state-set" handler="show_unversioned_toggle_handler" />
+                        <signal name="state-set" handler="_show_unversioned_toggle_handler" />
                       </object>
                     </child>
                   </object>
@@ -90,7 +90,7 @@
                     <child>
                       <object class="GtkSwitch" id="show_ignored">
                         <property name="valign">center</property>
-                        <signal name="state-set" handler="show_ignored_toggle_handler" />
+                        <signal name="state-set" handler="_show_ignored_toggle_handler" />
                       </object>
                     </child>
                   </object>
@@ -115,8 +115,8 @@
                         <property name="title"></property>
                         <property name="factory">
                           <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="column_selected_setup_handler" />
-                            <signal name="bind" handler="column_selected_bind_handler" />
+                            <signal name="setup" handler="_column_selected_setup_handler" />
+                            <signal name="bind" handler="_column_selected_bind_handler" />
                           </object>
                         </property>
                       </object>
@@ -127,8 +127,8 @@
                         <property name="expand">1</property>
                         <property name="factory">
                           <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="column_path_setup_handler" />
-                            <signal name="bind" handler="column_path_bind_handler" />
+                            <signal name="setup" handler="_column_path_setup_handler" />
+                            <signal name="bind" handler="_column_path_bind_handler" />
                           </object>
                         </property>
                       </object>
@@ -138,8 +138,8 @@
                         <property name="title">Extension</property>
                         <property name="factory">
                           <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="column_status_setup_handler" />
-                            <signal name="bind" handler="column_status_bind_handler" />
+                            <signal name="setup" handler="_column_status_setup_handler" />
+                            <signal name="bind" handler="_column_status_bind_handler" />
                           </object>
                         </property>
                       </object>
@@ -149,8 +149,8 @@
                         <property name="title">Status</property>
                         <property name="factory">
                           <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="column_status_setup_handler" />
-                            <signal name="bind" handler="column_status_bind_handler" />
+                            <signal name="setup" handler="_column_status_setup_handler" />
+                            <signal name="bind" handler="_column_status_bind_handler" />
                           </object>
                         </property>
                       </object>

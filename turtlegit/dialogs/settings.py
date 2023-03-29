@@ -1,15 +1,16 @@
-import gi
+""" settings dialog """
 import os
+import gi
 import pygit2
-
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gdk, GLib, Gio, GObject
+from gi.repository import Gtk
 gi.require_version("Adw", "1")
 from gi.repository import Adw
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/settings.ui")
 class SettingsWindow(Adw.PreferencesWindow):
+  """ settings dialog """
   __gtype_name__ = "SettingsWindow"
 
   git_group = Gtk.Template.Child()
@@ -18,7 +19,7 @@ class SettingsWindow(Adw.PreferencesWindow):
 
   in_repo = False
   repo = None
-  
+
   def __init__(self, path=None):
     Adw.PreferencesWindow.__init__(self)
 
@@ -26,9 +27,9 @@ class SettingsWindow(Adw.PreferencesWindow):
       if path is not None:
         self.in_repo = True
         self.repo = pygit2.Repository(path)
-    except Exception as e:
+    except Exception:
       self.in_repo = False
-    
+
     if self.in_repo:
       self.git_name.set_text(self.repo.default_signature.name)
       self.git_mail.set_text(self.repo.default_signature.email)

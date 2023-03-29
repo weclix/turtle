@@ -1,18 +1,18 @@
-import gi
+""" push dialog """
 import os
 from datetime import datetime
 import pygit2
-
-gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gdk, GLib, Gio, GObject
-gi.require_version("Adw", "1")
-from gi.repository import Adw
-
+import gi
 from turtlegit.dialogs.notification import Notification
 from turtlegit.dialogs.dialogbase import DialogBase
 
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, Gio, GObject
+gi.require_version("Adw", "1")
+from gi.repository import Adw
 
 class PushListModelEntry(GObject.Object):
+  """ an entry in the push model, which represents a single commit """
   date = None
   hash = None
   message = None
@@ -20,7 +20,7 @@ class PushListModelEntry(GObject.Object):
   def __init__(self, date, hash, message):
     GObject.Object.__init__(self)
     timestamp = datetime.utcfromtimestamp(date)
-    time_diff = (datetime.now() - timestamp)
+    time_diff = datetime.now() - timestamp
     if time_diff.days < 1:
       self.date = timestamp.strftime("%H:%M")
     elif time_diff.days < 7:
@@ -33,11 +33,13 @@ class PushListModelEntry(GObject.Object):
     self.message = self.message.split("\n")[0]
 
 class PushListModel(Gio.ListStore):
+  """ push model contains commits to push """
   def __init__(self):
     Gio.ListStore.__init__(self)
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/push.ui")
 class PushWindow(Adw.ApplicationWindow, DialogBase):
+  """ push window """
   __gtype_name__ = "PushWindow"
 
   push_button = Gtk.Template.Child()
@@ -48,8 +50,9 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
   upstream_model = Gtk.Template.Child()
   selection_model = Gtk.Template.Child()
 
+  model = None
   is_updating = False
-  
+
   def __init__(self, path):
     Adw.ApplicationWindow.__init__(self)
     DialogBase.__init__(self)
@@ -63,7 +66,8 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
       pieces = name.split("/")
       name = pieces[-1]
       self.set_title("repo: " + name)
-    except: pass
+    except Exception:
+      pass
 
     self.__update()
 
@@ -92,8 +96,10 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
 
     index = 0
     i = 0
-    try: current_remote = current_branch.upstream.remote_name
-    except: current_remote = None
+    try:
+      current_remote = current_branch.upstream.remote_name
+    except Exception:
+      current_remote = None
 
     for remote in self.repo.remotes:
       if remote.name == current_remote:
@@ -111,10 +117,14 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
   def __update_commits(self, push_button_disabled=False):
     self.push_button.set_sensitive(False)
 
-    try: branch_name = self.branch.get_selected_item().get_string()
-    except: branch_name = None
-    try: remote_name = self.upstream.get_selected_item().get_string()
-    except: remote_name = None
+    try:
+      branch_name = self.branch.get_selected_item().get_string()
+    except Exception:
+      branch_name = None
+    try:
+      remote_name = self.upstream.get_selected_item().get_string()
+    except Exception:
+      remote_name = None
 
     upstream_name = None
     if remote_name is not None and branch_name is not None:
@@ -145,14 +155,13 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
 
     if not push_button_disabled:
       self.push_button.set_sensitive(True)
-    pass
 
   def __push(self):
-      summary = "Nothing pushed."
+    summary = "Nothing pushed."
 
-      notification = Notification(summary, self)
-      notification.present()
-      notification.connect("response", self._on_close)
+    notification = Notification(summary, self)
+    notification.present()
+    notification.connect("response", self._on_close)
 
   def _on_close(self, widget, response):
     self.close()
@@ -169,42 +178,42 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
   def _branch_changed_handler(self, widget, property):
     if not self.is_updating:
       self.__update_commits()
-  
+
   @Gtk.Template.Callback()
   def _upstream_changed_handler(self, widget, property):
     if not self.is_updating:
       self.__update_commits()
 
   @Gtk.Template.Callback()
-  def column_date_setup_handler(self, factory, listitem):
+  def _column_date_setup_handler(self, factory, listitem):
     label = Gtk.Label()
     listitem.set_child(label)
 
   @Gtk.Template.Callback()
-  def column_date_bind_handler(self, factory, listitem):
+  def _column_date_bind_handler(self, factory, listitem):
     item = listitem.get_item()
     label = listitem.get_child()
     label.set_label(item.date)
-    
+
   @Gtk.Template.Callback()
-  def column_hash_setup_handler(self, factory, listitem):
+  def _column_hash_setup_handler(self, factory, listitem):
     label = Gtk.Label()
     listitem.set_child(label)
 
   @Gtk.Template.Callback()
-  def column_hash_bind_handler(self, factory, listitem):
+  def _column_hash_bind_handler(self, factory, listitem):
     item = listitem.get_item()
     label = listitem.get_child()
     label.set_label(item.hash)
 
   @Gtk.Template.Callback()
-  def column_message_setup_handler(self, factory, listitem):
+  def _column_message_setup_handler(self, factory, listitem):
     label = Gtk.Label()
     label.set_halign(Gtk.Align.START)
     listitem.set_child(label)
 
   @Gtk.Template.Callback()
-  def column_message_bind_handler(self, factory, listitem):
+  def _column_message_bind_handler(self, factory, listitem):
     item = listitem.get_item()
     label = listitem.get_child()
     label.set_label(item.message)
@@ -219,8 +228,8 @@ def on_activate(app):
   if len(args) > 1:
     try:
       window = PushWindow(args[1])
-    except Exception as e:
-      error = "Push not possible: " + str(e)
+    except Exception as exc:
+      error = "Push not possible: " + str(exc)
       window = Notification(error)
 
     app.add_window(window)

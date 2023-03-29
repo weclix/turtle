@@ -1,16 +1,16 @@
-import gi
+""" commit dialog """
 import os
+import gi
 import pygit2
-
-gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gdk, GLib, Gio, GObject
-gi.require_version("Adw", "1")
-from gi.repository import Adw
-
 import turtlegit
 from turtlegit.dialogs.question import Question
 from turtlegit.dialogs.notification import Notification
 from turtlegit.dialogs.dialogbase import DialogBase
+
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, Gio, GObject
+gi.require_version("Adw", "1")
+from gi.repository import Adw
 
 status_map = {
   pygit2.GIT_STATUS_CURRENT: "current",
@@ -52,6 +52,7 @@ class CommitListModel(Gio.ListStore):
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit.ui")
 class CommitWindow(Adw.ApplicationWindow, DialogBase):
+  """ commit dialog """
   __gtype_name__ = "CommitWindow"
 
   commit_button = Gtk.Template.Child()
@@ -114,7 +115,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
       try:
         ref = self.repo.head.name
         parents = [self.repo.head.target]
-      except:
+      except Exception:
         ref = "HEAD"
         parents = []
         amend = False
@@ -144,8 +145,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
           else:
             self.repo.create_commit(ref, signature, signature, message, tree, parents)
 
-          summary = "{} file(s) committed.".format(total)
-        except Exception as e:
+          summary = f"{total} file(s) committed."
+        except Exception:
           summary = "Commit failed."
       else:
         summary = "No files committed."
@@ -170,57 +171,57 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     self.__update()
 
   @Gtk.Template.Callback()
-  def amend_toggle_handler(self, widget, state):
+  def _amend_toggle_handler(self, widget, state):
     self.__update(amend_changed=True)
 
   @Gtk.Template.Callback()
-  def show_unversioned_toggle_handler(self, widget, state):
+  def _show_unversioned_toggle_handler(self, widget, state):
     self.__update()
 
   @Gtk.Template.Callback()
-  def show_ignored_toggle_handler(self, widget, state):
+  def _show_ignored_toggle_handler(self, widget, state):
     self.__update()
 
   @Gtk.Template.Callback()
-  def column_selected_setup_handler(self, factory, listitem):
+  def _column_selected_setup_handler(self, factory, listitem):
     checkbox = Gtk.CheckButton()
     listitem.set_child(checkbox)
 
   @Gtk.Template.Callback()
-  def column_selected_bind_handler(self, factory, listitem):
+  def _column_selected_bind_handler(self, factory, listitem):
     item = listitem.get_item()
     checkbox = listitem.get_child()
     checkbox.set_active(item.selected)
     checkbox.connect("toggled", lambda widget: item.set_selected(widget))
   
   @Gtk.Template.Callback()
-  def column_path_setup_handler(self, factory, listitem):
+  def _column_path_setup_handler(self, factory, listitem):
     label = Gtk.Label()
     label.set_halign(Gtk.Align.START)
     listitem.set_child(label)
 
   @Gtk.Template.Callback()
-  def column_path_bind_handler(self, factory, listitem):
+  def _column_path_bind_handler(self, factory, listitem):
     item = listitem.get_item()
     label = listitem.get_child()
     label.set_label(item.path)
     
   @Gtk.Template.Callback()
-  def column_status_setup_handler(self, factory, listitem):
+  def _column_status_setup_handler(self, factory, listitem):
     label = Gtk.Label()
     listitem.set_child(label)
 
   @Gtk.Template.Callback()
-  def column_status_bind_handler(self, factory, listitem):
+  def _column_status_bind_handler(self, factory, listitem):
     item = listitem.get_item()
     label = listitem.get_child()
     if item.status in status_map:
       label.set_label(status_map[item.status])
     else:
       # if multiple status bits are set, chose the first one
-      for status in status_map.keys():
-        if status > 0 and item.status & status:
-          label.set_label(status_map[status])
+      for key, status in status_map.items():
+        if key > 0 and item.status & key:
+          label.set_label(status)
           break
 
 def on_activate(app):
@@ -232,8 +233,8 @@ def on_activate(app):
   if len(args) > 1:
     try:
       window = CommitWindow(args[1])
-    except Exception as e:
-      error = "Commit not possible: " + str(e)
+    except Exception as exc:
+      error = "Commit not possible: " + str(exc)
       window = Notification(error)
       # raise exception for debug purposes
       # raise e

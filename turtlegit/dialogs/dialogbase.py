@@ -1,10 +1,10 @@
+""" dialogbase """
 import gi
-import os
-
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gdk, GLib, Gio, GObject
+from gi.repository import Gtk, Gdk
 
 class DialogBase():
+  """ dialog base class, implements key event handlers """
   def __init__(self):
     keycontroller = Gtk.EventControllerKey()
     keycontroller.connect("key-pressed", self._key_press_event)
