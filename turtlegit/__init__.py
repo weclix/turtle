@@ -45,4 +45,8 @@ def get_author(repo):
 def get_keypair():
   """ get the ssh keypair """
   # TODO do not use magic string
-  return pygit2.Keypair("git", "./.ssh/id_ed25519.pub", "./.ssh/id_ed25519", "")
+  return pygit2.Keypair(
+    "git",
+    f"{os.path.expanduser('~')}/.ssh/id_ed25519.pub",
+    f"{os.path.expanduser('~')}/.ssh/id_ed25519",
+    "")
