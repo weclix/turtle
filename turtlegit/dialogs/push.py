@@ -138,7 +138,22 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
       self.push_button.set_sensitive(True)
 
   def __push(self):
-    summary = "Nothing pushed."
+    try:
+      branch_name = self.branch.get_selected_item().get_string()
+    except Exception:
+      branch_name = None
+    try:
+      remote_name = self.upstream.get_selected_item().get_string()
+    except Exception:
+      remote_name = None
+    self.turtle.push(branch_name, remote_name, self._result_callback)
+
+  def _result_callback(self, message):
+
+    if message:
+      summary = f"Push failed: {message}"
+    else:
+      summary = f"Successfully pushed branch."
 
     notification = Notification(summary, self)
     notification.present()

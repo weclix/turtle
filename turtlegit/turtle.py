@@ -1,5 +1,14 @@
 """ turtle """
 import pygit2
+import turtlegit
+
+class TurtleCallbacks(pygit2.RemoteCallbacks):
+  """ callback class for remote actions """
+
+  push_result_callback = None
+
+  def push_update_reference(self, refname, message):
+    self.push_result_callback(message)
 
 class Turtle():
   """ turtle who takes care of the git stuff """
@@ -66,3 +75,13 @@ class Turtle():
         commit_list.hide(first_commit.id)
 
     return commit_list
+
+  def push(self, branch_name, remote_name, result_callback):
+    """ push branch to remote """
+    remote = self.repo.remotes[remote_name]
+    branch = self.repo.branches[branch_name]
+    refspec = f"{branch.name}:{branch.name}"
+    keypair = turtlegit.get_keypair()
+    callbacks = TurtleCallbacks(credentials=keypair)
+    callbacks.push_result_callback = result_callback
+    remote.push([refspec], callbacks)

@@ -41,3 +41,8 @@ def get_author(repo):
   """ get the author signature """
   if isinstance(repo, pygit2.Repository):
     return repo.default_signature
+
+def get_keypair():
+  """ get the ssh keypair """
+  # TODO do not use magic string
+  return pygit2.Keypair("git", "./.ssh/id_ed25519.pub", "./.ssh/id_ed25519", "")
