@@ -2,6 +2,8 @@
 import os
 import gi
 import pygit2
+from turtlegit.turtle_app import TurtleApp
+
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk
 gi.require_version("Adw", "1")
@@ -38,17 +40,5 @@ class SettingsWindow(Adw.PreferencesWindow):
       self.git_name.set_sensitive(False)
       self.git_mail.set_sensitive(False)
 
-def on_activate(app):
-  from sys import argv
-  from optparse import OptionParser
-  parser = OptionParser()
-  (options, args) = parser.parse_args(argv)
-
-  window = SettingsWindow(args[1] if len(args) > 1 else None)
-  app.add_window(window)
-  window.set_visible(True)
-
 if __name__ == "__main__":
-  app = Adw.Application()
-  app.connect('activate', on_activate)
-  app.run()
+  TurtleApp(SettingsWindow).run()
