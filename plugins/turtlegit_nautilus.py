@@ -3,100 +3,102 @@ import os
 import pygit2
 from gi.repository import Nautilus, GObject
 
+
 class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):
-  """ menu provider class for nautilus """
-  def __init__(self):
-    pass
+    """ menu provider class for nautilus """
 
-  def __open_turtlegit(self, module, path):
-    os.system('turtlegit-cli ' + module + ' ' + path + ' &')
+    def __init__(self):
+        pass
 
-  def _menu_activate_cb(self, menu, module, path):
-    self.__open_turtlegit(module, path)
+    def __open_turtlegit(self, module, path):
+        os.system('turtlegit-cli ' + module + ' ' + path + ' &')
 
-  def __create_menu_entries(self, path):
-    commit = Nautilus.MenuItem(name='TurtleGitMenuProvider::Commit',
-                                label='Commit',
-                                tip='',
-                                icon='')
-    commit.connect('activate', self._menu_activate_cb, "commit", path)
+    def _menu_activate_cb(self, menu, module, path):
+        self.__open_turtlegit(module, path)
 
-    push = Nautilus.MenuItem(name='TurtleGitMenuProvider::Push',
-                                label='Push',
-                                tip='',
-                                icon='')
-    push.connect('activate', self._menu_activate_cb, "push", path)
+    def __create_menu_entries(self, path):
+        commit = Nautilus.MenuItem(name='TurtleGitMenuProvider::Commit',
+                                   label='Commit',
+                                   tip='',
+                                   icon='')
+        commit.connect('activate', self._menu_activate_cb, "commit", path)
 
-    pull = Nautilus.MenuItem(name='TurtleGitMenuProvider::Pull',
-                                label='Pull',
-                                tip='',
-                                icon='')
-    pull.connect('activate', self._menu_activate_cb, "pull", path)
+        push = Nautilus.MenuItem(name='TurtleGitMenuProvider::Push',
+                                 label='Push',
+                                 tip='',
+                                 icon='')
+        push.connect('activate', self._menu_activate_cb, "push", path)
 
-    return [ commit, pull, push ]
+        pull = Nautilus.MenuItem(name='TurtleGitMenuProvider::Pull',
+                                 label='Pull',
+                                 tip='',
+                                 icon='')
+        pull.connect('activate', self._menu_activate_cb, "pull", path)
 
-  def __create_submenu(self, path, non_repo=False):
-    turtlegit = Nautilus.MenuItem(name='TurtleGitMenuProvider::TurtleGit',
-                                label='TurtleGit',
-                                tip='',
-                                icon='')
-    submenu = Nautilus.Menu()
-    turtlegit.set_submenu(submenu)
+        return [commit, pull, push]
 
-    if not non_repo:
-      log = Nautilus.MenuItem(name='TurtleGitMenuProvider::Log',
-                                  label='Log',
+    def __create_submenu(self, path, non_repo=False):
+        turtlegit = Nautilus.MenuItem(name='TurtleGitMenuProvider::TurtleGit',
+                                      label='TurtleGit',
+                                      tip='',
+                                      icon='')
+        submenu = Nautilus.Menu()
+        turtlegit.set_submenu(submenu)
+
+        if not non_repo:
+            log = Nautilus.MenuItem(name='TurtleGitMenuProvider::Log',
+                                    label='Log',
+                                    tip='',
+                                    icon='')
+            log.connect('activate', self._menu_activate_cb, "log", path)
+            submenu.append_item(log)
+
+        settings = Nautilus.MenuItem(name='TurtleGitMenuProvider::Settings',
+                                     label='Settings',
+                                     tip='',
+                                     icon='')
+        settings.connect('activate', self._menu_activate_cb, "settings", path)
+        submenu.append_item(settings)
+
+        about = Nautilus.MenuItem(name='TurtleGitMenuProvider::About',
+                                  label='About',
                                   tip='',
                                   icon='')
-      log.connect('activate', self._menu_activate_cb, "log", path)
-      submenu.append_item(log)
+        about.connect('activate', self._menu_activate_cb, "about", path)
+        submenu.append_item(about)
 
-    settings = Nautilus.MenuItem(name='TurtleGitMenuProvider::Settings',
-                                label='Settings',
-                                tip='',
-                                icon='')
-    settings.connect('activate', self._menu_activate_cb, "settings", path)
-    submenu.append_item(settings)
+        return turtlegit
 
-    about = Nautilus.MenuItem(name='TurtleGitMenuProvider::About',
-                                label='About',
-                                tip='',
-                                icon='')
-    about.connect('activate', self._menu_activate_cb, "about", path)
-    submenu.append_item(about)
+    def __create_menus(self, file):
+        menu_items = []
+        try:
+            path = file.get_location().get_path()
+            pygit2.Repository(path)
+            menu_entries = self.__create_menu_entries(path)
+            submenu = self.__create_submenu(path)
+            menu_items = menu_entries + [submenu]
+        except Exception:
+            submenu = self.__create_submenu(path, non_repo=True)
+            menu_items = [submenu]
 
-    return turtlegit
+        return menu_items
 
-  def __create_menus(self, file):
-    menu_items = []
-    try:
-      path = file.get_location().get_path()
-      pygit2.Repository(path)
-      menu_entries = self.__create_menu_entries(path)
-      submenu = self.__create_submenu(path)
-      menu_items = menu_entries + [ submenu ]
-    except Exception:
-      submenu = self.__create_submenu(path, non_repo=True)
-      menu_items = [ submenu ]
+    def get_file_items(self, files):
+        if len(files) == 1:
+            items = self.__create_menus(files[0])
 
-    return menu_items
+            return items
 
-  def get_file_items(self, files):
-    if len(files) == 1:
-      items = self.__create_menus(files[0])
+    def get_background_items(self, file):
+        items = self.__create_menus(file)
 
-      return items
+        return items
 
-  def get_background_items(self, file):
-    items = self.__create_menus(file)
-
-    return items
-
-  def update_file_info(self, file):
-    try:
-      # TODO for now only show a question icon in git repositories
-      path = file.get_location().get_path()
-      pygit2.Repository(path)
-      file.add_emblem("emblem-dialog-question")
-    except Exception:
-      pass
+    def update_file_info(self, file):
+        try:
+            # TODO for now only show a question icon in git repositories
+            path = file.get_location().get_path()
+            pygit2.Repository(path)
+            file.add_emblem("emblem-dialog-question")
+        except Exception:
+            pass
