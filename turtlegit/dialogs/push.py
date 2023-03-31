@@ -84,6 +84,18 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     def _on_refresh_clicked(self):
         self.__update()
 
+    def __get_selected_names(self):
+        try:
+            branch_name = self.branch.get_selected_item().get_string()
+        except Exception:
+            branch_name = None
+        try:
+            remote_name = self.upstream.get_selected_item().get_string()
+        except Exception:
+            remote_name = None
+
+        return branch_name, remote_name
+
     def __update(self):
         self.is_updating = True
         self.push_button.set_sensitive(False)
@@ -116,7 +128,8 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
 
         self.__update_commits(push_button_disabled=True)
 
-        self.push_button.set_sensitive(True)
+        branch_name, remote_name = self.__get_selected_names()
+        self.push_button.set_sensitive(branch_name and remote_name)
         self.is_updating = False
 
     def __update_commits(self, push_button_disabled=False):
@@ -125,14 +138,7 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
         self.model = PushListModel()
         self.selection_model.set_model(self.model)
 
-        try:
-            branch_name = self.branch.get_selected_item().get_string()
-        except Exception:
-            branch_name = None
-        try:
-            remote_name = self.upstream.get_selected_item().get_string()
-        except Exception:
-            remote_name = None
+        branch_name, remote_name = self.__get_selected_names()
 
         commit_list = self.turtle.get_commits_for_push(
             branch_name=branch_name, remote_name=remote_name)
@@ -142,7 +148,7 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
                 date=commit.commit_time, hash=commit.short_id, message=commit.message))
 
         if not push_button_disabled:
-            self.push_button.set_sensitive(True)
+            self.push_button.set_sensitive(branch_name and remote_name)
 
     def __push(self):
         try:
