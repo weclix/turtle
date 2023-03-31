@@ -81,7 +81,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         if amend_changed:
             if amend:
                 self.original_message = self.message.get_text()
-                self.message.set_text(amend_message)
+                self.message.set_text(amend_message.strip())
             else:
                 self.message.set_text(self.original_message)
 
