@@ -1,7 +1,7 @@
 """ turtle app """
 from sys import argv
 import gi
-from turtlegit.dialogs.notification import Notification
+from turtlegit.dialogs import Notification
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw

@@ -4,7 +4,6 @@ from datetime import datetime
 import gi
 from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.notification import Notification
 from turtlegit.dialogs.dialogbase import DialogBase
 
 gi.require_version("Gtk", "4.0")

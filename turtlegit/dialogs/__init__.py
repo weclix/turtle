@@ -1,1 +1,93 @@
 """ dialogs module """
+import sys
+import threading
+import gi
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gtk, GObject
+
+
+class Notification(Adw.MessageDialog):
+    """ notification dialog, shows a message and has an ok button """
+
+    def __init__(self, message, parent=None):
+        Adw.MessageDialog.__init__(self, transient_for=parent)
+
+        self.set_body(message)
+        self.add_response("ok", "Ok")
+
+
+class Progress(Adw.MessageDialog, threading.Thread):
+    """ progress dialog, runs a function in a thread and shows its progress """
+    function = None
+    running = False
+    progress_bar = None
+
+    def __init__(self, message, function, parent=None):
+        Adw.MessageDialog.__init__(self, transient_for=parent)
+        threading.Thread.__init__(self, target=self._thread_function)
+
+        self.set_body(message)
+        self.progress_bar = Gtk.ProgressBar()
+        self.progress_bar.pulse()
+        self.set_extra_child(self.progress_bar)
+        self.add_response("yes", "Ok")
+        self.set_response_enabled("yes", False)
+
+        self.function = function
+        self.start()
+
+    def run(self):
+        threading.Thread.run(self)
+
+        self.set_response_enabled("yes", True)
+
+    def _thread_function(self):
+        self.running = True
+        GObject.timeout_add(100, self._pulse)
+        if self.function:
+            self.function()
+
+        self.running = False
+
+    def _pulse(self):
+        if self.running:
+            self.progress_bar.pulse()
+        else:
+            self.progress_bar.set_fraction(1.0)
+
+        return self.running
+
+
+class Question(Adw.MessageDialog):
+    """ question dialog, shows a question and has yes, no buttons """
+    callback = None
+
+    def __init__(self, message, callback, parent=None):
+        Adw.MessageDialog.__init__(self, transient_for=parent)
+        self.callback = callback
+
+        self.set_body(message)
+        self.add_response("yes", "Yes")
+        self.add_response("no", "No")
+        self.connect("response", self._on_response)
+
+    def _on_response(self, widget, response):
+        confirm = response == "yes"
+        if self.callback:
+            self.callback(confirm)
+
+
+def _on_activate(app):
+    args = sys.argv
+
+    if len(args) > 1:
+        notification = Notification(args[1])
+        app.add_window(notification)
+        notification.set_visible(True)
+
+
+if __name__ == "__main__":
+    app = Adw.Application()
+    app.connect('activate', _on_activate)
+    app.run()

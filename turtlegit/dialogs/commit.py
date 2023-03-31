@@ -5,8 +5,7 @@ import pygit2
 import turtlegit
 from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.question import Question
-from turtlegit.dialogs.notification import Notification
+from turtlegit.dialogs import Question, Notification
 from turtlegit.dialogs.dialogbase import DialogBase
 
 gi.require_version("Gtk", "4.0")

@@ -1,6 +1,6 @@
 """ dialogbase """
 import gi
-from turtlegit.dialogs.progress import Progress
+from turtlegit.dialogs import Progress
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gdk
 

@@ -34,7 +34,7 @@ def launch_dialog(module, args):
         subprocess.run([executable, path] + args, cwd=basedir, check=False)
 
     else:
-        path = os.path.join(basedir, "turtlegit", "dialogs", "notification.py")
+        path = os.path.join(basedir, "turtlegit", "dialogs", "__init__.py")
         if os.path.exists(path):
             subprocess.run([executable, path, "turtlegit module '" +
                            module + "' not available"], cwd=basedir, check=False)
