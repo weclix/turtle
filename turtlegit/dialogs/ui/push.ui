@@ -52,6 +52,7 @@
                 <child>
                   <object class="AdwComboRow" id="branch">
                     <property name="title">Branch</property>
+                    <property name="subtitle">Local branch</property>
                     <property name="selectable">0</property>
                     <property name="model">
                       <object class="GtkStringList" id="branch_model">
@@ -63,12 +64,27 @@
                 <child>
                   <object class="AdwComboRow" id="upstream">
                     <property name="title">Upstream</property>
+                    <property name="subtitle">Upstream repository</property>
                     <property name="selectable">0</property>
                     <property name="model">
                       <object class="GtkStringList" id="upstream_model">
                       </object>
                     </property>
                     <signal name="notify::selected-item" handler="_upstream_changed_handler" />
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow">
+                    <property name="title">Push Tags</property>
+                    <property name="subtitle">Push tags as well</property>
+                    <property name="selectable">0</property>
+                    <!-- for future use -->
+                    <property name="sensitive">0</property>
+                    <child>
+                      <object class="GtkSwitch" id="tags">
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
                   </object>
                 </child>
               </object>
