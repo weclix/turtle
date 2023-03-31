@@ -11,7 +11,7 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
         pass
 
     def __open_turtlegit(self, module, path):
-        os.system('turtlegit-cli ' + module + ' ' + path + ' &')
+        os.system('turtlegit_cli ' + module + ' ' + path + ' &')
 
     def _menu_activate_cb(self, menu, module, path):
         self.__open_turtlegit(module, path)
@@ -23,19 +23,13 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
                                    icon='')
         commit.connect('activate', self._menu_activate_cb, "commit", path)
 
-        push = Nautilus.MenuItem(name='TurtleGitMenuProvider::Push',
-                                 label='Push',
+        sync = Nautilus.MenuItem(name='TurtleGitMenuProvider::Sync',
+                                 label='Sync',
                                  tip='',
                                  icon='')
-        push.connect('activate', self._menu_activate_cb, "push", path)
+        sync.connect('activate', self._menu_activate_cb, "sync", path)
 
-        pull = Nautilus.MenuItem(name='TurtleGitMenuProvider::Pull',
-                                 label='Pull',
-                                 tip='',
-                                 icon='')
-        pull.connect('activate', self._menu_activate_cb, "pull", path)
-
-        return [commit, pull, push]
+        return [commit, sync]
 
     def __create_submenu(self, path, non_repo=False):
         turtlegit = Nautilus.MenuItem(name='TurtleGitMenuProvider::TurtleGit',
@@ -52,6 +46,20 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
                                     icon='')
             log.connect('activate', self._menu_activate_cb, "log", path)
             submenu.append_item(log)
+
+            push = Nautilus.MenuItem(name='TurtleGitMenuProvider::Push',
+                                    label='Push',
+                                    tip='',
+                                    icon='')
+            push.connect('activate', self._menu_activate_cb, "push", path)
+            submenu.append_item(push)
+
+            pull = Nautilus.MenuItem(name='TurtleGitMenuProvider::Pull',
+                                    label='Pull',
+                                    tip='',
+                                    icon='')
+            pull.connect('activate', self._menu_activate_cb, "pull", path)
+            submenu.append_item(pull)
 
         settings = Nautilus.MenuItem(name='TurtleGitMenuProvider::Settings',
                                      label='Settings',

@@ -45,9 +45,11 @@ DRY_RUN = arguments.dryrun
 usr_icons_hicolor = Path("/usr/share/icons/hicolor")
 data_icons_hicolor = Path("data/icons/hicolor")
 scalable_apps = Path("scalable/apps")
+usr_local_bin = Path("/usr/bin")
 TURTLEGIT_SVG = "turtlegit.svg"
 TURTLEGIT_NAUTILUS_PY = "turtlegit_nautilus.py"
 TURTLEGIT = "turtlegit"
+TURTLEGIT_CLI = "turtlegit_cli"
 if arguments.user:
     site_packages = Path(site.getusersitepackages())
     nautilus_plugin_path = Path.home() / ".local/share/nautilus-python/extensions"
@@ -58,6 +60,7 @@ else:
 # install will create symbolic links
 if arguments.subparser == "install":
     _link(FILE_PATH / TURTLEGIT, site_packages / TURTLEGIT)
+    _link(FILE_PATH / TURTLEGIT_CLI, usr_local_bin / TURTLEGIT_CLI)
     _link(
         FILE_PATH / "plugins" / TURTLEGIT_NAUTILUS_PY,
         nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
@@ -70,5 +73,6 @@ if arguments.subparser == "install":
 # uninstall will unlink them
 elif arguments.subparser == "uninstall":
     _unlink(site_packages / TURTLEGIT)
+    _unlink(usr_local_bin / TURTLEGIT_CLI)
     _unlink(nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
     _unlink(usr_icons_hicolor / scalable_apps / TURTLEGIT_SVG)
