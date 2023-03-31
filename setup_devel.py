@@ -1,0 +1,74 @@
+""" setup devel environment """
+import os
+import site
+import subprocess
+from pathlib import Path
+from argparse import ArgumentParser
+import package_information as info
+
+DRY_RUN = False
+
+def _link(src, dst):
+    print(f"linking {src} -> {dst}")
+    if not DRY_RUN:
+        try:
+            os.symlink(src, dst)
+        except Exception:
+            print("linking failed")
+
+def _unlink(src):
+    print(f"unlinking {src}")
+    if not DRY_RUN:
+        try:
+            os.unlink(src)
+        except Exception:
+            print("unlinking failed")
+
+FILE_PATH = Path(__file__).parent.resolve()
+
+parser = ArgumentParser(
+        prog=info.NAME,
+        description=info.DESCRIPTION,
+    )
+subparsers = parser.add_subparsers(dest="subparser")
+parent_parser = ArgumentParser(add_help=False)
+parent_parser.add_argument("-d", "--dryrun", action="store_true")
+parent_parser.add_argument("--user", action="store_true")
+install_subparser = subparsers.add_parser("install", parents=[parent_parser])
+uninstall_subparser = subparsers.add_parser("uninstall", parents=[parent_parser])
+
+arguments = parser.parse_args()
+
+DRY_RUN = arguments.dryrun
+
+# define paths and path elements
+usr_icons_hicolor = Path("/usr/share/icons/hicolor")
+data_icons_hicolor = Path("data/icons/hicolor")
+scalable_apps = Path("scalable/apps")
+TURTLEGIT_SVG = "turtlegit.svg"
+TURTLEGIT_NAUTILUS_PY = "turtlegit_nautilus.py"
+TURTLEGIT = "turtlegit"
+if arguments.user:
+    site_packages = Path(site.getusersitepackages())
+    nautilus_plugin_path = Path.home() / ".local/share/nautilus-python/extensions"
+else:
+    site_packages = Path(site.getsitepackages()[0])
+    nautilus_plugin_path = Path("/usr/share/nautilus-python/extensions")
+
+# install will create symbolic links
+if arguments.subparser == "install":
+    _link(FILE_PATH / TURTLEGIT, site_packages / TURTLEGIT)
+    _link(
+        FILE_PATH / "plugins" / TURTLEGIT_NAUTILUS_PY,
+        nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
+    _link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLEGIT_SVG,
+                usr_icons_hicolor / scalable_apps / TURTLEGIT_SVG)
+
+    if not DRY_RUN:
+        subprocess.run(["gtk-update-icon-cache", usr_icons_hicolor], check=False)
+
+# uninstall will unlink them
+elif arguments.subparser == "uninstall":
+    _unlink(site_packages / TURTLEGIT)
+    _unlink(nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
+    _unlink(usr_icons_hicolor / scalable_apps / TURTLEGIT_SVG)
