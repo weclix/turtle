@@ -1,11 +1,13 @@
 """ dialogbase """
 import gi
+from turtlegit.dialogs.progress import Progress
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gdk
 
 
 class DialogBase():
     """ dialog base class, implements key event handlers """
+    progress = None
 
     def __init__(self):
         keycontroller = Gtk.EventControllerKey()
@@ -43,3 +45,14 @@ class DialogBase():
 
     def _key_release_event(self, controller, keyval, keycode, state):
         pass
+
+    def _show_progress_window(self, message, function):
+        self.progress = Progress(message, function, self)
+        self.progress.connect("response", self._on_close_by_progress)
+        self.progress.set_visible(True)
+
+    def _set_progress_message(self, message):
+        self.progress.set_body(message)
+
+    def _on_close_by_progress(self, widget, response):
+        self.close()

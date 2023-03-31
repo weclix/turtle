@@ -58,6 +58,9 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     model = None
     is_updating = False
 
+    branch_name = None
+    remote_name = None
+
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self)
@@ -144,28 +147,27 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
 
     def __push(self):
         try:
-            branch_name = self.branch.get_selected_item().get_string()
+            self.branch_name = self.branch.get_selected_item().get_string()
         except Exception:
-            branch_name = None
+            self.branch_name = None
         try:
-            remote_name = self.upstream.get_selected_item().get_string()
+            self.remote_name = self.upstream.get_selected_item().get_string()
         except Exception:
-            remote_name = None
-        self.turtle.push(branch_name, remote_name, self._result_callback)
+            self.remote_name = None
+
+        self._show_progress_window("Pushing branch", self._do_push)
+
+    def _do_push(self):
+        self.turtle.push(self.branch_name, self.remote_name, self._result_callback)
 
     def _result_callback(self, message):
 
         if message:
             summary = f"Push failed: {message}"
         else:
-            summary = f"Successfully pushed branch."
+            summary = "Successfully pushed branch."
 
-        notification = Notification(summary, self)
-        notification.present()
-        notification.connect("response", self._on_close)
-
-    def _on_close(self, widget, response):
-        self.close()
+        self._set_progress_message(summary)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
