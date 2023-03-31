@@ -5,7 +5,7 @@ import pygit2
 import turtlegit
 from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs import Question, Notification
+from turtlegit.dialogs import Question
 from turtlegit.dialogs.dialogbase import DialogBase
 
 gi.require_version("Gtk", "4.0")
@@ -96,33 +96,31 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
     def __commit(self, response=True):
         if response:
-            message = self.message.get_text()
-            amend = self.amend.get_active()
-            files = []
+            self._show_progress_window("Committing", self._do_commit)
 
-            count = self.model.get_n_items()
-            i = 0
-            while i < count:
-                item = self.model.get_item(i)
-                i += 1
-                if item.selected:
-                    files.append(item.path)
+    def _do_commit(self):
+        message = self.message.get_text()
+        amend = self.amend.get_active()
+        files = []
 
-            total = self.turtle.commit(message, amend, files)
+        count = self.model.get_n_items()
+        i = 0
+        while i < count:
+            item = self.model.get_item(i)
+            i += 1
+            if item.selected:
+                files.append(item.path)
 
-            if total > 0:
-                summary = f"{total} file(s) committed."
-            elif total < 0:
-                summary = "Commit failed."
-            else:
-                summary = "No files committed."
+        total = self.turtle.commit(message, amend, files)
 
-            notification = Notification(summary, self)
-            notification.present()
-            notification.connect("response", self._on_close)
+        if total > 0:
+            summary = f"{total} file(s) committed."
+        elif total < 0:
+            summary = "Commit failed."
+        else:
+            summary = "No files committed."
 
-    def _on_close(self, widget, response):
-        self.close()
+        self._set_progress_message(summary)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
