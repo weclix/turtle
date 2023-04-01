@@ -2,7 +2,7 @@
 <interface>
   <requires lib="gtk" version="4.0"/>
   <template class="SyncWindow" parent="AdwApplicationWindow">
-    <property name="title">Sync</property>
+    <property name="title"></property>
     <property name="default-width">600</property>
     <property name="default-height">540</property>
     <child>

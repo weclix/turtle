@@ -69,15 +69,15 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)
 
-        self.__update()
+        self.__refresh()
 
     def _on_cancel_clicked(self):
         self.close()
 
     def _on_refresh_clicked(self):
-        self.__update()
+        self.__refresh()
 
-    def __update(self):
+    def __refresh(self):
         self.is_updating = True
         self.push_button.set_sensitive(False)
 
@@ -137,7 +137,7 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
-        self.__update()
+        self.__refresh()
 
     @Gtk.Template.Callback()
     def _branch_changed_handler(self, widget, property):

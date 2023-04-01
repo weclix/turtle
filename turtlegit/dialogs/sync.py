@@ -60,7 +60,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
         self.turtle = Turtle(path)
 
         name = self.turtle.get_repo_name()
-        self.set_title(f"Sync: {name}")
+        self.set_title(f"sync: {name}")
 
         action_pull = Gio.SimpleAction.new("action-pull", None)
         action_pull.connect("activate", self._button_action_handler)
@@ -70,13 +70,13 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
         self.add_action(action_push)
         self._button_action_handler(action_pull, None)
 
-        self.__update()
+        self.__refresh()
 
     def _on_cancel_clicked(self):
         self.close()
 
     def _on_refresh_clicked(self):
-        self.__update()
+        self.__refresh()
 
     def _button_action_handler(self, action, data):
         if action.get_name() == "action-pull":
@@ -88,7 +88,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
             self.pull_settings.set_visible(False)
             self.push_settings.set_visible(True)
 
-    def __update(self):
+    def __refresh(self):
         self.sync_button.set_sensitive(False)
 
         self._fill_branch_data()
@@ -102,7 +102,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
-        self.__update()
+        self.__refresh()
 
 if __name__ == "__main__":
     TurtleApp(SyncWindow).run()
