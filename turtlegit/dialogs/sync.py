@@ -45,6 +45,12 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
     pull_settings = Gtk.Template.Child()
     push_settings = Gtk.Template.Child()
 
+    branch = Gtk.Template.Child()
+    upstream = Gtk.Template.Child()
+
+    branch_model = Gtk.Template.Child()
+    upstream_model = Gtk.Template.Child()
+
     original_message = ""
 
     def __init__(self, path):
@@ -53,6 +59,9 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
 
         self.turtle = Turtle(path)
 
+        name = self.turtle.get_repo_name()
+        self.set_title(f"Sync: {name}")
+
         action_pull = Gio.SimpleAction.new("action-pull", None)
         action_pull.connect("activate", self._button_action_handler)
         self.add_action(action_pull)
@@ -60,6 +69,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
         action_push.connect("activate", self._button_action_handler)
         self.add_action(action_push)
         self._button_action_handler(action_pull, None)
+
         self.__update()
 
     def _on_cancel_clicked(self):
@@ -81,7 +91,10 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
     def __update(self):
         self.sync_button.set_sensitive(False)
 
-        self.sync_button.set_sensitive(True)
+        self._fill_branch_data()
+
+        branch_name, remote_name = self._get_selected_branch_and_upstream_names()
+        self.sync_button.set_sensitive(branch_name and remote_name)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):

@@ -66,15 +66,8 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
 
         self.turtle = Turtle(path)
 
-        try:
-            # TODO is this the best way to find the "repository name"?
-            name = self.turtle.repo.path
-            name = name.removesuffix("/.git/")
-            pieces = name.split("/")
-            name = pieces[-1]
-            self.set_title("repo: " + name)
-        except Exception:
-            pass
+        name = self.turtle.get_repo_name()
+        self.set_title("repo: " + name)
 
         self.__update()
 
@@ -84,51 +77,15 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     def _on_refresh_clicked(self):
         self.__update()
 
-    def __get_selected_names(self):
-        try:
-            branch_name = self.branch.get_selected_item().get_string()
-        except Exception:
-            branch_name = None
-        try:
-            remote_name = self.upstream.get_selected_item().get_string()
-        except Exception:
-            remote_name = None
-
-        return branch_name, remote_name
-
     def __update(self):
         self.is_updating = True
         self.push_button.set_sensitive(False)
 
-        current_remote, current_branch, local_branches, remotes = self.turtle.get_push_info()
-
-        index = 0
-        i = 0
-        while self.branch_model.get_n_items() > 0:
-            self.branch_model.remove(0)
-        for branch in local_branches:
-            if branch == current_branch:
-                index = i
-            self.branch_model.append(branch)
-            i += 1
-
-        self.branch.set_selected(index)
-
-        index = 0
-        i = 0
-        while self.upstream_model.get_n_items() > 0:
-            self.upstream_model.remove(0)
-        for remote in remotes:
-            if remote.name == current_remote:
-                index = i
-            self.upstream_model.append(remote.name)
-            i += 1
-
-        self.upstream.set_selected(index)
+        self._fill_branch_data()
 
         self.__update_commits(push_button_disabled=True)
 
-        branch_name, remote_name = self.__get_selected_names()
+        branch_name, remote_name = self._get_selected_branch_and_upstream_names()
         self.push_button.set_sensitive(branch_name and remote_name)
         self.is_updating = False
 
@@ -138,7 +95,7 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
         self.model = PushListModel()
         self.selection_model.set_model(self.model)
 
-        branch_name, remote_name = self.__get_selected_names()
+        branch_name, remote_name = self._get_selected_branch_and_upstream_names()
 
         commit_list = self.turtle.get_commits_for_push(
             branch_name=branch_name, remote_name=remote_name)

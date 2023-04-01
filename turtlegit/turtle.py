@@ -19,6 +19,19 @@ class Turtle():
     def __init__(self, path):
         self.repo = pygit2.Repository(path)
 
+    def get_repo_name(self):
+        """ get the repository name (basically the local folder name) """
+        # TODO is this the best way to find the "repository name"?
+        try:
+            name = self.repo.path
+            name = name.removesuffix("/.git/")
+            pieces = name.split("/")
+            name = pieces[-1]
+        except Exception:
+            name = ""
+
+        return name
+
     def get_commit_info(self, show_unversioned, show_ignored, amend):
         """ get relevant commit info """
 
