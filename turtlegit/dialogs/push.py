@@ -108,14 +108,7 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
             self.push_button.set_sensitive(branch_name and remote_name)
 
     def __push(self):
-        try:
-            self.branch_name = self.branch.get_selected_item().get_string()
-        except Exception:
-            self.branch_name = None
-        try:
-            self.remote_name = self.upstream.get_selected_item().get_string()
-        except Exception:
-            self.remote_name = None
+        self.branch_name, self.remote_name = self._get_selected_branch_and_upstream_names()
 
         self._show_progress_window("Pushing branch", self._do_push)
 

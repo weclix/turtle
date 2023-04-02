@@ -148,3 +148,43 @@ class Turtle():
         callbacks = TurtleCallbacks(credentials=keypair)
         callbacks.push_result_callback = result_callback
         remote.push([refspec], callbacks)
+
+    def pull(self, branch_name, remote_name, fetch_only=False, rebase_instead_of_merge=False):
+        """ pull a branch from remote """
+        remote = self.repo.remotes[remote_name]
+        keypair = turtlegit.get_keypair()
+        callbacks = TurtleCallbacks(credentials=keypair)
+        callbacks.pull_result_callback = None
+        remote.fetch(callbacks=callbacks)
+
+        if fetch_only is False:
+            branch = self.repo.branches[branch_name]
+            merge_result, _ = self.repo.merge_analysis(branch.upstream.target)
+            if merge_result & pygit2.GIT_MERGE_ANALYSIS_UP_TO_DATE:
+                return
+
+            elif merge_result & pygit2.GIT_MERGE_ANALYSIS_FASTFORWARD:
+                self.repo.checkout_tree(self.repo.get(branch.upstream.target))
+                branch.set_target(branch.upstream.target)
+                self.repo.head.set_target(branch.upstream.target)
+
+            elif merge_result & pygit2.GIT_MERGE_ANALYSIS_NORMAL:
+                if rebase_instead_of_merge is True:
+                    pass # TODO rebase
+                else:
+                    self.repo.merge(branch.upstream.target)
+
+                    if self.repo.index.conflicts is None:
+                        signature = turtlegit.get_author(self.repo)
+                        tree = self.repo.index.write_tree()
+                        self.repo.create_commit(
+                            "HEAD",
+                            signature,
+                            signature,
+                            f"Merge remote branch {branch.upstream.shorthand} into branch {branch.shorthand}",
+                            tree,
+                            [self.repo.head.target, branch.upstream.target])
+                        self.repo.state_cleanup()
+
+            else:
+                pass # error
