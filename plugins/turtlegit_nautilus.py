@@ -1,11 +1,15 @@
 """ turtle plugin for nautilus """
 import os
+from pathlib import Path
 import pygit2
 from gi.repository import Nautilus, GObject
 
 
 class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):
     """ menu provider class for nautilus """
+
+    repo = None
+    file = None
 
     def __init__(self):
         pass
@@ -81,7 +85,7 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
         menu_items = []
         try:
             path = file.get_location().get_path()
-            pygit2.Repository(path)
+            self.repo = pygit2.Repository(path)
             menu_entries = self.__create_menu_entries(path)
             submenu = self.__create_submenu(path)
             menu_items = menu_entries + [submenu]
@@ -102,11 +106,104 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
 
         return items
 
-    def update_file_info(self, file):
+    def update_file_info_full(self, provider, handle, closure, file):
         try:
-            # TODO for now only show a question icon in git repositories
             path = file.get_location().get_path()
-            pygit2.Repository(path)
-            file.add_emblem("emblem-dialog-question")
+            self.repo = pygit2.Repository(path)
+
+            try:
+                file_path = path.removeprefix(self.repo.workdir)
+
+                if os.path.isfile(path):
+                    status = self.repo.status_file(file_path)
+                    self._set_emblem_for_status(file, status)
+                    return Nautilus.OperationResult.COMPLETE
+                else:
+                    # calculate folder emblem recursively in a thread
+                    self.file = file
+                    # TODO use real thread to avoid nautilus freeze
+                    GObject.timeout_add(0, self._check_folder_async, provider, handle, closure)
+                    return Nautilus.OperationResult.IN_PROGRESS
+            except Exception:
+                pass
         except Exception:
             pass
+
+        return Nautilus.OperationResult.COMPLETE
+
+    def _check_folder_async(self, provider, handle, closure):
+        result = Nautilus.OperationResult.COMPLETE
+
+        status_priority = [
+            pygit2.GIT_STATUS_CURRENT,
+            pygit2.GIT_STATUS_IGNORED,
+            pygit2.GIT_STATUS_INDEX_NEW,
+            pygit2.GIT_STATUS_WT_NEW,
+            pygit2.GIT_STATUS_CONFLICTED,
+            pygit2.GIT_STATUS_INDEX_TYPECHANGE,
+            pygit2.GIT_STATUS_WT_TYPECHANGE,
+            pygit2.GIT_STATUS_INDEX_MODIFIED,
+            pygit2.GIT_STATUS_WT_MODIFIED
+        ]
+
+        try:
+            path = self.file.get_location().get_path()
+            status = pygit2.GIT_STATUS_CURRENT
+
+            if Path(path) == Path(self.repo.workdir):
+                repo_status = self.repo.status().values()
+                for prio in status_priority:
+                    if prio in repo_status:
+                        status = prio
+            else:
+                file_path = path.removeprefix(self.repo.workdir)
+                repo_status = self.repo.status(ignored=True)
+                for key, value in repo_status.items():
+                    try:
+                        if key.startswith(file_path):
+                            if status_priority.index(value) > status_priority.index(status):
+                                status = value
+                    except Exception:
+                        pass
+
+            self._set_emblem_for_status(self.file, status)
+        except Exception:
+            pass
+
+        Nautilus.info_provider_update_complete_invoke(
+            closure,
+            provider,
+            handle,
+            result
+        )
+
+    def _set_emblem_for_status(self, file, status):
+        match status:
+            case pygit2.GIT_STATUS_CURRENT:
+                file.add_emblem("emblem-default")
+            case pygit2.GIT_STATUS_INDEX_NEW:
+                file.add_emblem("emblem-new")
+            case pygit2.GIT_STATUS_INDEX_MODIFIED:
+                file.add_emblem("emblem-danger")
+            case pygit2.GIT_STATUS_INDEX_DELETED:
+                file.add_emblem("emblem-unreadable")
+            case pygit2.GIT_STATUS_INDEX_RENAMED:
+                file.add_emblem("emblem-symbolic-link")
+            case pygit2.GIT_STATUS_INDEX_TYPECHANGE:
+                file.add_emblem("emblem-dialog-question")
+            case pygit2.GIT_STATUS_WT_NEW:
+                file.add_emblem("emblem-new")
+            case pygit2.GIT_STATUS_WT_MODIFIED:
+                file.add_emblem("emblem-danger")
+            case pygit2.GIT_STATUS_WT_DELETED:
+                file.add_emblem("emblem-dialog-question")
+            case pygit2.GIT_STATUS_WT_TYPECHANGE:
+                file.add_emblem("emblem-dialog-question")
+            case pygit2.GIT_STATUS_WT_RENAMED:
+                file.add_emblem("emblem-symbolic-link")
+            case pygit2.GIT_STATUS_WT_UNREADABLE:
+                file.add_emblem("emblem-readonly")
+            case pygit2.GIT_STATUS_IGNORED:
+                file.add_emblem("emblem-dropbox-selsync")
+            case pygit2.GIT_STATUS_CONFLICTED:
+                file.add_emblem("emblem-dialog-question")
