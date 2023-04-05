@@ -2,7 +2,8 @@
 import os
 import gi
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.base import DialogBase, PushBase
+from turtlegit.turtle import PullAction
+from turtlegit.dialogs.base import DialogBase, PushBase, PullBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -11,7 +12,7 @@ from gi.repository import Gtk, Gio
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/sync.ui")
-class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase):
+class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
     """ commit dialog """
     __gtype_name__ = "SyncWindow"
 
@@ -21,6 +22,8 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase):
 
     branch = Gtk.Template.Child()
     upstream = Gtk.Template.Child()
+    fetch_and_merge = Gtk.Template.Child()
+    fetch_and_rebase = Gtk.Template.Child()
 
     branch_model = Gtk.Template.Child()
     upstream_model = Gtk.Template.Child()
@@ -34,6 +37,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
         PushBase.__init__(self)
+        PullBase.__init__(self)
 
         self.content_box.append(self.push_table)
 
@@ -81,7 +85,11 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase):
         if label == "Push":
             self._push()
         else:
-            pass # TODO pull
+            if self.fetch_and_merge.get_active():
+                pull_action = PullAction.FETCH_AND_MERGE
+            elif self.fetch_and_rebase.get_active():
+                pull_action = PullAction.FETCH_AND_REBASE
+            self._pull(pull_action=pull_action)
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):

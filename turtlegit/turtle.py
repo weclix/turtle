@@ -1,7 +1,13 @@
 """ turtle """
 import pygit2
 import turtlegit
+from enum import Enum
 
+class PullAction(Enum):
+    """ enum type for pull actions """
+    FETCH_ONLY = 0
+    FETCH_AND_MERGE = 1
+    FETCH_AND_REBASE = 2
 
 class TurtleCallbacks(pygit2.RemoteCallbacks):
     """ callback class for remote actions """
@@ -149,7 +155,12 @@ class Turtle():
         callbacks.push_result_callback = result_callback
         remote.push([refspec], callbacks)
 
-    def pull(self, branch_name, remote_name, fetch_only=False, rebase_instead_of_merge=False):
+    def get_branch_upstream(self, branch_name):
+        """ get the upstream branch to local branch, i.e. to check if it can be pulled """
+        branch = self.repo.branches[branch_name]
+        return branch.upstream
+
+    def pull(self, branch_name, remote_name, pull_action):
         """ pull a branch from remote """
         remote = self.repo.remotes[remote_name]
         keypair = turtlegit.get_keypair()
@@ -157,7 +168,7 @@ class Turtle():
         callbacks.pull_result_callback = None
         remote.fetch(callbacks=callbacks)
 
-        if fetch_only is False:
+        if pull_action is not PullAction.FETCH_ONLY:
             branch = self.repo.branches[branch_name]
             merge_result, _ = self.repo.merge_analysis(branch.upstream.target)
             if merge_result & pygit2.GIT_MERGE_ANALYSIS_UP_TO_DATE:
@@ -169,7 +180,7 @@ class Turtle():
                 self.repo.head.set_target(branch.upstream.target)
 
             elif merge_result & pygit2.GIT_MERGE_ANALYSIS_NORMAL:
-                if rebase_instead_of_merge is True:
+                if pull_action is PullAction.FETCH_AND_REBASE:
                     pass # TODO rebase
                 else:
                     self.repo.merge(branch.upstream.target)

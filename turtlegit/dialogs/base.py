@@ -1,6 +1,6 @@
 """ dialogbase """
 import gi
-from turtlegit.turtle import Turtle
+from turtlegit.turtle import Turtle, PullAction
 from turtlegit.dialogs.push_table import PushTable
 from turtlegit.dialogs import Progress
 gi.require_version("Gtk", "4.0")
@@ -123,6 +123,39 @@ class PushBase():
             summary = f"Push failed: {message}"
         else:
             summary = "Successfully pushed branch."
+
+        self._set_progress_message(summary)
+
+    def _branch_or_upstream_changed(self):
+        if not self.is_updating:
+            branch_name, remote_name = self._get_selected_branch_and_upstream_names()
+            self.push_table.update_commits(branch_name, remote_name)
+
+
+class PullBase():
+    """ pull base class, needs DialogBase as a sibling """
+
+    branch_name = None
+    remote_name = None
+    pull_action = PullAction.FETCH_AND_MERGE
+
+    def __init__(self):
+        pass
+
+    def _pull(self, pull_action):
+        self.pull_action = pull_action
+        self.branch_name, self.remote_name = self._get_selected_branch_and_upstream_names()
+
+        self._show_progress_window("Updating branch", self._do_pull)
+
+    def _do_pull(self):
+        summary = ""
+
+        try:
+            self.turtle.pull(self.branch_name, self.remote_name, self.pull_action)
+            summary = "Successfully updated branch."
+        except Exception as exc:
+            summary = f"Update failed: {exc}"
 
         self._set_progress_message(summary)
 

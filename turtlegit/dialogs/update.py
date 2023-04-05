@@ -1,10 +1,9 @@
 """ update dialog """
 import os
-from datetime import datetime
 import gi
-from turtlegit.turtle import Turtle
+from turtlegit.turtle import PullAction
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.base import DialogBase
+from turtlegit.dialogs.base import DialogBase, PullBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -13,13 +12,16 @@ from gi.repository import Gtk, Gio, GObject
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/update.ui")
-class UpdateWindow(Adw.ApplicationWindow, DialogBase):
+class UpdateWindow(Adw.ApplicationWindow, DialogBase, PullBase):
     """ update window """
     __gtype_name__ = "UpdateWindow"
 
     update_button = Gtk.Template.Child()
     branch = Gtk.Template.Child()
     upstream = Gtk.Template.Child()
+    fetch = Gtk.Template.Child()
+    fetch_and_merge = Gtk.Template.Child()
+    fetch_and_rebase = Gtk.Template.Child()
 
     branch_model = Gtk.Template.Child()
     upstream_model = Gtk.Template.Child()
@@ -32,6 +34,7 @@ class UpdateWindow(Adw.ApplicationWindow, DialogBase):
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
+        PullBase.__init__(self)
 
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)
@@ -50,37 +53,26 @@ class UpdateWindow(Adw.ApplicationWindow, DialogBase):
 
         self._fill_branch_data()
 
-        branch_name, remote_name = self._get_selected_branch_and_upstream_names()
-        self.update_button.set_sensitive(branch_name and remote_name)
+        self.__refresh_on_change()
         self.is_updating = False
 
-    def __refresh_commits(self, update_button_disabled=False):
+    def __refresh_on_change(self):
         self.update_button.set_sensitive(False)
 
         branch_name, remote_name = self._get_selected_branch_and_upstream_names()
+        upstream_available = self.turtle.get_branch_upstream(branch_name)
 
-        if not update_button_disabled:
-            self.update_button.set_sensitive(branch_name and remote_name)
-
-    def __update(self):
-        self.branch_name, self.remote_name = self._get_selected_branch_and_upstream_names()
-
-        self._show_progress_window("Updating branch", self._do_update)
-
-    def _do_update(self):
-        summary = ""
-
-        try:
-            self.turtle.pull(self.branch_name, self.remote_name)
-            summary = "Successfully updated branch."
-        except Exception as exc:
-            summary = f"Update failed: {exc}"
-
-        self._set_progress_message(summary)
+        self.update_button.set_sensitive(branch_name and remote_name and upstream_available)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
-        self.__update()
+        if self.fetch.get_active():
+            pull_action = PullAction.FETCH_ONLY
+        elif self.fetch_and_merge.get_active():
+            pull_action = PullAction.FETCH_AND_MERGE
+        elif self.fetch_and_rebase.get_active():
+            pull_action = PullAction.FETCH_AND_REBASE
+        self._pull(pull_action=pull_action)
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
@@ -89,12 +81,12 @@ class UpdateWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _branch_changed_handler(self, widget, property):
         if not self.is_updating:
-            self.__refresh_commits()
+            self.__refresh_on_change()
 
     @Gtk.Template.Callback()
     def _upstream_changed_handler(self, widget, property):
         if not self.is_updating:
-            self.__refresh_commits()
+            self.__refresh_on_change()
 
 
 if __name__ == "__main__":
