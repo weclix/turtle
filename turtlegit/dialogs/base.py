@@ -1,5 +1,7 @@
 """ dialogbase """
 import gi
+from turtlegit.turtle import Turtle
+from turtlegit.dialogs.push_table import PushTable
 from turtlegit.dialogs import Progress
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gdk
@@ -7,9 +9,11 @@ from gi.repository import Gtk, Gdk
 
 class DialogBase():
     """ dialog base class, implements key event handlers """
+    turtle = None
     progress = None
 
-    def __init__(self):
+    def __init__(self, path):
+        self.turtle = Turtle(path)
         keycontroller = Gtk.EventControllerKey()
         keycontroller.connect("key-pressed", self._key_press_event)
         keycontroller.connect("key-released", self._key_release_event)
@@ -98,13 +102,13 @@ class DialogBase():
 
 
 class PushBase():
-    """ push base class, needs DialogBase as a sibling and a PushWidget """
+    """ push base class, needs DialogBase as a sibling and provides a PushWidget """
 
     branch_name = None
     remote_name = None
 
     def __init__(self):
-        pass
+        self.push_table = PushTable(self.turtle)
 
     def _push(self):
         self.branch_name, self.remote_name = self._get_selected_branch_and_upstream_names()

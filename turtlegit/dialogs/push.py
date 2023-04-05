@@ -4,7 +4,6 @@ import gi
 from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.base import DialogBase, PushBase
-from turtlegit.dialogs.push_table import PushTable
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -33,10 +32,9 @@ class PushWindow(Adw.ApplicationWindow, DialogBase, PushBase):
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
-        DialogBase.__init__(self)
+        DialogBase.__init__(self, path)
+        PushBase.__init__(self)
 
-        self.turtle = Turtle(path)
-        self.push_table = PushTable(self.turtle)
         self.content_box.append(self.push_table)
 
         name = self.turtle.get_repo_name()

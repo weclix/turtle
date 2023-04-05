@@ -31,9 +31,7 @@ class UpdateWindow(Adw.ApplicationWindow, DialogBase):
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
-        DialogBase.__init__(self)
-
-        self.turtle = Turtle(path)
+        DialogBase.__init__(self, path)
 
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)

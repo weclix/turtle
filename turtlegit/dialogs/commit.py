@@ -54,9 +54,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
-        DialogBase.__init__(self)
+        DialogBase.__init__(self, path)
 
-        self.turtle = Turtle(path)
         self.__update()
 
     def _on_cancel_clicked(self):
