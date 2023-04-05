@@ -70,15 +70,11 @@ class PushWindow(Adw.ApplicationWindow, DialogBase, PushBase):
 
     @Gtk.Template.Callback()
     def _branch_changed_handler(self, widget, property):
-        if not self.is_updating:
-            branch_name, remote_name = self._get_selected_branch_and_upstream_names()
-            self.push_table.update_commits(branch_name, remote_name)
+        self._branch_or_upstream_changed()
 
     @Gtk.Template.Callback()
     def _upstream_changed_handler(self, widget, property):
-        if not self.is_updating:
-            branch_name, remote_name = self._get_selected_branch_and_upstream_names()
-            self.push_table.update_commits(branch_name, remote_name)
+        self._branch_or_upstream_changed()
 
 
 if __name__ == "__main__":

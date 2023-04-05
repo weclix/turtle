@@ -1,43 +1,17 @@
 """ commit dialog """
 import os
 import gi
-import pygit2
-import turtlegit
-from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.dialogbase import DialogBase
+from turtlegit.dialogs.base import DialogBase, PushBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio, GObject
-
-
-class SyncListModelEntry(GObject.Object):
-    """ an entry in the commit mode, which represents a single file """
-    selected = False
-    path = None
-    status = pygit2.GIT_STATUS_CURRENT
-
-    def __init__(self, path, status):
-        GObject.Object.__init__(self)
-        self.path = path
-        self.status = status
-
-    def set_selected(self, widget):
-        """ (de)select this file to be committed """
-        self.selected = widget.get_active()
-
-
-class SyncListModel(Gio.ListStore):
-    """ commit model, contains files to commit """
-
-    def __init__(self):
-        Gio.ListStore.__init__(self)
+from gi.repository import Gtk, Gio
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/sync.ui")
-class SyncWindow(Adw.ApplicationWindow, DialogBase):
+class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase):
     """ commit dialog """
     __gtype_name__ = "SyncWindow"
 
@@ -50,14 +24,18 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
 
     branch_model = Gtk.Template.Child()
     upstream_model = Gtk.Template.Child()
+    content_box = Gtk.Template.Child()
+
+    is_updating = False
 
     original_message = ""
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
-        DialogBase.__init__(self)
+        DialogBase.__init__(self, path)
+        PushBase.__init__(self)
 
-        self.turtle = Turtle(path)
+        self.content_box.append(self.push_table)
 
         name = self.turtle.get_repo_name()
         self.set_title(f"sync: {name}")
@@ -94,15 +72,29 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase):
         self._fill_branch_data()
 
         branch_name, remote_name = self._get_selected_branch_and_upstream_names()
-        self.sync_button.set_sensitive(branch_name and remote_name)
+        valid = self.push_table.update_commits(branch_name, remote_name)
+        self.sync_button.set_sensitive(valid)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
-        self.close()
+        label = self.sync_button.get_label()
+        if label == "Push":
+            self._push()
+        else:
+            pass # TODO pull
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
         self.__refresh()
+
+    @Gtk.Template.Callback()
+    def _branch_changed_handler(self, widget, property):
+        self._branch_or_upstream_changed()
+
+    @Gtk.Template.Callback()
+    def _upstream_changed_handler(self, widget, property):
+        self._branch_or_upstream_changed()
+
 
 if __name__ == "__main__":
     TurtleApp(SyncWindow).run()

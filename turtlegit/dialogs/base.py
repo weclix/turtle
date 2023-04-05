@@ -125,3 +125,8 @@ class PushBase():
             summary = "Successfully pushed branch."
 
         self._set_progress_message(summary)
+
+    def _branch_or_upstream_changed(self):
+        if not self.is_updating:
+            branch_name, remote_name = self._get_selected_branch_and_upstream_names()
+            self.push_table.update_commits(branch_name, remote_name)
