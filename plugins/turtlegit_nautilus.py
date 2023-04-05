@@ -141,37 +141,18 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
     def _check_folder_async(self, provider, handle, closure):
         result = Nautilus.OperationResult.COMPLETE
 
-        status_priority = [
-            pygit2.GIT_STATUS_CURRENT,
-            pygit2.GIT_STATUS_IGNORED,
-            pygit2.GIT_STATUS_INDEX_NEW,
-            pygit2.GIT_STATUS_WT_NEW,
-            pygit2.GIT_STATUS_CONFLICTED,
-            pygit2.GIT_STATUS_INDEX_TYPECHANGE,
-            pygit2.GIT_STATUS_WT_TYPECHANGE,
-            pygit2.GIT_STATUS_INDEX_MODIFIED,
-            pygit2.GIT_STATUS_WT_MODIFIED
-        ]
-
         try:
             path = self.file.get_location().get_path()
             status = pygit2.GIT_STATUS_CURRENT
 
             if Path(path) == Path(self.repo.workdir):
-                repo_status = self.repo.status().values()
-                for prio in status_priority:
-                    if prio in repo_status:
-                        status = prio
+                repo_status = self.repo.status()
             else:
                 file_path = path.removeprefix(self.repo.workdir)
-                repo_status = self.repo.status(ignored=True)
-                for key, value in repo_status.items():
-                    try:
-                        if key.startswith(file_path):
-                            if status_priority.index(value) > status_priority.index(status):
-                                status = value
-                    except Exception:
-                        pass
+                repo_status = self.repo.status()
+                repo_status = {k: v for k, v in repo_status.items() if k.startswith(file_path)}
+
+            status = self.__check_specific_folder(repo_status=repo_status)
 
             self._set_emblem_for_status(self.file, status)
         except Exception:
@@ -183,6 +164,33 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
             handle,
             result
         )
+
+    def __check_specific_folder(self, repo_status):
+        status = pygit2.GIT_STATUS_CURRENT
+
+        status_modified = [
+            pygit2.GIT_STATUS_CONFLICTED,
+            pygit2.GIT_STATUS_INDEX_TYPECHANGE,
+            pygit2.GIT_STATUS_WT_TYPECHANGE,
+            pygit2.GIT_STATUS_INDEX_MODIFIED,
+            pygit2.GIT_STATUS_WT_MODIFIED
+        ]
+
+        # status_added = [
+        #     pygit2.GIT_STATUS_INDEX_NEW,
+        #     pygit2.GIT_STATUS_WT_NEW
+        # ]
+
+        if any(status in status_modified for status in repo_status.values()):
+            status = pygit2.GIT_STATUS_INDEX_MODIFIED
+        # TODO we have to check if there are only new/ignored items in the folder to set the emblem
+        # elif any(status in status_added for status in repo_status):
+        #     status = pygit2.GIT_STATUS_INDEX_NEW
+        # elif pygit2.GIT_STATUS_IGNORED in repo_status:
+        #     status = pygit2.GIT_STATUS_IGNORED
+
+        return status
+
 
     def _set_emblem_for_status(self, file, status):
         match status:
