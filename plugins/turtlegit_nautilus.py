@@ -2,7 +2,8 @@
 import os
 from pathlib import Path
 import pygit2
-from gi.repository import Nautilus, GObject
+from gi.repository import Nautilus, GObject, Gio
+import turtlegit
 
 
 class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):
@@ -10,9 +11,12 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
 
     repo = None
     file = None
+    settings = None
 
     def __init__(self):
-        pass
+        schemas = Gio.Settings.list_schemas()
+        if turtlegit.SCHEMA_ID in schemas:
+            self.settings = Gio.Settings(schema_id=turtlegit.SCHEMA_ID)
 
     def __open_turtlegit(self, module, path):
         os.system('turtlegit_cli ' + module + ' ' + path + ' &')
@@ -107,6 +111,9 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
         return items
 
     def update_file_info_full(self, provider, handle, closure, file):
+        if self.settings and not self.settings.get_boolean("show-emblems"):
+            return Nautilus.OperationResult.COMPLETE
+
         try:
             path = file.get_location().get_path()
             self.repo = pygit2.Repository(path)

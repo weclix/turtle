@@ -21,6 +21,8 @@ status_map = {
     pygit2.GIT_STATUS_CONFLICTED: "conflicted",
 }
 
+SCHEMA_ID = "org.gnome.gitlab.philippun1.turtlegit"
+
 
 def launch_dialog(module, args):
     """ helper function to launch a turtle dialog """
