@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 import pygit2
-from gi.repository import Nautilus, GObject, Gio
+from gi.repository import Nautilus, GObject
 import turtlegit
 
 
@@ -14,9 +14,7 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
     settings = None
 
     def __init__(self):
-        schemas = Gio.Settings.list_schemas()
-        if turtlegit.SCHEMA_ID in schemas:
-            self.settings = Gio.Settings(schema_id=turtlegit.SCHEMA_ID)
+        self.settings = turtlegit.get_settings()
 
     def __open_turtlegit(self, module, path):
         os.system('turtlegit_cli ' + module + ' ' + path + ' &')

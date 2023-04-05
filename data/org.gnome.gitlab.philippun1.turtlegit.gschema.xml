@@ -8,5 +8,12 @@
         Show emblems in nautilus plugin
       </description>
     </key>
+    <key name="ssh-key" type="s">
+      <default>""</default>
+      <summary>SSH key</summary>
+      <description>
+        SSH key to use for remote operations
+      </description>
+    </key>
   </schema>
 </schemalist>

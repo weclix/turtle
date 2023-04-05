@@ -3,6 +3,7 @@ import os
 import sys
 import subprocess
 import pygit2
+from gi.repository import Gio
 
 status_map = {
     pygit2.GIT_STATUS_CURRENT: "current",
@@ -50,9 +51,18 @@ def get_author(repo):
 
 def get_keypair():
     """ get the ssh keypair """
-    # TODO do not use magic string
-    return pygit2.Keypair(
-        "git",
-        f"{os.path.expanduser('~')}/.ssh/id_ed25519.pub",
-        f"{os.path.expanduser('~')}/.ssh/id_ed25519",
-        "")
+    settings = get_settings()
+    if settings:
+        key = settings.get_string("ssh-key")
+        if len(key) > 0 and os.path.exists(key):
+            return pygit2.Keypair("git", f"{key}.pub", key, "")
+
+    raise UserWarning("no ssh key specified")
+
+def get_settings():
+    """ get the gio settings object """
+    schemas = Gio.Settings.list_schemas()
+    if SCHEMA_ID in schemas:
+        return Gio.Settings(schema_id=SCHEMA_ID)
+
+    return None

@@ -47,6 +47,18 @@
                 <property name="title">E-Mail</property>
               </object>
             </child>
+            <child>
+              <object class="AdwEntryRow" id="git_ssh_key">
+                <property name="title">SSH private key</property>
+                <child>
+                  <object class="GtkButton">
+                    <property name="icon-name">folder-open-symbolic</property>
+                    <property name="valign">center</property>
+                    <signal name="clicked" handler="_search_ssh_key" />
+                  </object>
+                </child>
+              </object>
+            </child>
 
           </object>
         </child>
