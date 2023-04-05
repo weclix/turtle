@@ -95,3 +95,29 @@ class DialogBase():
             remote_name = None
 
         return branch_name, remote_name
+
+
+class PushBase():
+    """ push base class, needs DialogBase as a sibling and a PushWidget """
+
+    branch_name = None
+    remote_name = None
+
+    def __init__(self):
+        pass
+
+    def _push(self):
+        self.branch_name, self.remote_name = self._get_selected_branch_and_upstream_names()
+
+        self._show_progress_window("Pushing branch", self._do_push)
+
+    def _do_push(self):
+        self.turtle.push(self.branch_name, self.remote_name, self._result_callback)
+
+    def _result_callback(self, message):
+        if message:
+            summary = f"Push failed: {message}"
+        else:
+            summary = "Successfully pushed branch."
+
+        self._set_progress_message(summary)

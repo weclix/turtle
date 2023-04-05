@@ -3,7 +3,7 @@ import os
 import gi
 from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.dialogbase import DialogBase
+from turtlegit.dialogs.base import DialogBase, PushBase
 from turtlegit.dialogs.push_table import PushTable
 
 gi.require_version("Gtk", "4.0")
@@ -13,7 +13,7 @@ from gi.repository import Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/push.ui")
-class PushWindow(Adw.ApplicationWindow, DialogBase):
+class PushWindow(Adw.ApplicationWindow, DialogBase, PushBase):
     """ push window """
     __gtype_name__ = "PushWindow"
 
@@ -25,7 +25,6 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
     upstream_model = Gtk.Template.Child()
     content_box = Gtk.Template.Child()
 
-    model = None
     is_updating = False
 
     branch_name = None
@@ -61,30 +60,11 @@ class PushWindow(Adw.ApplicationWindow, DialogBase):
         valid = self.push_table.update_commits(branch_name, remote_name)
         self.push_button.set_sensitive(valid)
 
-        self.push_button.set_sensitive(branch_name and remote_name)
         self.is_updating = False
-
-
-    def __push(self):
-        self.branch_name, self.remote_name = self._get_selected_branch_and_upstream_names()
-
-        self._show_progress_window("Pushing branch", self._do_push)
-
-    def _do_push(self):
-        self.turtle.push(self.branch_name, self.remote_name, self._result_callback)
-
-    def _result_callback(self, message):
-
-        if message:
-            summary = f"Push failed: {message}"
-        else:
-            summary = "Successfully pushed branch."
-
-        self._set_progress_message(summary)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
-        self.__push()
+        self._push()
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):

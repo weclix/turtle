@@ -6,7 +6,7 @@ import turtlegit
 from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs import Question
-from turtlegit.dialogs.dialogbase import DialogBase
+from turtlegit.dialogs.base import DialogBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
