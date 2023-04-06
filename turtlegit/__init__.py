@@ -22,12 +22,21 @@ status_map = {
     pygit2.GIT_STATUS_CONFLICTED: "conflicted",
 }
 
+VERSION = "0.0"
 SCHEMA_ID = "org.gnome.gitlab.philippun1.turtlegit"
 
+def get_full_version():
+    """ get full version string of turtlegit """
+    try:
+        repo = pygit2.Repository(os.path.realpath(__file__))
+        return f"{VERSION}-{repo.get(repo.head.target.hex).short_id}"
+    except Exception:
+        pass
+    return VERSION
 
 def launch_dialog(module, args):
     """ helper function to launch a turtle dialog """
-    basedir, head = os.path.split(os.path.dirname(os.path.realpath(__file__)))
+    basedir, _ = os.path.split(os.path.dirname(os.path.realpath(__file__)))
     path = os.path.join(basedir, "turtlegit", "dialogs", module + ".py")
 
     executable = sys.executable
