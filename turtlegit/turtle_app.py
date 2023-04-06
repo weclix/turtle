@@ -1,4 +1,5 @@
 """ turtle app """
+import os
 from sys import argv
 import gi
 from turtlegit.dialogs import Notification
@@ -22,10 +23,10 @@ class TurtleApp(Adw.Application):
     def _on_activate(self, app):
         try:
             if len(argv) > 1:
-                window = self.window_class(argv[1])
+                path = argv[1]
             else:
-                # i.e. settings window also accepts no parameter
-                window = self.window_class()
+                path = os.getcwd()
+            window = self.window_class(path)
         except Exception as exc:
             error = f"Error in {self.window_class.__name__}:\n" + str(exc)
             window = Notification(error)
