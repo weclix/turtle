@@ -199,3 +199,14 @@ class Turtle():
 
             else:
                 pass # error
+
+    def log(self):
+        """ get commit log of current branch """
+
+        branch = self.repo.branches.get(self.repo.head.shorthand)
+
+        latest_commit_id = branch.target
+        latest_commit = self.repo.revparse_single(latest_commit_id.hex)
+        commit_list = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
+
+        return commit_list
