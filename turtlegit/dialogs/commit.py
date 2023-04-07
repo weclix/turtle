@@ -65,7 +65,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             else:
                 self.message.set_text(self.original_message)
 
-        self.listview.update_model(status)
+        self.listview.update_model_with_status(status)
 
         self.commit_button.set_sensitive(True)
 

@@ -4,6 +4,7 @@ from datetime import datetime
 import gi
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.base import DialogBase
+from turtlegit.dialogs.commit_table import CommitTable
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -17,6 +18,7 @@ class LogListModelEntry(GObject.Object):
     hash = None
     message = None
     author = None
+    diff = []
 
     def __init__(self, hash, message, author, date):
         GObject.Object.__init__(self)
@@ -34,6 +36,9 @@ class LogListModelEntry(GObject.Object):
         else:
             self.date = timestamp.strftime("%Y-%m-%d")
 
+    def set_diff(self, diff):
+        self.diff = diff
+
 
 # TODO implement GListModel directly
 class LogListModel(Gio.ListStore):
@@ -48,6 +53,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     __gtype_name__ = "LogWindow"
 
     selection_model = Gtk.Template.Child()
+    scrolled_window_commits = Gtk.Template.Child()
+
+    commit_table = None
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
@@ -55,6 +63,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
 
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)
+
+        self.commit_table = CommitTable(self.turtle)
+        self.commit_table.column_selected.set_visible(False)
+        self.scrolled_window_commits.set_child(self.commit_table)
 
         self.__refresh()
 
@@ -71,11 +83,35 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
         commit_list = self.turtle.log()
 
         for commit in commit_list:
-            self.model.append(LogListModelEntry(
+            entry = LogListModelEntry(
                 hash=commit.short_id,
                 message=commit.message,
                 author=commit.author.name,
-                date=commit.commit_time))
+                date=commit.commit_time)
+
+            diff = None
+            diff_list = []
+            if len(commit.parents) > 0:
+                diff = commit.parents[0].tree.diff_to_tree(commit.tree)
+                diff_list = []
+            else:
+                # this is the first commit
+                diff = commit.tree.diff_to_tree()
+
+            if diff:
+                for patch in diff:
+                    diff_list.append(
+                        (patch.delta.status, patch.delta.new_file.path, patch.delta.old_file.path))
+                entry.set_diff([diff_list])
+
+            self.model.append(entry)
+
+    @Gtk.Template.Callback()
+    def _log_selection_changed(self, selection_model, position, data):
+        selected = selection_model.get_selected()
+
+        item = self.model.get_item(selected)
+        self.commit_table.update_model_with_diff(item.diff)
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):

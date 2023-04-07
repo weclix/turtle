@@ -45,6 +45,7 @@ class CommitTable(Gtk.ColumnView):
     turtle = None
     model = CommitListModel()
     selection_model = Gtk.Template.Child()
+    column_selected = Gtk.Template.Child()
 
     def __init__(self, turtle):
         Gtk.ColumnView.__init__(self)
@@ -53,8 +54,8 @@ class CommitTable(Gtk.ColumnView):
 
         self.selection_model.set_model(self.model)
 
-    def update_model(self, status):
-        """ set the current commits """
+    def update_model_with_status(self, status):
+        """ set the current commits from a status list """
         old_model = self.model
         self.model = CommitListModel()
         self.selection_model.set_model(self.model)
@@ -75,6 +76,15 @@ class CommitTable(Gtk.ColumnView):
                 entry.selected = old.selected
 
             self.model.append(entry)
+
+    def update_model_with_diff(self, diff):
+        """ set the current commits from a diff list """
+        self.model.remove_all()
+
+        if len(diff) > 0:
+            for status, new_path, old_path in diff[0]:
+                entry = CommitListModelEntry(path=new_path, status=status)
+                self.model.append(entry)
 
     @Gtk.Template.Callback()
     def _listview_activated_handler(self, widget, position):
