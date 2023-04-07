@@ -67,7 +67,7 @@ class Turtle():
 
         return status, branch_name, message
 
-    def commit(self, message, amend, files):
+    def commit(self, message, amend, files, deleted_file):
         """ commit files """
         try:
             ref = self.repo.head.name
@@ -79,11 +79,14 @@ class Turtle():
 
         index = self.repo.index
         total = len(files)
-
         for file in files:
             index.add(file)
 
-        if total > 0:
+        total_deleted = len(deleted_file)
+        for file in deleted_file:
+            index.remove(file)
+
+        if total > 0 or total_deleted > 0:
             index.write()
 
             try:

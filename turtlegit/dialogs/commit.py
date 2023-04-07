@@ -77,6 +77,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         message = self.message.get_text()
         amend = self.amend.get_active()
         files = []
+        deleted_files = []
 
         count = self.listview.model.get_n_items()
         i = 0
@@ -84,9 +85,12 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             item = self.listview.model.get_item(i)
             i += 1
             if item.selected:
-                files.append(item.path)
+                if item.status == pygit2.GIT_STATUS_INDEX_DELETED or item.status == pygit2.GIT_STATUS_WT_DELETED:
+                    deleted_files.append(item.path)
+                else:
+                    files.append(item.path)
 
-        total = self.turtle.commit(message, amend, files)
+        total = self.turtle.commit(message, amend, files, deleted_files)
 
         if total > 0:
             summary = f"{total} file(s) committed."
