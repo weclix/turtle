@@ -219,8 +219,8 @@ class Turtle():
 
     def get_file_from_head(self, file):
         """ store content of file from head into a tmp file and return path """
-        file = file.split("/")[-1]
-        temp = tempfile.NamedTemporaryFile(suffix=f"__HEAD_{file}")
+        file_path = file.split("/")[-1]
+        temp = tempfile.NamedTemporaryFile(suffix=f"__HEAD_{file_path}")
 
         index = self.repo.index
         index.read()
