@@ -29,6 +29,9 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
     upstream_model = Gtk.Template.Child()
     scrolled_window = Gtk.Template.Child()
 
+    action_push = None
+
+    first_refresh = True
     is_updating = False
 
     original_message = ""
@@ -47,9 +50,9 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
         action_pull = Gio.SimpleAction.new("action-pull", None)
         action_pull.connect("activate", self._button_action_handler)
         self.add_action(action_pull)
-        action_push = Gio.SimpleAction.new("action-push", None)
-        action_push.connect("activate", self._button_action_handler)
-        self.add_action(action_push)
+        self.action_push = Gio.SimpleAction.new("action-push", None)
+        self.action_push.connect("activate", self._button_action_handler)
+        self.add_action(self.action_push)
         self._button_action_handler(action_pull, None)
 
         self.__refresh()
@@ -77,6 +80,10 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
         branch_name, remote_name = self._get_selected_branch_and_upstream_names()
         valid = self.push_table.update_commits(branch_name, remote_name)
+
+        if self.push_table.model.get_n_items() > 0:
+            self._button_action_handler(self.action_push, None)
+
         self.sync_button.set_sensitive(valid)
 
     @Gtk.Template.Callback()

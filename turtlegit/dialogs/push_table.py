@@ -51,7 +51,7 @@ class PushTable(Gtk.ColumnView):
     remote_name = None
 
     def __init__(self, turtle):
-        Gtk.ScrolledWindow.__init__(self)
+        Gtk.ColumnView.__init__(self)
 
         self.turtle = turtle
 
