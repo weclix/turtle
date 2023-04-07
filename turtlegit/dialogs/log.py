@@ -16,13 +16,15 @@ class LogListModelEntry(GObject.Object):
     """ an entry in the push model, which represents a single commit """
     date = None
     short_id = None
+    hex = None
     message = None
     author = None
     diff = []
 
-    def __init__(self, short_id, message, author, date):
+    def __init__(self, short_id, hex, message, author, date):
         GObject.Object.__init__(self)
         self.short_id = short_id
+        self.hex = hex
         # strip potential newlines from message
         self.message = message.strip()
         self.message = self.message.split("\n")[0]
@@ -57,12 +59,16 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
 
     commit_table = None
 
+    current_hex = None
+
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
 
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)
+
+        self.current_hex = self.turtle.get_current_commit_hex()
 
         self.commit_table = CommitTable(self.turtle)
         self.commit_table.column_selected.set_visible(False)
@@ -85,6 +91,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
         for commit in commit_list:
             entry = LogListModelEntry(
                 short_id=commit.short_id,
+                hex=commit.hex,
                 message=commit.message,
                 author=commit.author.name,
                 date=commit.commit_time)
@@ -136,7 +143,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     def _column_hash_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
-        label.set_label(item.short_id)
+        if item.hex == self.current_hex:
+            label.set_markup(f"<b>{item.short_id}</b>")
+        else:
+            label.set_label(item.short_id)
 
     @Gtk.Template.Callback()
     def _column_message_setup_handler(self, factory, listitem):
@@ -148,7 +158,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     def _column_message_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
-        label.set_label(item.message)
+        if item.hex == self.current_hex:
+            label.set_markup(f"<b>{item.message}</b>")
+        else:
+            label.set_label(item.message)
 
     @Gtk.Template.Callback()
     def _column_author_setup_handler(self, factory, listitem):
@@ -160,7 +173,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     def _column_author_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
-        label.set_label(item.author)
+        if item.hex == self.current_hex:
+            label.set_markup(f"<b>{item.author}</b>")
+        else:
+            label.set_label(item.author)
 
     @Gtk.Template.Callback()
     def _column_date_setup_handler(self, factory, listitem):
@@ -171,7 +187,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     def _column_date_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
-        label.set_label(item.date)
+        if item.hex == self.current_hex:
+            label.set_markup(f"<b>{item.date}</b>")
+        else:
+            label.set_label(item.date)
 
 
 if __name__ == "__main__":

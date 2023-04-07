@@ -40,6 +40,10 @@ class Turtle():
 
         return name
 
+    def get_current_commit_hex(self):
+        """ get hex of the currently checked out commit """
+        return self.repo.head.target.hex
+
     def get_commit_info(self, show_unversioned, show_ignored, amend):
         """ get relevant commit info """
 
