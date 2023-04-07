@@ -15,14 +15,16 @@ from gi.repository import Gtk, Gio, GObject
 class LogListModelEntry(GObject.Object):
     """ an entry in the push model, which represents a single commit """
     date = None
-    hash = None
+    short_id = None
+    hex = None
     message = None
     author = None
     diff = []
 
-    def __init__(self, hash, message, author, date):
+    def __init__(self, short_id, hex, message, author, date):
         GObject.Object.__init__(self)
-        self.hash = hash
+        self.short_id = short_id
+        self.hex = hex
         # strip potential newlines from message
         self.message = message.strip()
         self.message = self.message.split("\n")[0]
@@ -84,7 +86,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
 
         for commit in commit_list:
             entry = LogListModelEntry(
-                hash=commit.short_id,
+                short_id=commit.short_id,
+                hex=commit.hex,
                 message=commit.message,
                 author=commit.author.name,
                 date=commit.commit_time)
@@ -126,7 +129,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     def _column_hash_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
-        label.set_label(item.hash)
+        label.set_label(item.short_id)
 
     @Gtk.Template.Callback()
     def _column_message_setup_handler(self, factory, listitem):

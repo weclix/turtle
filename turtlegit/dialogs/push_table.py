@@ -11,10 +11,10 @@ from gi.repository import Gtk, Gio, GObject
 class PushListModelEntry(GObject.Object):
     """ an entry in the push model, which represents a single commit """
     date = None
-    hash = None
+    short_id = None
     message = None
 
-    def __init__(self, date, hash, message):
+    def __init__(self, date, short_id, message):
         GObject.Object.__init__(self)
         timestamp = datetime.utcfromtimestamp(date)
         time_diff = datetime.now() - timestamp
@@ -24,7 +24,7 @@ class PushListModelEntry(GObject.Object):
             self.date = timestamp.strftime("%a, %H:%M")
         else:
             self.date = timestamp.strftime("%Y-%m-%d")
-        self.hash = hash
+        self.short_id = short_id
         # strip potential newlines from message
         self.message = message.strip()
         self.message = self.message.split("\n")[0]
@@ -66,7 +66,7 @@ class PushTable(Gtk.ColumnView):
 
         for commit in commit_list:
             self.model.append(PushListModelEntry(
-                date=commit.commit_time, hash=commit.short_id, message=commit.message))
+                date=commit.commit_time, short_id=commit.short_id, message=commit.message))
 
         return branch_name and remote_name
 
@@ -90,7 +90,7 @@ class PushTable(Gtk.ColumnView):
     def _column_hash_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
-        label.set_label(item.hash)
+        label.set_label(item.short_id)
 
     @Gtk.Template.Callback()
     def _column_message_setup_handler(self, factory, listitem):
