@@ -261,3 +261,16 @@ class Turtle():
                 temp.close()
 
         return temp
+
+    def get_branch_commit_dictionary(self):
+        """ get a dictionary [commit] = branch """
+        branch_dict = {}
+        for branch_name in self.repo.branches:
+            branch = self.repo.branches[branch_name]
+            if not isinstance(branch.target, str):
+                if branch.target.hex in branch_dict:
+                    branch_dict[branch.target.hex].append(branch_name)
+                else:
+                    branch_dict[branch.target.hex] = [branch_name]
+
+        return branch_dict

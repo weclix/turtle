@@ -60,6 +60,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     commit_table = None
 
     current_hex = None
+    branch_dict = {}
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
@@ -87,6 +88,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
         self.selection_model.set_model(self.model)
 
         commit_list = self.turtle.log()
+        self.branch_dict = self.turtle.get_branch_commit_dictionary()
 
         for commit in commit_list:
             entry = LogListModelEntry(
@@ -158,10 +160,22 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     def _column_message_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
+        message = item.message
+        has_markup = False
+
+        if item.hex in self.branch_dict:
+            branches = ""
+            for branch in self.branch_dict[item.hex]:
+                branches += f"<span background=\"red\">{branch}</span> "
+            message = branches + message
+            has_markup = len(branches) > 0
+
         if item.hex == self.current_hex:
-            label.set_markup(f"<b>{item.message}</b>")
+            label.set_markup(f"<b>{message}</b>")
+        elif has_markup:
+            label.set_markup(message)
         else:
-            label.set_label(item.message)
+            label.set_label(message)
 
     @Gtk.Template.Callback()
     def _column_author_setup_handler(self, factory, listitem):
