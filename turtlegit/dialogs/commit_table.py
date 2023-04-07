@@ -55,12 +55,26 @@ class CommitTable(Gtk.ColumnView):
 
     def update_model(self, status):
         """ set the current commits """
-        self.model.remove_all()
+        old_model = self.model
+        self.model = CommitListModel()
         self.selection_model.set_model(self.model)
 
         for file in status:
-            self.model.append(CommitListModelEntry(
-                path=file, status=status[file]))
+            entry = CommitListModelEntry(path=file, status=status[file])
+            # find_with_equal_func is currently broken
+            # see https://gitlab.gnome.org/GNOME/pygobject/-/issues/493
+            old = None
+            count = old_model.get_n_items()
+            i = 0
+            while i < count:
+                old = old_model.get_item(i)
+                if old.path == entry.path:
+                    break
+                i += 1
+            if i < count:
+                entry.selected = old.selected
+
+            self.model.append(entry)
 
     @Gtk.Template.Callback()
     def _listview_activated_handler(self, widget, position):
