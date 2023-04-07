@@ -75,7 +75,8 @@
                 </child>
                 <child>
                   <object class="AdwActionRow" id="pull_settings">
-                    <property name="title">Update Action</property>
+                    <property name="title">Action</property>
+                    <property name="subtitle">Update Action</property>
                     <property name="selectable">0</property>
                     <child>
                       <object class="GtkCheckButton" id="fetch">

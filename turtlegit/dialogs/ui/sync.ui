@@ -78,7 +78,8 @@
                 </child>
                 <child>
                   <object class="AdwActionRow" id="pull_settings">
-                    <property name="title">Pull Action</property>
+                    <property name="title">Action</property>
+                    <property name="subtitle">Pull Action</property>
                     <property name="selectable">0</property>
                     <child>
                       <object class="GtkCheckButton" id="fetch_and_merge">
@@ -97,7 +98,8 @@
                 </child>
                 <child>
                   <object class="AdwActionRow" id="push_settings">
-                    <property name="title">Push Settings</property>
+                    <property name="title">Settings</property>
+                    <property name="subtitle">Push Settings</property>
                     <property name="selectable">0</property>
                     <child>
                       <object class="GtkCheckButton" id="with_tags">

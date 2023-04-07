@@ -74,15 +74,28 @@
                   </object>
                 </child>
                 <child>
-                  <object class="AdwActionRow">
-                    <property name="title">Push Tags</property>
-                    <property name="subtitle">Push tags as well</property>
+                  <object class="AdwActionRow" id="push_settings">
+                    <property name="title">Settings</property>
+                    <property name="subtitle">Push Settings</property>
                     <property name="selectable">0</property>
                     <!-- for future use -->
                     <property name="sensitive">0</property>
                     <child>
-                      <object class="GtkSwitch" id="tags">
-                        <property name="valign">center</property>
+                      <object class="GtkCheckButton" id="with_tags">
+                        <property name="label">Push Tags</property>
+                        <property name="sensitive">0</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkCheckButton" id="force_with_lease">
+                        <property name="label">Force with Lease</property>
+                        <property name="sensitive">0</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkCheckButton" id="force">
+                        <property name="label">Force</property>
+                        <property name="sensitive">0</property>
                       </object>
                     </child>
                   </object>
