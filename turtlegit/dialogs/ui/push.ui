@@ -103,6 +103,10 @@
               </object>
             </child>
 
+            <child>
+              <object class="GtkScrolledWindow" id="scrolled_window"></object>
+            </child>
+
           </object>
         </child>
 

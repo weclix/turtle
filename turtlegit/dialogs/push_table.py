@@ -38,7 +38,7 @@ class PushListModel(Gio.ListStore):
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/push_table.ui")
-class PushTable(Gtk.ScrolledWindow):
+class PushTable(Gtk.ColumnView):
     """ push table """
     __gtype_name__ = "PushTable"
 

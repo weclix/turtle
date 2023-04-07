@@ -27,7 +27,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
     branch_model = Gtk.Template.Child()
     upstream_model = Gtk.Template.Child()
-    content_box = Gtk.Template.Child()
+    scrolled_window = Gtk.Template.Child()
 
     is_updating = False
 
@@ -39,7 +39,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
         PushBase.__init__(self)
         PullBase.__init__(self)
 
-        self.content_box.append(self.push_table)
+        self.scrolled_window.set_child(self.push_table)
 
         name = self.turtle.get_repo_name()
         self.set_title(f"sync: {name}")
