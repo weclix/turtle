@@ -107,6 +107,7 @@
                       <object class="GtkSingleSelection" id="selection_model">
                       </object>
                     </property>
+                    <signal name="activate" handler="_listview_activated_handler" />
                     <style>
                       <class name="card"/>
                     </style>

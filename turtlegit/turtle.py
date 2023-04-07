@@ -1,5 +1,7 @@
 """ turtle """
 import pygit2
+import tempfile
+import pathlib
 import turtlegit
 from enum import Enum
 
@@ -210,3 +212,25 @@ class Turtle():
         commit_list = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
 
         return commit_list
+
+    def get_full_file_path(self, file):
+        """ get the full file path for a file in the repo """
+        return pathlib.Path(self.repo.workdir) / file
+
+    def get_file_from_head(self, file):
+        """ store content of file from head into a tmp file and return path """
+        file = file.split("/")[-1]
+        temp = tempfile.NamedTemporaryFile(suffix=f"__HEAD_{file}")
+
+        index = self.repo.index
+        index.read()
+        try:
+            id = index[file].id
+            blob = self.repo[id]
+
+            temp.write(blob.data)
+            temp.flush()
+        except Exception:
+            temp.close()
+
+        return temp

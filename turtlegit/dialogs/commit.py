@@ -2,8 +2,8 @@
 import os
 import gi
 import pygit2
+import subprocess
 import turtlegit
-from turtlegit.turtle import Turtle
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs import Question
 from turtlegit.dialogs.base import DialogBase
@@ -145,6 +145,13 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _show_ignored_toggle_handler(self, widget, state):
         self.__update()
+
+    @Gtk.Template.Callback()
+    def _listview_activated_handler(self, widget, position):
+        item = self.model.get_item(position)
+        temp = self.turtle.get_file_from_head(item.path)
+        subprocess.run(["meld", temp.name, self.turtle.get_full_file_path(item.path)], check=False)
+        temp.close()
 
     @Gtk.Template.Callback()
     def _column_selected_setup_handler(self, factory, listitem):
