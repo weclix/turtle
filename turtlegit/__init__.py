@@ -22,6 +22,20 @@ status_map = {
     pygit2.GIT_STATUS_CONFLICTED: "conflicted",
 }
 
+delta_status_map = {
+    pygit2.GIT_DELTA_ADDED: "added",
+    pygit2.GIT_DELTA_CONFLICTED: "conflicted",
+    pygit2.GIT_DELTA_COPIED: "copied",
+    pygit2.GIT_DELTA_DELETED: "deleted",
+    pygit2.GIT_DELTA_IGNORED: "ignored",
+    pygit2.GIT_DELTA_MODIFIED: "modified",
+    pygit2.GIT_DELTA_RENAMED: "renamed",
+    pygit2.GIT_DELTA_TYPECHANGE: "typechange",
+    pygit2.GIT_DELTA_UNMODIFIED: "unmodified",
+    pygit2.GIT_DELTA_UNREADABLE: "unreadable",
+    pygit2.GIT_DELTA_UNTRACKED: "untracked",
+}
+
 VERSION = "0.0"
 SCHEMA_ID = "org.gnome.gitlab.philippun1.turtlegit"
 

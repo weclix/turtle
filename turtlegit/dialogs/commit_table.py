@@ -18,7 +18,7 @@ class CommitListModelEntry(GObject.Object):
     hex = None
     parent_hex = None
     path = None
-    status = pygit2.GIT_STATUS_CURRENT
+    status = 0
 
     def __init__(self, path, status, hex=None, parent_hex=None):
         GObject.Object.__init__(self)
@@ -160,11 +160,16 @@ class CommitTable(Gtk.ColumnView):
     def _column_status_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
-        if item.status in turtlegit.status_map:
-            label.set_label(turtlegit.status_map[item.status])
+
+        status_map = turtlegit.status_map
+        if self.is_diff_table:
+            status_map = turtlegit.delta_status_map
+
+        if item.status in status_map:
+            label.set_label(status_map[item.status])
         else:
             # if multiple status bits are set, chose the first one
-            for key, status in turtlegit.status_map.items():
+            for key, status in status_map.items():
                 if key > 0 and item.status & key:
                     label.set_label(status)
                     break
