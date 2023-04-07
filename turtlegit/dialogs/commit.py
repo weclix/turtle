@@ -135,15 +135,15 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _amend_toggle_handler(self, widget, state):
+    def _amend_toggle_handler(self, widget):
         self.__update(amend_changed=True)
 
     @Gtk.Template.Callback()
-    def _show_unversioned_toggle_handler(self, widget, state):
+    def _show_unversioned_toggle_handler(self, widget):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _show_ignored_toggle_handler(self, widget, state):
+    def _show_ignored_toggle_handler(self, widget):
         self.__update()
 
     @Gtk.Template.Callback()
