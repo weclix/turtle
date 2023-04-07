@@ -43,7 +43,7 @@
                     <property name="vexpand">true</property>
                     <property name="model">
                       <object class="GtkSingleSelection" id="selection_model">
-                        <signal name="selection-changed" handler="_log_selection_changed" />
+                        <signal name="selection-changed" handler="_log_selection_changed_handler" />
                       </object>
                     </property>
                     <style>

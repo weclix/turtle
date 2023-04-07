@@ -16,15 +16,13 @@ class LogListModelEntry(GObject.Object):
     """ an entry in the push model, which represents a single commit """
     date = None
     short_id = None
-    hex = None
     message = None
     author = None
     diff = []
 
-    def __init__(self, short_id, hex, message, author, date):
+    def __init__(self, short_id, message, author, date):
         GObject.Object.__init__(self)
         self.short_id = short_id
-        self.hex = hex
         # strip potential newlines from message
         self.message = message.strip()
         self.message = self.message.split("\n")[0]
@@ -87,15 +85,17 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
         for commit in commit_list:
             entry = LogListModelEntry(
                 short_id=commit.short_id,
-                hex=commit.hex,
                 message=commit.message,
                 author=commit.author.name,
                 date=commit.commit_time)
 
             diff = None
             diff_list = []
+            parent_hex = None
             if len(commit.parents) > 0:
-                diff = commit.parents[0].tree.diff_to_tree(commit.tree)
+                parent = commit.parents[0]
+                parent_hex = parent.hex
+                diff = parent.tree.diff_to_tree(commit.tree)
                 diff_list = []
             else:
                 # this is the first commit
@@ -103,14 +103,21 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
 
             if diff:
                 for patch in diff:
-                    diff_list.append(
-                        (patch.delta.status, patch.delta.new_file.path, patch.delta.old_file.path))
+                    diff_list.append((
+                        patch.delta.status,
+                        commit.hex,
+                        parent_hex,
+                        patch.delta.new_file.path,
+                        patch.delta.old_file.path))
                 entry.set_diff([diff_list])
 
             self.model.append(entry)
 
+        # trigger selection changed handler manually once
+        self._log_selection_changed_handler(self.selection_model, 0, None)
+
     @Gtk.Template.Callback()
-    def _log_selection_changed(self, selection_model, position, data):
+    def _log_selection_changed_handler(self, selection_model, position, data):
         selected = selection_model.get_selected()
 
         item = self.model.get_item(selected)

@@ -218,7 +218,7 @@ class Turtle():
         return pathlib.Path(self.repo.workdir) / file
 
     def get_file_from_head(self, file):
-        """ store content of file from head into a tmp file and return path """
+        """ store content of file from head into a tmp file and return temp file object """
         file_path = file.split("/")[-1]
         temp = tempfile.NamedTemporaryFile(suffix=f"__HEAD_{file_path}")
 
@@ -232,5 +232,28 @@ class Turtle():
             temp.flush()
         except Exception:
             temp.close()
+
+        return temp
+
+    def get_file_from_commit(self, hex, file):
+        """ store content of file from a commit into a tmp file and return temp file object """
+
+        temp = None
+        try:
+            index = pygit2.Index()
+            commit = self.repo.revparse_single(hex)
+
+            file_path = file.split("/")[-1]
+            temp = tempfile.NamedTemporaryFile(suffix=f"__{commit.short_id}_{file_path}")
+
+            index.read_tree(commit.tree)
+            id = index[file].id
+            blob = self.repo[id]
+
+            temp.write(blob.data)
+            temp.flush()
+        except Exception:
+            if temp:
+                temp.close()
 
         return temp

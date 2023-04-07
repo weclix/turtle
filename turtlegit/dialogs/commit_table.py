@@ -1,12 +1,10 @@
 """ commit dialog """
 import os
-import gi
-import pygit2
 import subprocess
+import tempfile
+import pygit2
+import gi
 import turtlegit
-from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs import Question
-from turtlegit.dialogs.base import DialogBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -17,13 +15,17 @@ from gi.repository import Gtk, Gio, GObject
 class CommitListModelEntry(GObject.Object):
     """ an entry in the commit mode, which represents a single file """
     selected = False
+    hex = None
+    parent_hex = None
     path = None
     status = pygit2.GIT_STATUS_CURRENT
 
-    def __init__(self, path, status):
+    def __init__(self, path, status, hex=None, parent_hex=None):
         GObject.Object.__init__(self)
         self.path = path
         self.status = status
+        self.hex = hex
+        self.parent_hex = parent_hex
 
     def set_selected(self, widget):
         """ (de)select this file to be committed """
@@ -43,6 +45,7 @@ class CommitTable(Gtk.ColumnView):
     __gtype_name__ = "CommitTable"
 
     turtle = None
+    is_diff_table = False
     model = CommitListModel()
     selection_model = Gtk.Template.Child()
     column_selected = Gtk.Template.Child()
@@ -56,6 +59,8 @@ class CommitTable(Gtk.ColumnView):
 
     def update_model_with_status(self, status):
         """ set the current commits from a status list """
+        self.is_diff_table = False
+
         old_model = self.model
         self.model = CommitListModel()
         self.selection_model.set_model(self.model)
@@ -79,19 +84,48 @@ class CommitTable(Gtk.ColumnView):
 
     def update_model_with_diff(self, diff):
         """ set the current commits from a diff list """
+        self.is_diff_table = True
+
         self.model.remove_all()
 
         if len(diff) > 0:
-            for status, new_path, old_path in diff[0]:
-                entry = CommitListModelEntry(path=new_path, status=status)
+            for status, hex, parent_hex, new_path, old_path in diff[0]:
+                entry = CommitListModelEntry(path=new_path, status=status, hex=hex, parent_hex=parent_hex)
                 self.model.append(entry)
 
     @Gtk.Template.Callback()
     def _listview_activated_handler(self, widget, position):
-        item = self.model.get_item(position)
-        temp = self.turtle.get_file_from_head(item.path)
-        subprocess.run(["meld", temp.name, self.turtle.get_full_file_path(item.path)], check=False)
-        temp.close()
+        temp1 = None
+        temp2 = None
+        path1 = None
+        path2 = None
+        try:
+            if self.is_diff_table:
+                item = self.model.get_item(position)
+                if item.parent_hex:
+                    temp1 = self.turtle.get_file_from_commit(item.parent_hex, item.path)
+                    path1 = temp1.name
+                else:
+                    # TODO find a bette way to do this
+                    temp1 = tempfile.NamedTemporaryFile(suffix=f"__-_{item.path}")
+                    path1 = temp1.name
+                temp2 = self.turtle.get_file_from_commit(item.hex, item.path)
+                path2 = temp2.name
+            else:
+                item = self.model.get_item(position)
+                temp1 = self.turtle.get_file_from_head(item.path)
+                path1 = temp1.name
+                path2 = self.turtle.get_full_file_path(item.path)
+
+            subprocess.run(["meld", path1, path2], check=False)
+        except Exception:
+            # TODO show dialog with error
+            pass
+
+        if temp1:
+            temp1.close()
+        if temp2:
+            temp2.close()
 
     @Gtk.Template.Callback()
     def _column_selected_setup_handler(self, factory, listitem):
