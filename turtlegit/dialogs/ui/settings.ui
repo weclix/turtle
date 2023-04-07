@@ -41,11 +41,13 @@
             <child>
               <object class="AdwEntryRow" id="git_name">
                 <property name="title">Name</property>
+                <property name="sensitive">0</property>
               </object>
             </child>
             <child>
               <object class="AdwEntryRow" id="git_mail">
                 <property name="title">E-Mail</property>
+                <property name="sensitive">0</property>
               </object>
             </child>
             <child>

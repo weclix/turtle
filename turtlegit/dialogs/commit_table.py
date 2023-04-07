@@ -129,6 +129,8 @@ class CommitTable(Gtk.ColumnView):
 
     @Gtk.Template.Callback()
     def _column_selected_setup_handler(self, factory, listitem):
+        # TODO enter press will be captured by the checkbutton
+        # prevent this so the diff opens on enter press
         checkbox = Gtk.CheckButton()
         listitem.set_child(checkbox)
 
