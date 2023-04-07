@@ -60,6 +60,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     commit_table = None
 
     current_hex = None
+    current_branch = None
     branch_dict = {}
 
     def __init__(self, path):
@@ -70,6 +71,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
         self.set_title("repo: " + name)
 
         self.current_hex = self.turtle.get_current_commit_hex()
+        self.current_branch = self.turtle.get_current_branch_name()
 
         self.commit_table = CommitTable(self.turtle)
         self.commit_table.column_selected.set_visible(False)
@@ -166,7 +168,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
         if item.hex in self.branch_dict:
             branches = ""
             for branch in self.branch_dict[item.hex]:
-                branches += f"<span background=\"red\">{branch}</span> "
+                color = "green" if branch == self.current_branch else "red"
+                branches += f"<span background=\"{color}\">{branch}</span> "
             message = branches + message
             has_markup = len(branches) > 0
 
