@@ -88,65 +88,7 @@
             </child>
 
             <child>
-              <object class="GtkScrolledWindow">
-                <child>
-                  <object class="GtkColumnView" id="listview">
-                    <property name="vexpand">true</property>
-                    <property name="model">
-                      <object class="GtkSingleSelection" id="selection_model">
-                      </object>
-                    </property>
-                    <signal name="activate" handler="_listview_activated_handler" />
-                    <style>
-                      <class name="card"/>
-                    </style>
-                    <child>
-                      <object class="GtkColumnViewColumn">
-                        <property name="title"></property>
-                        <property name="factory">
-                          <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="_column_selected_setup_handler" />
-                            <signal name="bind" handler="_column_selected_bind_handler" />
-                          </object>
-                        </property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkColumnViewColumn">
-                        <property name="title">Path</property>
-                        <property name="expand">1</property>
-                        <property name="factory">
-                          <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="_column_path_setup_handler" />
-                            <signal name="bind" handler="_column_path_bind_handler" />
-                          </object>
-                        </property>
-                      </object>
-                    </child>
-                    <!-- <child> TODO do we want an extension column?
-                      <object class="GtkColumnViewColumn">
-                        <property name="title">Extension</property>
-                        <property name="factory">
-                          <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="_column_status_setup_handler" />
-                            <signal name="bind" handler="_column_status_bind_handler" />
-                          </object>
-                        </property>
-                      </object>
-                    </child> -->
-                    <child>
-                      <object class="GtkColumnViewColumn">
-                        <property name="title">Status</property>
-                        <property name="factory">
-                          <object class="GtkSignalListItemFactory">
-                            <signal name="setup" handler="_column_status_setup_handler" />
-                            <signal name="bind" handler="_column_status_bind_handler" />
-                          </object>
-                        </property>
-                      </object>
-                    </child>
-                  </object>
-                </child>
+              <object class="GtkScrolledWindow" id="scolled_window">
               </object>
             </child>
 
