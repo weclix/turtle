@@ -3,6 +3,7 @@
   <requires lib="gtk" version="4.0"/>
   <template class="SettingsWindow" parent="AdwPreferencesWindow">
     <property name="title">TurtleGit Settings</property>
+    <property name="icon-name">turtlegit</property>
     <property name="resizable">true</property>
 
     <child>

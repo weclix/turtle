@@ -3,6 +3,7 @@
   <requires lib="gtk" version="4.0"/>
   <template class="LogWindow" parent="AdwApplicationWindow">
     <property name="title"></property>
+    <property name="icon-name">turtlegit</property>
     <property name="default-width">1000</property>
     <property name="default-height">680</property>
     <child>
