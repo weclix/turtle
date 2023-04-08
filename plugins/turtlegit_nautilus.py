@@ -45,7 +45,14 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
         submenu = Nautilus.Menu()
         turtlegit.set_submenu(submenu)
 
-        if not non_repo:
+        if non_repo:
+            log = Nautilus.MenuItem(name='TurtleGitMenuProvider::Clone',
+                                    label='Clone',
+                                    tip='',
+                                    icon='')
+            log.connect('activate', self._menu_activate_cb, "clone", path)
+            submenu.append_item(log)
+        else:
             log = Nautilus.MenuItem(name='TurtleGitMenuProvider::Log',
                                     label='Log',
                                     tip='',

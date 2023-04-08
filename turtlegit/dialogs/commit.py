@@ -2,8 +2,6 @@
 import os
 import gi
 import pygit2
-import subprocess
-import turtlegit
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs import Question
 from turtlegit.dialogs.base import DialogBase

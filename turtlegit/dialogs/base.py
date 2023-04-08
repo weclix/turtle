@@ -12,8 +12,9 @@ class DialogBase():
     turtle = None
     progress = None
 
-    def __init__(self, path):
-        self.turtle = Turtle(path)
+    def __init__(self, path, no_turtle=False):
+        if no_turtle is False:
+            self.turtle = Turtle(path)
         keycontroller = Gtk.EventControllerKey()
         keycontroller.connect("key-pressed", self._key_press_event)
         keycontroller.connect("key-released", self._key_release_event)
