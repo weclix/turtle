@@ -1,9 +1,9 @@
 """ turtle """
-import pygit2
 import tempfile
 import pathlib
-import turtlegit
 from enum import Enum
+import pygit2
+import turtlegit
 
 class PullAction(Enum):
     """ enum type for pull actions """

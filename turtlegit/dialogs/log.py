@@ -18,6 +18,7 @@ class LogListModelEntry(GObject.Object):
     short_id = None
     hex = None
     message = None
+    message_full = None
     author = None
     diff = []
 
@@ -26,8 +27,8 @@ class LogListModelEntry(GObject.Object):
         self.short_id = short_id
         self.hex = hex
         # strip potential newlines from message
-        self.message = message.strip()
-        self.message = self.message.split("\n")[0]
+        self.message_full = message.strip()
+        self.message = self.message_full.split("\n")[0]
         self.author = author
         timestamp = datetime.utcfromtimestamp(date)
         time_diff = datetime.now() - timestamp
@@ -162,6 +163,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     def _column_message_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
+        label.set_tooltip_text(item.message_full)
         message = item.message
         has_markup = False
 
