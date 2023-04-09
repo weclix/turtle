@@ -9,7 +9,7 @@ from turtlegit.dialogs.commit_table import CommitTable
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio, GObject
+from gi.repository import Gtk, Gio, GObject, GLib
 
 
 class LogListModelEntry(GObject.Object):
@@ -68,6 +68,22 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
 
+        action_checkout_branch = Gio.SimpleAction.new("action-checkout-branch", GLib.VariantType.new("s"))
+        action_checkout_branch.connect("activate", self._checkout_branch_from_popover)
+        self.add_action(action_checkout_branch)
+
+        action_checkout_commit = Gio.SimpleAction.new("action-checkout-commit", GLib.VariantType.new("s"))
+        action_checkout_commit.connect("activate", self._checkout_commit_from_popover)
+        self.add_action(action_checkout_commit)
+
+        action_merge_branch = Gio.SimpleAction.new("action-merge-branch", GLib.VariantType.new("s"))
+        action_merge_branch.connect("activate", self._merge_branch_from_popover)
+        self.add_action(action_merge_branch)
+
+        action_merge_branch = Gio.SimpleAction.new("action-rebase-branch", GLib.VariantType.new("s"))
+        action_merge_branch.connect("activate", self._rebase_branch_from_popover)
+        self.add_action(action_merge_branch)
+
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)
 
@@ -79,6 +95,22 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
         self.scrolled_window_commits.set_child(self.commit_table)
 
         self.__refresh()
+
+    def _checkout_branch_from_popover(self, widget, data):
+        name = data.get_string()
+        print(f"checkout branch: {name}")
+
+    def _checkout_commit_from_popover(self, widget, data):
+        name = data.get_string()
+        print(f"checkout commit: {name}")
+
+    def _merge_branch_from_popover(self, widget, data):
+        name = data.get_string()
+        print(f"merge branch: {name}")
+
+    def _rebase_branch_from_popover(self, widget, data):
+        name = data.get_string()
+        print(f"rebase branch: {name}")
 
     def _on_cancel_clicked(self):
         self.close()
@@ -191,10 +223,23 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
                     popover = Gtk.PopoverMenu()
                     menu = Gio.Menu()
                     current_branch_name = label.get_text()
-                    menu.append(f"Checkout {current_branch_name}", "dummy")
-                    menu.append("Checkout commit", "dummy")
-                    menu.append(f"Merge {current_branch_name}", "dummy")
-                    menu.append(f"Rebase onto {current_branch_name}", "dummy")
+
+                    item_checkout_branch = Gio.MenuItem.new(f"Checkout {current_branch_name}", "win.action-checkout-branch")
+                    item_checkout_branch.set_attribute_value("target", GLib.Variant("s", current_branch_name))
+                    menu.append_item(item_checkout_branch)
+
+                    item_checkout_commit = Gio.MenuItem.new("Checkout commit", "win.action-checkout-commit")
+                    item_checkout_commit.set_attribute_value("target", GLib.Variant("s", item.hex))
+                    menu.append_item(item_checkout_commit)
+
+                    item_merge_branch = Gio.MenuItem.new(f"Merge {current_branch_name}", "win.action-merge-branch")
+                    item_merge_branch.set_attribute_value("target", GLib.Variant("s", current_branch_name))
+                    menu.append_item(item_merge_branch)
+
+                    item_rebase_branch = Gio.MenuItem.new(f"Rebase onto {current_branch_name}", "win.action-rebase-branch")
+                    item_rebase_branch.set_attribute_value("target", GLib.Variant("s", current_branch_name))
+                    menu.append_item(item_rebase_branch)
+
                     popover.set_menu_model(menu)
                     popover.set_parent(label)
                     popover.popup()
