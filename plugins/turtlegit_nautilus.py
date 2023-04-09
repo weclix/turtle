@@ -212,7 +212,7 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
             case pygit2.GIT_STATUS_INDEX_TYPECHANGE:
                 file.add_emblem("emblem-dialog-question")
             case pygit2.GIT_STATUS_WT_NEW:
-                file.add_emblem("emblem-new")
+                file.add_emblem("emblem-dialog-question")
             case pygit2.GIT_STATUS_WT_MODIFIED:
                 file.add_emblem("emblem-danger")
             case pygit2.GIT_STATUS_WT_DELETED:
