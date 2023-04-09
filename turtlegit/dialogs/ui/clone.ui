@@ -53,7 +53,7 @@
                       <object class="GtkButton">
                         <property name="icon-name">folder-open-symbolic</property>
                         <property name="valign">center</property>
-                        <!-- <signal name="state-set" handler="resolve_tool_open" /> -->
+                        <signal name="clicked" handler="_directory_entry_button_handler" />
                       </object>
                     </child>
                   </object>

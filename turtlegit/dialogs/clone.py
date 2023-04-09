@@ -9,7 +9,7 @@ from turtlegit.dialogs.base import DialogBase
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gdk
+from gi.repository import Gtk, Gdk, Gio
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/clone.ui")
@@ -22,6 +22,8 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
     directory_entry = Gtk.Template.Child()
     recursive = Gtk.Template.Child()
     bare = Gtk.Template.Child()
+
+    open_dialog = None
 
     url = None
     directory = None
@@ -112,6 +114,26 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _directory_changed(self, widget):
         self.__update()
+
+    @Gtk.Template.Callback()
+    def _directory_entry_button_handler(self, widget):
+        self.__get_entry_texts()
+        if not self.open_dialog:
+            self.open_dialog = Gtk.FileChooserNative.new(
+                title="Choose a directory",
+                parent=self, action=Gtk.FileChooserAction.SELECT_FOLDER)
+            self.open_dialog.connect("response", self._open_directory_callback)
+        if len(self.directory) > 0 and os.path.exists(self.directory):
+            self.open_dialog.set_current_folder(Gio.File.new_for_path(self.directory))
+        else:
+            self.open_dialog.set_current_folder(Gio.File.new_for_path(self.path))
+        self.open_dialog.show()
+
+    def _open_directory_callback(self, dialog, response):
+        if response == Gtk.ResponseType.ACCEPT:
+            path = dialog.get_file().get_path()
+            if os.path.exists(path):
+                self.directory_entry.set_text(path)
 
 
 if __name__ == "__main__":
