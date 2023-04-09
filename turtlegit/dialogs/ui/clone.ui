@@ -40,13 +40,15 @@
                   <class name="boxed-list"/>
                 </style>
                 <child>
-                  <object class="AdwEntryRow">
+                  <object class="AdwEntryRow" id="url_entry">
                     <property name="title">URL</property>
+                    <signal name="changed" handler="_url_changed" />
                   </object>
                 </child>
                 <child>
-                  <object class="AdwEntryRow">
+                  <object class="AdwEntryRow" id="directory_entry">
                     <property name="title">Directory</property>
+                    <signal name="changed" handler="_directory_changed" />
                     <child>
                       <object class="GtkButton">
                         <property name="icon-name">folder-open-symbolic</property>
@@ -61,20 +63,16 @@
                     <property name="title">Settings</property>
                     <property name="subtitle">Clone Settings</property>
                     <property name="selectable">0</property>
-                    <property name="sensitive">0</property>
                     <child>
-                      <object class="GtkCheckButton" id="amend">
+                      <object class="GtkCheckButton" id="recursive">
                         <property name="label">Recursive</property>
                         <property name="valign">center</property>
-                        <!-- <signal name="toggled" handler="_recursive_toggle_handler" /> -->
                       </object>
                     </child>
                     <child>
-                      <object class="GtkCheckButton" id="show_unversioned">
-                        <property name="label">Another settings</property>
+                      <object class="GtkCheckButton" id="bare">
+                        <property name="label">Bare</property>
                         <property name="valign">center</property>
-                        <property name="active">1</property>
-                        <!-- <signal name="toggled" handler="_show_unversioned_toggle_handler" /> -->
                       </object>
                     </child>
                   </object>

@@ -19,6 +19,10 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
     def push_update_reference(self, refname, message):
         self.push_result_callback(message)
 
+    def transfer_progress(self, stats):
+        # TODO show progress
+        return super().transfer_progress(stats)
+
 
 class Turtle():
     """ turtle who takes care of the git stuff """
@@ -278,3 +282,33 @@ class Turtle():
                     branch_dict[branch.target.hex] = [branch_name]
 
         return branch_dict
+
+    def init_submodules(self, callbacks=None, repo=None):
+        """ init all submodules recursively """
+        # TODO not tested yet
+        if repo is None:
+            repo=self.repo
+        if callbacks is None:
+            keypair = turtlegit.get_keypair()
+            callbacks = TurtleCallbacks(credentials=keypair)
+
+        submodules = repo.listall_submodules()
+        repo.init_submodules(submodules=submodules)
+        repo.update_submodules(submodules=submodules, callbacks=callbacks)
+        for submodule_path in submodules:
+            submodule = repo.lookup_submodule(submodule_path)
+            submodule_repo = submodule.open()
+            self.init_submodules(callbacks=callbacks, repo=submodule_repo)
+
+def clone(url, path, recursive, bare, progress_callback):
+    """ clone repository from url into local path """
+    keypair = turtlegit.get_keypair()
+    callbacks = TurtleCallbacks(credentials=keypair)
+    new_repo = pygit2.clone_repository(url, path, bare, callbacks=callbacks)
+
+    if recursive:
+        # TODO not tested yet
+        turtle = Turtle(path)
+        turtle.init_submodules()
+
+    return new_repo

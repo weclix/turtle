@@ -1,5 +1,7 @@
 """ commit dialog """
 import os
+import pathlib
+import turtlegit.turtle
 import gi
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.base import DialogBase
@@ -7,7 +9,7 @@ from turtlegit.dialogs.base import DialogBase
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk
+from gi.repository import Gtk, Gdk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/clone.ui")
@@ -16,13 +18,34 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
     __gtype_name__ = "CloneWindow"
 
     clone_button = Gtk.Template.Child()
+    url_entry = Gtk.Template.Child()
+    directory_entry = Gtk.Template.Child()
+    recursive = Gtk.Template.Child()
+    bare = Gtk.Template.Child()
+
+    url = None
+    directory = None
+
+    path = None
 
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path, no_turtle=True)
+        self.path = path
+
+        clipboard = Gdk.Display().get_default().get_clipboard()
+        clipboard.read_text_async(cancellable=None, callback=self._read_clipboard)
 
         self.__update()
+
+    def _read_clipboard(self, clipboard, result):
+        data = clipboard.read_text_finish(result)
+        try:
+            if data.startswith("git@") or data.startswith("https://"):
+                self.url_entry.set_text(data)
+        except Exception:
+            pass
 
     def _on_cancel_clicked(self):
         self.close()
@@ -30,31 +53,64 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
     def _on_refresh_clicked(self):
         self.__update()
 
-    def __update(self, amend_changed=False):
+    def __update(self):
         self.clone_button.set_sensitive(False)
 
-        self.clone_button.set_sensitive(True)
+        valid = self.__get_entry_texts()
+
+        self.clone_button.set_sensitive(valid)
+
+    def __get_entry_texts(self):
+        self.url = self.url_entry.get_text()
+        self.directory = self.directory_entry.get_text()
+
+        return len(self.url) > 0 and len(self.directory) > 0
 
     def __clone(self):
-        self._show_progress_window("Committing", self._do_clone)
+        self._show_progress_window("Cloning", self._do_clone)
 
     def _do_clone(self):
-        total = 0
-        if total > 0:
-            summary = f"{total} file(s) committed."
-        elif total < 0:
-            summary = "Commit failed."
+        recursive = self.recursive.get_active()
+        bare = self.bare.get_active()
+        new_repo = None
+        message = ""
+        try:
+            new_repo = turtlegit.turtle.clone(
+                url=self.url,
+                path=self.directory,
+                recursive=recursive,
+                bare=bare,
+                progress_callback=self._progress_callback)
+        except Exception as exc:
+            message = exc
+
+        if new_repo:
+            summary = "Successfully cloned branch."
         else:
-            summary = "No files committed."
+            summary = f"Clone failed: {message}"
 
         self._set_progress_message(summary)
+
+    def _progress_callback(self, message):
+        pass
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
         self.__clone()
 
     @Gtk.Template.Callback()
-    def _refresh_clicked(self, widget):
+    def _url_changed(self, widget):
+        url = self.url_entry.get_text()
+        directory = self.directory_entry.get_text()
+        if len(directory) == 0 and url.startswith("git@") or url.startswith("https://"):
+            folder = url.split("/")[-1].removesuffix(".git")
+            folder_path = pathlib.Path(self.path) / folder
+            self.directory_entry.set_text(str(folder_path))
+
+        self.__update()
+
+    @Gtk.Template.Callback()
+    def _directory_changed(self, widget):
         self.__update()
 
 
