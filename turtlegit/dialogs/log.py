@@ -155,32 +155,59 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
 
     @Gtk.Template.Callback()
     def _column_message_setup_handler(self, factory, listitem):
+        box = Gtk.Box()
+        box.set_orientation(Gtk.Orientation.HORIZONTAL)
+        box.set_spacing(4)
+
         label = Gtk.Label()
         label.set_halign(Gtk.Align.START)
-        listitem.set_child(label)
+        box.append(label)
+
+        listitem.set_child(box)
 
     @Gtk.Template.Callback()
     def _column_message_bind_handler(self, factory, listitem):
         item = listitem.get_item()
-        label = listitem.get_child()
-        label.set_tooltip_text(item.message_full)
+        box = listitem.get_child()
+        box.set_tooltip_text(item.message_full)
+
+        # remove all childs but the last one (contains the message)
+        child = box.get_first_child()
+        last_child = box.get_last_child()
+        while child and child != last_child:
+            box.remove(child)
+            child = box.get_first_child()
         message = item.message
-        has_markup = False
 
         if item.hex in self.branch_dict:
-            branches = ""
             for branch in self.branch_dict[item.hex]:
                 color = "green" if branch == self.current_branch else "red"
-                branches += f"<span background=\"{color}\">{branch}</span> "
-            message = branches + message
-            has_markup = len(branches) > 0
+                branch_text = f"<span background=\"{color}\">{branch}</span>"
+                label_branch = Gtk.Label()
+                label_branch.set_markup(branch_text)
+                # TODO this is a dummy popover for now
+                def _gesture_released(gesture, n_press, x, y):
+                    label = gesture.get_widget()
+                    popover = Gtk.PopoverMenu()
+                    menu = Gio.Menu()
+                    current_branch_name = label.get_text()
+                    menu.append(f"Checkout {current_branch_name}", "dummy")
+                    menu.append("Checkout commit", "dummy")
+                    menu.append(f"Merge {current_branch_name}", "dummy")
+                    menu.append(f"Rebase onto {current_branch_name}", "dummy")
+                    popover.set_menu_model(menu)
+                    popover.set_parent(label)
+                    popover.popup()
+                gesture = Gtk.GestureClick()
+                gesture.connect("pressed", _gesture_released)
+                gesture.set_button(3)
+                label_branch.add_controller(gesture)
+                box.prepend(label_branch)
 
         if item.hex == self.current_hex:
-            label.set_markup(f"<b>{message}</b>")
-        elif has_markup:
-            label.set_markup(message)
+            last_child.set_markup(f"<b>{message}</b>")
         else:
-            label.set_label(message)
+            last_child.set_label(message)
 
     @Gtk.Template.Callback()
     def _column_author_setup_handler(self, factory, listitem):
