@@ -209,7 +209,8 @@ class Turtle():
                             "HEAD",
                             signature,
                             signature,
-                            f"Merge remote branch {branch.upstream.shorthand} into branch {branch.shorthand}",
+                            f"Merge remote branch {branch.upstream.shorthand}"
+                            f" into branch {branch.shorthand}",
                             tree,
                             [self.repo.head.target, branch.upstream.target])
                         self.repo.state_cleanup()
@@ -282,6 +283,38 @@ class Turtle():
                     branch_dict[branch.target.hex] = [branch_name]
 
         return branch_dict
+
+    def get_list_of_branches(self):
+        """ get list of all available branches """
+        branch_list = []
+        for branch_name in self.repo.branches:
+            branch = self.repo.branches[branch_name]
+            if not isinstance(branch.target, str):
+                branch_list.append(branch_name)
+
+        return branch_list
+
+    def checkout(
+            self,
+            name,
+            new_branch_name=None,
+            force=False,
+            override=False,
+            commit_instead_of_branch=False):
+        """ checkout a branch or commit """
+
+        strategy = pygit2.GIT_CHECKOUT_FORCE if force else pygit2.GIT_CHECKOUT_SAFE
+        if commit_instead_of_branch:
+            commit = self.repo.revparse_single(name)
+            self.repo.checkout_tree(treeish=commit, strategy=strategy)
+            self.repo.set_head(commit.id)
+        else:
+            branch = self.repo.branches[name]
+            ref = self.repo.lookup_reference(branch.name)
+            self.repo.checkout(refname=ref, strategy=strategy)
+
+        if new_branch_name:
+            self.repo.branches.create(new_branch_name, self.repo.head, override)
 
     def init_submodules(self, callbacks=None, repo=None):
         """ init all submodules recursively """
