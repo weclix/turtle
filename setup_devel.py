@@ -34,6 +34,7 @@ subparsers = parser.add_subparsers(dest="subparser")
 parent_parser = ArgumentParser(add_help=False)
 parent_parser.add_argument("-d", "--dryrun", action="store_true")
 parent_parser.add_argument("--user", action="store_true")
+parent_parser.add_argument("--plugin", default="nautilus")
 install_subparser = subparsers.add_parser("install", parents=[parent_parser])
 uninstall_subparser = subparsers.add_parser("uninstall", parents=[parent_parser])
 
@@ -53,6 +54,7 @@ scalable_apps = Path("scalable/apps")
 usr_local_bin = Path("/usr/bin")
 TURTLEGIT_SVG = "turtlegit.svg"
 TURTLEGIT_NAUTILUS_PY = "turtlegit_nautilus.py"
+TURTLEGIT_NAUTILUS_GTK3_PY = "turtlegit_nautilus-gtk3.py"
 TURTLEGIT = "turtlegit"
 TURTLEGIT_CLI = "turtlegit_cli"
 if arguments.user:
@@ -68,8 +70,12 @@ else:
 if arguments.subparser == "install":
     _link(FILE_PATH / TURTLEGIT, site_packages / TURTLEGIT)
     _link(FILE_PATH / TURTLEGIT_CLI, usr_local_bin / TURTLEGIT_CLI)
-    _link(FILE_PATH / "plugins" / TURTLEGIT_NAUTILUS_PY,
-          nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
+    if arguments.plugin == "nautilus":
+        _link(FILE_PATH / "plugins" / TURTLEGIT_NAUTILUS_PY,
+            nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
+    elif arguments.plugin == "nautilus-gtk3":
+        _link(FILE_PATH / "plugins" / TURTLEGIT_NAUTILUS_GTK3_PY,
+            nautilus_plugin_path / TURTLEGIT_NAUTILUS_GTK3_PY)
 
     _link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLEGIT_SVG,
           usr_icons_hicolor / scalable_apps / TURTLEGIT_SVG)
@@ -85,6 +91,7 @@ elif arguments.subparser == "uninstall":
     _unlink(site_packages / TURTLEGIT)
     _unlink(usr_local_bin / TURTLEGIT_CLI)
     _unlink(nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
+    _unlink(nautilus_plugin_path / TURTLEGIT_NAUTILUS_GTK3_PY)
     _unlink(usr_icons_hicolor / scalable_apps / TURTLEGIT_SVG)
     _unlink(schemas_path / SCHEMA)
     if not DRY_RUN:
