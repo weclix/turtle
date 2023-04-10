@@ -3,7 +3,7 @@ import os
 import gi
 import pygit2
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs import Question
+from turtlegit.dialogs import Question, MultilineInput
 from turtlegit.dialogs.base import DialogBase
 from turtlegit.dialogs.commit_table import CommitTable
 
@@ -42,6 +42,10 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
     def _on_refresh_clicked(self):
         self.__update()
+
+    def _on_multiline_message_response(self, response, new_message):
+        if response:
+            self.message.set_text(new_message)
 
     def __update(self, amend_changed=False):
         self.commit_button.set_sensitive(False)
@@ -103,7 +107,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     def _ok_clicked(self, widget):
         if len(self.message.get_text()) == 0:
             question = Question(
-                "Empty commit message. Do you want to continue?", self.__commit, self)
+                "Empty commit message. Do you want to continue?",
+                self.__commit, self)
             question.present()
         else:
             self.__commit()
@@ -111,6 +116,14 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
         self.__update()
+
+    @Gtk.Template.Callback()
+    def _message_entry_button_handler(self, widget):
+        dialog = MultilineInput(
+            message=self.message.get_text(),
+            callback=self._on_multiline_message_response,
+            parent=self)
+        dialog.present()
 
     @Gtk.Template.Callback()
     def _amend_toggle_handler(self, widget):

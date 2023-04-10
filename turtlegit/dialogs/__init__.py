@@ -77,6 +77,33 @@ class Question(Adw.MessageDialog):
         if self.callback:
             self.callback(confirm)
 
+class MultilineInput(Adw.MessageDialog):
+    """ input dialog to enter multiline texts and has ok, cancel buttons """
+    callback = None
+
+    def __init__(self, message, callback, parent=None):
+        Adw.MessageDialog.__init__(self, transient_for=parent)
+        self.callback = callback
+
+        self.set_body("Enter multiline message:")
+        scrolled = Gtk.ScrolledWindow()
+        text_view = Gtk.TextView()
+        text_view.get_buffer().set_text(message)
+        scrolled.set_child(text_view)
+        scrolled.set_size_request(300, 100)
+        self.set_extra_child(scrolled)
+        self.add_response("ok", "Ok")
+        self.add_response("cancel", "Cancel")
+        self.connect("response", self._on_response)
+
+    def _on_response(self, widget, response):
+        confirm = response == "ok"
+        if self.callback:
+            buffer = widget.get_extra_child().get_child().get_buffer()
+            start, end = buffer.get_bounds() 
+            new_message = buffer.get_text(start, end, False)
+            self.callback(confirm, new_message)
+
 
 def _on_activate(app):
     args = sys.argv
