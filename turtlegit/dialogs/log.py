@@ -69,21 +69,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         DialogBase.__init__(self, path)
         PopoverBase.__init__(self)
 
-        action_checkout_branch = Gio.SimpleAction.new("action-checkout-branch", GLib.VariantType.new("s"))
-        action_checkout_branch.connect("activate", self._checkout_branch_from_popover)
-        self.add_action(action_checkout_branch)
-
-        action_checkout_commit = Gio.SimpleAction.new("action-checkout-commit", GLib.VariantType.new("s"))
-        action_checkout_commit.connect("activate", self._checkout_commit_from_popover)
-        self.add_action(action_checkout_commit)
-
-        action_merge_branch = Gio.SimpleAction.new("action-merge-branch", GLib.VariantType.new("s"))
-        action_merge_branch.connect("activate", self._merge_branch_from_popover)
-        self.add_action(action_merge_branch)
-
-        action_merge_branch = Gio.SimpleAction.new("action-rebase-branch", GLib.VariantType.new("s"))
-        action_merge_branch.connect("activate", self._rebase_branch_from_popover)
-        self.add_action(action_merge_branch)
+        self._add_action("action-checkout-branch", self._checkout_branch_from_popover)
+        self._add_action("action-checkout-commit", self._checkout_commit_from_popover)
+        self._add_action("action-merge-branch", self._merge_branch_from_popover)
+        self._add_action("action-rebase-branch", self._rebase_branch_from_popover)
 
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)

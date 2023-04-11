@@ -62,6 +62,11 @@ class DialogBase():
     def _on_close_by_progress(self, widget, response):
         self.close()
 
+    def _add_action(self, name, callback):
+        action = Gio.SimpleAction.new(name, GLib.VariantType.new("s"))
+        action.connect("activate", callback)
+        self.add_action(action)
+
     def _fill_branch_data(self):
         current_remote, current_branch, local_branches, remotes = self.turtle.get_push_info()
 
