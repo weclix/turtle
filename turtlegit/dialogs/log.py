@@ -3,7 +3,7 @@ import os
 from datetime import datetime
 import gi
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.base import DialogBase
+from turtlegit.dialogs.base import DialogBase, PopoverBase
 from turtlegit.dialogs.commit_table import CommitTable
 
 gi.require_version("Gtk", "4.0")
@@ -51,7 +51,7 @@ class LogListModel(Gio.ListStore):
         Gio.ListStore.__init__(self)
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/log.ui")
-class LogWindow(Adw.ApplicationWindow, DialogBase):
+class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     """ log window """
     __gtype_name__ = "LogWindow"
 
@@ -67,6 +67,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
+        PopoverBase.__init__(self)
 
         action_checkout_branch = Gio.SimpleAction.new("action-checkout-branch", GLib.VariantType.new("s"))
         action_checkout_branch.connect("activate", self._checkout_branch_from_popover)
@@ -217,36 +218,21 @@ class LogWindow(Adw.ApplicationWindow, DialogBase):
                 branch_text = f"<span background=\"{color}\">{branch}</span>"
                 label_branch = Gtk.Label()
                 label_branch.set_markup(branch_text)
-                # TODO this is a dummy popover for now
-                def _gesture_released(gesture, n_press, x, y):
+
+                def gesture_pressed(gesture, n_press, x, y):
                     label = gesture.get_widget()
-                    popover = Gtk.PopoverMenu()
-                    menu = Gio.Menu()
                     current_branch_name = label.get_text()
 
-                    item_checkout_branch = Gio.MenuItem.new(f"Checkout {current_branch_name}", "win.action-checkout-branch")
-                    item_checkout_branch.set_attribute_value("target", GLib.Variant("s", current_branch_name))
-                    menu.append_item(item_checkout_branch)
+                    self._create_popover(
+                        label,
+                        [
+                            (f"Checkout {current_branch_name}", "win.action-checkout-branch", current_branch_name),
+                            (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
+                            (f"Merge {current_branch_name}", "win.action-merge-branch", current_branch_name),
+                            (f"Rebase onto {current_branch_name}", "win.action-rebase-branch", current_branch_name),
+                        ])
 
-                    item_checkout_commit = Gio.MenuItem.new("Checkout commit", "win.action-checkout-commit")
-                    item_checkout_commit.set_attribute_value("target", GLib.Variant("s", item.hex))
-                    menu.append_item(item_checkout_commit)
-
-                    item_merge_branch = Gio.MenuItem.new(f"Merge {current_branch_name}", "win.action-merge-branch")
-                    item_merge_branch.set_attribute_value("target", GLib.Variant("s", current_branch_name))
-                    menu.append_item(item_merge_branch)
-
-                    item_rebase_branch = Gio.MenuItem.new(f"Rebase onto {current_branch_name}", "win.action-rebase-branch")
-                    item_rebase_branch.set_attribute_value("target", GLib.Variant("s", current_branch_name))
-                    menu.append_item(item_rebase_branch)
-
-                    popover.set_menu_model(menu)
-                    popover.set_parent(label)
-                    popover.popup()
-                gesture = Gtk.GestureClick()
-                gesture.connect("pressed", _gesture_released)
-                gesture.set_button(3)
-                label_branch.add_controller(gesture)
+                self._add_popover_gesture(label_branch, gesture_pressed)
                 box.prepend(label_branch)
 
         if item.hex == self.current_hex:

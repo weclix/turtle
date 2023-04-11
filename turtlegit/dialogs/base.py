@@ -4,7 +4,7 @@ from turtlegit.turtle import Turtle, PullAction
 from turtlegit.dialogs.push_table import PushTable
 from turtlegit.dialogs import Progress
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gdk
+from gi.repository import Gtk, Gdk, Gio, GLib
 
 
 class DialogBase():
@@ -164,3 +164,29 @@ class PullBase():
         if not self.is_updating:
             branch_name, remote_name = self._get_selected_branch_and_upstream_names()
             self.push_table.update_commits(branch_name, remote_name)
+
+class PopoverBase():
+    """ popover base class """
+
+    def __init__(self):
+        pass
+
+    def _add_popover_gesture(self, widget, callback):
+        gesture = Gtk.GestureClick()
+        gesture.connect("pressed", callback)
+        gesture.set_button(3)
+        widget.add_controller(gesture)
+
+    def _create_popover(self, parent, entries):
+        popover = Gtk.PopoverMenu()
+        menu = Gio.Menu()
+
+        for text, action, target in entries:
+            item = Gio.MenuItem.new(text, action)
+            if target and isinstance(target, str):
+                item.set_attribute_value("target", GLib.Variant("s", target))
+            menu.append_item(item)
+
+        popover.set_menu_model(menu)
+        popover.set_parent(parent)
+        popover.popup()
