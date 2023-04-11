@@ -21,6 +21,7 @@ class LogListModelEntry(GObject.Object):
     message_full = None
     author = None
     diff = []
+    controller = None
 
     def __init__(self, short_id, hex, message, author, date):
         GObject.Object.__init__(self)
@@ -177,6 +178,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     @Gtk.Template.Callback()
     def _column_message_setup_handler(self, factory, listitem):
+        super_box = Gtk.Box()
         box = Gtk.Box()
         box.set_orientation(Gtk.Orientation.HORIZONTAL)
         box.set_spacing(4)
@@ -184,13 +186,15 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         label = Gtk.Label()
         label.set_halign(Gtk.Align.START)
         box.append(label)
+        super_box.append(box)
 
-        listitem.set_child(box)
+        listitem.set_child(super_box)
 
     @Gtk.Template.Callback()
     def _column_message_bind_handler(self, factory, listitem):
         item = listitem.get_item()
-        box = listitem.get_child()
+        super_box = listitem.get_child()
+        box = super_box.get_first_child()
         box.set_tooltip_text(item.message_full)
 
         # remove all childs but the last one (contains the message)
@@ -199,7 +203,32 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         while child and child != last_child:
             box.remove(child)
             child = box.get_first_child()
+
         message = item.message
+
+        if item.controller:
+            super_box.remove_controller(item.controller)
+            item.controller = None
+
+        def gesture_pressed_row(gesture, n_press, x, y):
+            super_box = gesture.get_widget()
+
+            popover = None
+            child = super_box.get_first_child()
+            while child:
+                if isinstance(child, Gtk.PopoverMenu):
+                    popover = child
+                    break
+                child = child.get_next_sibling()
+
+            self._create_popover(
+                super_box,
+                [
+                    (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
+                ],
+                popover)
+
+        item.controller = self._add_popover_gesture(super_box, gesture_pressed_row)
 
         if item.hex in self.branch_dict:
             for branch in self.branch_dict[item.hex]:
@@ -208,7 +237,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 label_branch = Gtk.Label()
                 label_branch.set_markup(branch_text)
 
-                def gesture_pressed(gesture, n_press, x, y):
+                def gesture_pressed_branch(gesture, n_press, x, y):
                     label = gesture.get_widget()
                     current_branch_name = label.get_text()
 
@@ -221,7 +250,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                             (f"Rebase onto {current_branch_name}", "win.action-rebase-branch", current_branch_name),
                         ])
 
-                self._add_popover_gesture(label_branch, gesture_pressed)
+                self._add_popover_gesture(label_branch, gesture_pressed_branch)
                 box.prepend(label_branch)
 
         if item.hex == self.current_hex:

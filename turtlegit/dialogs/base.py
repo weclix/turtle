@@ -182,8 +182,12 @@ class PopoverBase():
         gesture.set_button(3)
         widget.add_controller(gesture)
 
-    def _create_popover(self, parent, entries):
-        popover = Gtk.PopoverMenu()
+        return gesture
+
+    def _create_popover(self, parent, entries, popover=None):
+        if not popover:
+            popover = Gtk.PopoverMenu()
+            popover.set_parent(parent)
         menu = Gio.Menu()
 
         for text, action, target in entries:
@@ -193,5 +197,4 @@ class PopoverBase():
             menu.append_item(item)
 
         popover.set_menu_model(menu)
-        popover.set_parent(parent)
         popover.popup()
