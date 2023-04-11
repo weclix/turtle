@@ -46,7 +46,10 @@ class Progress(Adw.MessageDialog, threading.Thread):
         self.running = True
         GObject.timeout_add(100, self._pulse)
         if self.function:
-            self.function()
+            try:
+                self.function()
+            except Exception as exc:
+                self.set_body(f"error: {str(exc)}")
 
         self.running = False
 
