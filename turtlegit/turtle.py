@@ -94,7 +94,7 @@ class Turtle():
         for file in deleted_file:
             index.remove(file)
 
-        if total > 0 or total_deleted > 0:
+        if total > 0 or total_deleted > 0 or amend:
             index.write()
 
             try:
@@ -105,7 +105,7 @@ class Turtle():
                 if amend:
                     commit = self.repo[self.repo.head.target]
                     self.repo.amend_commit(
-                        commit, "HEAD", None, signature, None, tree)
+                        commit, "HEAD", None, signature, message, tree)
                 else:
                     self.repo.create_commit(
                         ref, signature, signature, message, tree, parents)

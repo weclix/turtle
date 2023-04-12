@@ -98,6 +98,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             summary = f"{total} file(s) committed."
         elif total < 0:
             summary = "Commit failed."
+        elif amend:
+            summary = "Commit message updated"
         else:
             summary = "No files committed."
 
