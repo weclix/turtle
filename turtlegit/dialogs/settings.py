@@ -20,7 +20,8 @@ class SettingsWindow(Adw.PreferencesWindow):
     git_name = Gtk.Template.Child()
     git_mail = Gtk.Template.Child()
     git_ssh_key = Gtk.Template.Child()
-    nautilus_show_emblems = Gtk.Template.Child()
+    general_enable_everywhere = Gtk.Template.Child()
+    general_show_emblems = Gtk.Template.Child()
 
     open_dialog = None
 
@@ -44,17 +45,20 @@ class SettingsWindow(Adw.PreferencesWindow):
             self.git_name.set_text(self.repo.default_signature.name)
             self.git_mail.set_text(self.repo.default_signature.email)
         else:
-            self.git_group.set_title(
-                "Git [disabled, not opened from a repository]")
-            self.git_name.set_sensitive(False)
-            self.git_mail.set_sensitive(False)
+            text = "only available inside repo"
+            self.git_name.set_text(text)
+            self.git_mail.set_text(text)
 
         self._init_settings()
 
     def _init_settings(self):
         if self.settings:
+            self.settings.bind("enable-everywhere",
+                               self.general_enable_everywhere,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
             self.settings.bind("show-emblems",
-                               self.nautilus_show_emblems,
+                               self.general_show_emblems,
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
             self.settings.bind("ssh-key",

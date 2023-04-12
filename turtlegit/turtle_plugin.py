@@ -112,8 +112,9 @@ class TurtlePlugin:
             submenu = self.__create_submenu(path)
             menu_items = menu_entries + [submenu]
         except Exception:
-            submenu = self.__create_submenu(path, non_repo=True)
-            menu_items = [submenu]
+            if self.settings.get_boolean("enable-everywhere"):
+                submenu = self.__create_submenu(path, non_repo=True)
+                menu_items = [submenu]
 
         return menu_items
 
@@ -200,7 +201,6 @@ class TurtlePlugin:
 
 
     def _set_emblem_for_status(self, file, status):
-        print(f"file: {file}, status: {status}")
         match status:
             case pygit2.GIT_STATUS_CURRENT:
                 file.add_emblem("emblem-default")

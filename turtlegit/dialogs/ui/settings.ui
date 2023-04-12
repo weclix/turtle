@@ -16,7 +16,7 @@
             <child>
               <object class="AdwActionRow">
                 <property name="title">Enable in every folder</property>
-                <property name="subtitle">Enable not only in git repository folders</property>
+                <property name="subtitle">Enable outside of git repository folders</property>
                 <child>
                   <object class="GtkSwitch" id="general_enable_everywhere">
                     <property name="valign">center</property>
@@ -26,8 +26,14 @@
               </object>
             </child>
             <child>
-              <object class="AdwEntryRow">
-                <property name="title">Some other setting</property>
+              <object class="AdwActionRow">
+                <property name="title">Show Emblems</property>
+                <property name="subtitle">Show Emblems in Nautilus</property>
+                <child>
+                  <object class="GtkSwitch" id="general_show_emblems">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
               </object>
             </child>
 
@@ -67,27 +73,10 @@
         </child>
 
         <child>
-          <object class="AdwPreferencesGroup" id="nautilus_group">
-            <property name="title">Nautilus Plugin</property>
-
-            <child>
-              <object class="AdwActionRow">
-                <property name="title">Show Emblems</property>
-                <property name="subtitle">Show Emblems in Nautilus</property>
-                <child>
-                  <object class="GtkSwitch" id="nautilus_show_emblems">
-                    <property name="valign">center</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-
-          </object>
-        </child>
-
-        <child>
           <object class="AdwPreferencesGroup">
             <property name="title">External Tools</property>
+            <!-- TODO implement external tools -->
+            <property name="sensitive">0</property>
 
             <child>
               <object class="AdwEntryRow">
@@ -109,18 +98,6 @@
                     <property name="icon-name">folder-open-symbolic</property>
                     <property name="valign">center</property>
                     <!-- <signal name="state-set" handler="resolve_tool_open" /> -->
-                  </object>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="AdwActionRow">
-                <property name="title">More</property>
-                <property name="subtitle">Some other setting</property>
-                <child>
-                  <object class="GtkSwitch">
-                    <property name="valign">center</property>
-                    <!-- <signal name="state-set" handler="gitconfig_toggled_handler" /> -->
                   </object>
                 </child>
               </object>

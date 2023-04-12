@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist gettext-domain="turtlegit">
   <schema id="org.gnome.gitlab.philippun1.turtlegit" path="/org/gnome/gitlab/philippun1/turtlegit/">
+    <key name="enable-everywhere" type="b">
+      <default>true</default>
+      <summary>Enable everywhere</summary>
+      <description>
+        Show emblems in nautilus plugin
+      </description>
+    </key>
     <key name="show-emblems" type="b">
       <default>false</default>
       <summary>Show emblems</summary>
