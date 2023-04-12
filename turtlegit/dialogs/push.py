@@ -55,8 +55,8 @@ class PushWindow(Adw.ApplicationWindow, DialogBase, PushBase):
         self._fill_branch_data()
 
         branch_name, remote_name = self._get_selected_branch_and_upstream_names()
-        valid = self.push_table.update_commits(branch_name, remote_name)
-        self.push_button.set_sensitive(valid)
+        can_push = self.push_table.update_commits(branch_name, remote_name)
+        self.push_button.set_sensitive(can_push)
 
         self.is_updating = False
 

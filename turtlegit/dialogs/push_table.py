@@ -56,7 +56,7 @@ class PushTable(Gtk.ColumnView):
         self.turtle = turtle
 
     def update_commits(self, branch_name, remote_name):
-        """ update commit table """
+        """ update commit table, returns True if a push is possible """
 
         self.model = PushListModel()
         self.selection_model.set_model(self.model)
@@ -68,7 +68,7 @@ class PushTable(Gtk.ColumnView):
             self.model.append(PushListModelEntry(
                 date=commit.commit_time, short_id=commit.short_id, message=commit.message))
 
-        return branch_name and remote_name
+        return branch_name and remote_name and self.model.get_n_items() > 0
 
     @Gtk.Template.Callback()
     def _column_date_setup_handler(self, factory, listitem):
