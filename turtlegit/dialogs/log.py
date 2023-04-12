@@ -5,6 +5,7 @@ import gi
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.base import DialogBase, PopoverBase
 from turtlegit.dialogs.commit_table import CommitTable
+from turtlegit.dialogs import Notification
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -79,9 +80,6 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)
 
-        self.current_hex = self.turtle.get_current_commit_hex()
-        self.current_branch = self.turtle.get_current_branch_name()
-
         self.commit_table = CommitTable(self.turtle)
         self.commit_table.column_selected.set_visible(False)
         self.scrolled_window_commits.set_child(self.commit_table)
@@ -90,19 +88,25 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     def _checkout_branch_from_popover(self, widget, data):
         name = data.get_string()
-        print(f"checkout branch: {name}")
+        self.turtle.checkout(name=name)
+        self.__refresh()
 
     def _checkout_commit_from_popover(self, widget, data):
         name = data.get_string()
-        print(f"checkout commit: {name}")
+        self.turtle.checkout(name=name, commit_instead_of_branch=True)
+        self.__refresh()
 
     def _merge_branch_from_popover(self, widget, data):
+        # TODO implement merge from log
         name = data.get_string()
-        print(f"merge branch: {name}")
+        notification = Notification(f"merge from log not implemented yet", parent=self)
+        notification.set_visible(True)
 
     def _rebase_branch_from_popover(self, widget, data):
+        # TODO implement rebase from log
         name = data.get_string()
-        print(f"rebase branch: {name}")
+        notification = Notification(f"rebase from log not implemented yet", parent=self)
+        notification.set_visible(True)
 
     def _on_cancel_clicked(self):
         self.close()
@@ -111,6 +115,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.__refresh()
 
     def __refresh(self):
+        self.current_hex = self.turtle.get_current_commit_hex()
+        self.current_branch = self.turtle.get_current_branch_name()
+
         self.model = LogListModel()
         self.selection_model.set_model(self.model)
 
@@ -246,6 +253,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 super_box,
                 [
                     (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
+                    (f"Create branch at {item.short_id}", "win.action-checkout-branch-at", item.hex),
                 ],
                 popover)
 
