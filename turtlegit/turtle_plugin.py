@@ -66,6 +66,13 @@ class TurtlePlugin:
             log.connect('activate', self._menu_activate_cb, "log", path)
             submenu.append_item(log)
 
+            checkout = self.menu_item_creator(name='TurtleGitMenuProvider::Checkout',
+                                    label='Checkout',
+                                    tip='',
+                                    icon='')
+            checkout.connect('activate', self._menu_activate_cb, "checkout", path)
+            submenu.append_item(checkout)
+
             push = self.menu_item_creator(name='TurtleGitMenuProvider::Push',
                                     label='Push',
                                     tip='',
