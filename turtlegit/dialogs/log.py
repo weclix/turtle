@@ -31,14 +31,15 @@ class LogListModelEntry(GObject.Object):
         self.message_full = message.strip()
         self.message = self.message_full.split("\n")[0]
         self.author = author
-        timestamp = datetime.utcfromtimestamp(date)
-        time_diff = datetime.now() - timestamp
-        if time_diff.days < 1:
-            self.date = timestamp.strftime("%H:%M")
-        elif time_diff.days < 7:
-            self.date = timestamp.strftime("%a, %H:%M")
-        else:
-            self.date = timestamp.strftime("%Y-%m-%d")
+        if date:
+            timestamp = datetime.utcfromtimestamp(date)
+            time_diff = datetime.now() - timestamp
+            if time_diff.days < 1:
+                self.date = timestamp.strftime("%H:%M")
+            elif time_diff.days < 7:
+                self.date = timestamp.strftime("%a, %H:%M")
+            else:
+                self.date = timestamp.strftime("%Y-%m-%d")
 
     def set_diff(self, diff):
         self.diff = diff
@@ -113,6 +114,25 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.model = LogListModel()
         self.selection_model.set_model(self.model)
 
+        status, _, _ = self.turtle.get_commit_info(True, False, False)
+
+        entry = LogListModelEntry(
+                short_id=None,
+                hex=None,
+                message="Current working changes",
+                author=None,
+                date=None)
+        diff_list = []
+        for file in status:
+            diff_list.append((
+                status[file],
+                None,
+                None,
+                file,
+                None))
+        entry.set_diff([diff_list])
+        self.model.append(entry)
+
         commit_list = self.turtle.log()
         self.branch_dict = self.turtle.get_branch_commit_dictionary()
 
@@ -170,11 +190,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     @Gtk.Template.Callback()
     def _column_hash_bind_handler(self, factory, listitem):
         item = listitem.get_item()
-        label = listitem.get_child()
-        if item.hex == self.current_hex:
-            label.set_markup(f"<b>{item.short_id}</b>")
-        else:
-            label.set_label(item.short_id)
+        if item.short_id:
+            label = listitem.get_child()
+            if item.hex == self.current_hex:
+                label.set_markup(f"<b>{item.short_id}</b>")
+            else:
+                label.set_label(item.short_id)
 
     @Gtk.Template.Callback()
     def _column_message_setup_handler(self, factory, listitem):
@@ -267,11 +288,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     @Gtk.Template.Callback()
     def _column_author_bind_handler(self, factory, listitem):
         item = listitem.get_item()
-        label = listitem.get_child()
-        if item.hex == self.current_hex:
-            label.set_markup(f"<b>{item.author}</b>")
-        else:
-            label.set_label(item.author)
+        if item.author:
+            label = listitem.get_child()
+            if item.hex == self.current_hex:
+                label.set_markup(f"<b>{item.author}</b>")
+            else:
+                label.set_label(item.author)
 
     @Gtk.Template.Callback()
     def _column_date_setup_handler(self, factory, listitem):
@@ -281,11 +303,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     @Gtk.Template.Callback()
     def _column_date_bind_handler(self, factory, listitem):
         item = listitem.get_item()
-        label = listitem.get_child()
-        if item.hex == self.current_hex:
-            label.set_markup(f"<b>{item.date}</b>")
-        else:
-            label.set_label(item.date)
+        if item.date:
+            label = listitem.get_child()
+            if item.hex == self.current_hex:
+                label.set_markup(f"<b>{item.date}</b>")
+            else:
+                label.set_label(item.date)
 
 
 if __name__ == "__main__":

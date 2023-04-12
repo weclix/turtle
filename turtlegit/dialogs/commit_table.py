@@ -99,8 +99,8 @@ class CommitTable(Gtk.ColumnView):
         path1 = None
         path2 = None
         try:
-            if self.is_diff_table:
-                item = self.model.get_item(position)
+            item = self.model.get_item(position)
+            if self.is_diff_table and item.hex:
                 if item.parent_hex:
                     temp1 = self.turtle.get_file_from_commit(item.parent_hex, item.path)
                     path1 = temp1.name
@@ -111,7 +111,6 @@ class CommitTable(Gtk.ColumnView):
                 temp2 = self.turtle.get_file_from_commit(item.hex, item.path)
                 path2 = temp2.name
             else:
-                item = self.model.get_item(position)
                 temp1 = self.turtle.get_file_from_head(item.path)
                 path1 = temp1.name
                 path2 = self.turtle.get_full_file_path(item.path)
@@ -163,7 +162,7 @@ class CommitTable(Gtk.ColumnView):
         label = listitem.get_child()
 
         status_map = turtlegit.status_map
-        if self.is_diff_table:
+        if self.is_diff_table and item.hex:
             status_map = turtlegit.delta_status_map
 
         if item.status in status_map:
