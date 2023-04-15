@@ -127,7 +127,7 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                 summary += " and checked out"
             self.emit("branch-created")
         elif self.type is CreateType.TAG:
-            pass # TODO implement create tag
+            summary = "create tags not implemented yet" # TODO implement create tag
 
         self._set_progress_message(summary)
 
