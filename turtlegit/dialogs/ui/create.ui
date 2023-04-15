@@ -46,7 +46,7 @@
                   </object>
                 </child>
                 <child>
-                  <object class="AdwActionRow">
+                  <object class="AdwActionRow" id="based_on_row">
                     <property name="title">Base</property>
                     <property name="subtitle">Based On</property>
                     <property name="selectable">0</property>
@@ -83,7 +83,7 @@
                     <property name="selectable">0</property>
                     <child>
                       <object class="GtkLabel" id="head_label">
-                        <property name="label">test</property>
+                        <property name="label"></property>
                       </object>
                     </child>
                   </object>
@@ -110,6 +110,18 @@
                         <property name="icon-name">search-symbolic</property>
                         <property name="valign">center</property>
                         <!-- <signal name="clicked" handler="_commit_search_button_handler" /> -->
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwActionRow" id="specific_commit_row">
+                    <property name="title">Commit</property>
+                    <property name="subtitle">Commit hash</property>
+                    <property name="selectable">0</property>
+                    <child>
+                      <object class="GtkLabel" id="specific_commit_label">
+                        <property name="label"></property>
                       </object>
                     </child>
                   </object>

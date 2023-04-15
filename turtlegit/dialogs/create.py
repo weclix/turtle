@@ -3,12 +3,12 @@ import os
 from enum import Enum
 import gi
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.base import DialogBase, BasedOnBase
+from turtlegit.dialogs.base import DialogBase, BasedOnBase, CreateFrom
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk
+from gi.repository import Gtk, GObject
 
 
 class CreateType(Enum):
@@ -20,6 +20,9 @@ class CreateType(Enum):
 class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     """ create branch or tag dialog """
     __gtype_name__ = "CreateWindow"
+    __gsignals__ = {
+        'branch-created': (GObject.SIGNAL_RUN_FIRST, GObject.TYPE_NONE, ()),
+    }
 
     create_button = Gtk.Template.Child()
 
@@ -30,22 +33,27 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     commit_button = Gtk.Template.Child()
     branch_model = Gtk.Template.Child()
 
+    based_on_row = Gtk.Template.Child()
     head_row = Gtk.Template.Child()
     branch_row = Gtk.Template.Child()
     commit_row = Gtk.Template.Child()
+    specific_commit_row = Gtk.Template.Child()
     head_label = Gtk.Template.Child()
+    specific_commit_label = Gtk.Template.Child()
 
     checkout = Gtk.Template.Child()
     force = Gtk.Template.Child()
 
     type = CreateType.BRANCH
+    specific_commit = None
 
-    def __init__(self, path, create_type=CreateType.BRANCH):
+    def __init__(self, path, create_type=CreateType.BRANCH, commit=None):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
         BasedOnBase.__init__(self)
 
         self.type = create_type
+        self.specific_commit = commit
 
         if self.type is CreateType.BRANCH:
             self.name_entry.set_title("Branch Name")
@@ -61,22 +69,41 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     def _on_refresh_clicked(self):
         self.__update()
 
+    def _based_on_changed(self):
+        if self.specific_commit:
+            self.based_on_row.set_visible(False)
+            self.head_row.set_visible(False)
+            self.head_row.set_visible(False)
+            self.branch_row.set_visible(False)
+            self.commit_row.set_visible(False)
+            self.specific_commit_row.set_visible(True)
+            self.source = CreateFrom.COMMIT
+        else:
+            self.specific_commit_row.set_visible(False)
+            super()._based_on_changed()
+
     def __update(self, quickupdate=False):
         self.create_button.set_sensitive(False)
 
-        if quickupdate is False:
-            while self.branch_model.get_n_items() > 0:
-                self.branch_model.remove(0)
-            branch_list = self.turtle.get_list_of_branches()
-            for branch in branch_list:
-                self.branch_model.append(branch)
-
-        head_id = self.turtle.get_current_commit_hex()
-        self.head_label.set_label(head_id)
-
+        based_on_valid = True
         name_valid = len(self.name_entry.get_text()) > 0
 
-        based_on_valid = self._is_based_on_valid()
+        if self.specific_commit:
+            self.specific_commit_label.set_text(self.specific_commit)
+        else:
+            self.specific_commit_row.set_visible(False)
+
+            if quickupdate is False:
+                while self.branch_model.get_n_items() > 0:
+                    self.branch_model.remove(0)
+                branch_list = self.turtle.get_list_of_branches()
+                for branch in branch_list:
+                    self.branch_model.append(branch)
+
+            head_id = self.turtle.get_current_commit_hex()
+            self.head_label.set_label(head_id)
+
+            based_on_valid = self._is_based_on_valid()
 
         self.create_button.set_sensitive(based_on_valid and name_valid)
 
@@ -91,12 +118,14 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
             checkout = self.checkout.get_active()
             self.turtle.create_branch(
                 name,
-                self.source, self._get_base(),
+                self.source,
+                self.specific_commit if self.specific_commit else self._get_base(),
                 checkout,
                 self.force.get_active())
             summary = f"branch '{name}' created"
             if checkout:
                 summary += " and checked out"
+            self.emit("branch-created")
         elif self.type is CreateType.TAG:
             pass # TODO implement create tag
 

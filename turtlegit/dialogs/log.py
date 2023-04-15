@@ -5,6 +5,7 @@ import gi
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.base import DialogBase, PopoverBase
 from turtlegit.dialogs.commit_table import CommitTable
+from turtlegit.dialogs.create_branch import CreateWindow
 from turtlegit.dialogs import Notification
 
 gi.require_version("Gtk", "4.0")
@@ -76,6 +77,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self._add_action("action-checkout-commit", self._checkout_commit_from_popover)
         self._add_action("action-merge-branch", self._merge_branch_from_popover)
         self._add_action("action-rebase-branch", self._rebase_branch_from_popover)
+        self._add_action("action-create-branch-at", self._create_branch_at)
 
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)
@@ -107,6 +109,18 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         name = data.get_string()
         notification = Notification(f"rebase from log not implemented yet", parent=self)
         notification.set_visible(True)
+
+    def _create_branch_at(self, widget, data):
+        # TODO implement rebase from log
+        name = data.get_string()
+        create_branch = CreateWindow(self.turtle.repo.workdir, commit=name)
+        create_branch.set_transient_for(self)
+        create_branch.set_modal(True)
+        create_branch.connect("branch-created", self._create_branch_finished)
+        create_branch.set_visible(True)
+
+    def _create_branch_finished(self, widget):
+        self.__refresh()
 
     def _on_cancel_clicked(self):
         self.close()
@@ -253,7 +267,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 super_box,
                 [
                     (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
-                    (f"Create branch at {item.short_id}", "win.action-checkout-branch-at", item.hex),
+                    (f"Create branch at {item.short_id}", "win.action-create-branch-at", item.hex),
                 ],
                 popover)
 
