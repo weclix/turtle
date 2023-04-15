@@ -12,9 +12,11 @@ from gi.repository import Gtk
 class TurtleApp(Adw.Application):
     """ turtle application """
     window_class = None
+    parameter = None
 
-    def __init__(self, window_class=None):
+    def __init__(self, window_class=None, parameter=None):
         Adw.Application.__init__(self)
+        self.parameter = parameter
 
         if window_class:
             self.window_class = window_class
@@ -26,7 +28,10 @@ class TurtleApp(Adw.Application):
                 path = argv[1]
             else:
                 path = os.getcwd()
-            window = self.window_class(path)
+            if self.parameter:
+                window = self.window_class(path, self.parameter)
+            else:
+                window = self.window_class(path)
         except Exception as exc:
             error = f"Error in {self.window_class.__name__}:\n" + str(exc)
             window = Notification(error)

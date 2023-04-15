@@ -1,6 +1,6 @@
 """ dialogbase """
 import gi
-from turtlegit.turtle import Turtle, PullAction
+from turtlegit.turtle import Turtle, PullAction, CreateFrom
 from turtlegit.dialogs.push_table import PushTable
 from turtlegit.dialogs import Progress
 gi.require_version("Gtk", "4.0")
@@ -203,10 +203,13 @@ class PopoverBase():
 class BasedOnBase():
     """ based on base class """
 
+    source = CreateFrom.HEAD
+
     def __init__(self):
         pass
 
     def _based_on_changed(self):
+        is_head = False
         is_branch = self.branch_button.get_active()
         is_commit = self.commit_button.get_active()
         self.branch_row.set_visible(is_branch)
@@ -219,8 +222,23 @@ class BasedOnBase():
         except Exception:
             pass
 
-    def _is_base_on_valid(self):
+        if is_head:
+            self.source = CreateFrom.HEAD
+        elif is_branch:
+            self.source = CreateFrom.BRANCH
+        elif is_commit:
+            self.source = CreateFrom.COMMIT
+
+    def _is_based_on_valid(self):
         commit_valid = not self.commit_button.get_active() or len(self.commit_row.get_text()) > 0
         branch_valid = not self.branch_button.get_active() or self.branch_row.get_selected_item()
 
         return commit_valid and branch_valid
+
+    def _get_base(self):
+        if self.source is CreateFrom.HEAD:
+            return self.turtle.get_current_commit_hex()
+        elif self.source is CreateFrom.BRANCH:
+            return self.branch_row.get_selected_item().get_string()
+        else:
+            return self.commit_row.get_text()

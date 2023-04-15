@@ -11,6 +11,12 @@ class PullAction(Enum):
     FETCH_AND_MERGE = 1
     FETCH_AND_REBASE = 2
 
+class CreateFrom(Enum):
+    """ enum type from which, i.e. a branch will be created from """
+    HEAD = 0
+    BRANCH = 1
+    COMMIT = 2
+
 class TurtleCallbacks(pygit2.RemoteCallbacks):
     """ callback class for remote actions """
 
@@ -332,6 +338,20 @@ class Turtle():
             submodule = repo.lookup_submodule(submodule_path)
             submodule_repo = submodule.open()
             self.init_submodules(callbacks=callbacks, repo=submodule_repo)
+
+    def create_branch(self, name, source, base, checkout=False, force=False):
+        """ create a branch based on HEAD, branch or commit """
+        commit_hex = base
+        if source is CreateFrom.HEAD:
+            commit_hex = self.repo.head.target.hex
+        elif source is CreateFrom.BRANCH:
+            commit_hex = self.repo.branches[base].target.hex
+
+        commit = self.repo.revparse_single(commit_hex)
+        self.repo.branches.create(name, commit, force)
+
+        if checkout:
+            self.checkout(name, force=force)
 
 def clone(url, path, recursive, bare, progress_callback):
     """ clone repository from url into local path """

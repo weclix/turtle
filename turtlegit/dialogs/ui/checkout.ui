@@ -102,7 +102,7 @@
                       <object class="GtkEntry" id="new_branch_entry">
                         <property name="valign">center</property>
                         <property name="width-request">300</property>
-                        <signal name="changed" handler="_entry_changed_handler" />
+                        <signal name="changed" handler="_commit_entry_changed_handler" />
                       </object>
                     </child>
                   </object>

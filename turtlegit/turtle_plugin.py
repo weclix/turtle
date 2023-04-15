@@ -66,13 +66,6 @@ class TurtlePlugin:
             log.connect('activate', self._menu_activate_cb, "log", path)
             submenu.append_item(log)
 
-            checkout = self.menu_item_creator(name='TurtleGitMenuProvider::Checkout',
-                                    label='Checkout',
-                                    tip='',
-                                    icon='')
-            checkout.connect('activate', self._menu_activate_cb, "checkout", path)
-            submenu.append_item(checkout)
-
             push = self.menu_item_creator(name='TurtleGitMenuProvider::Push',
                                     label='Push',
                                     tip='',
@@ -86,6 +79,20 @@ class TurtlePlugin:
                                     icon='')
             pull.connect('activate', self._menu_activate_cb, "pull", path)
             submenu.append_item(pull)
+
+            checkout = self.menu_item_creator(name='TurtleGitMenuProvider::Checkout',
+                                    label='Checkout',
+                                    tip='',
+                                    icon='')
+            checkout.connect('activate', self._menu_activate_cb, "checkout", path)
+            submenu.append_item(checkout)
+
+            create_branch = self.menu_item_creator(name='TurtleGitMenuProvider::CreateBranch',
+                                    label='Create Branch',
+                                    tip='',
+                                    icon='')
+            create_branch.connect('activate', self._menu_activate_cb, "create_branch", path)
+            submenu.append_item(create_branch)
 
         settings = self.menu_item_creator(name='TurtleGitMenuProvider::Settings',
                                      label='Settings',
