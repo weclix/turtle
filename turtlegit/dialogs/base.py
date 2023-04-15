@@ -198,3 +198,29 @@ class PopoverBase():
 
         popover.set_menu_model(menu)
         popover.popup()
+
+
+class BasedOnBase():
+    """ based on base class """
+
+    def __init__(self):
+        pass
+
+    def _based_on_changed(self):
+        is_branch = self.branch_button.get_active()
+        is_commit = self.commit_button.get_active()
+        self.branch_row.set_visible(is_branch)
+        self.commit_row.set_visible(is_commit)
+
+        try:
+            # head option might not be available
+            is_head = self.head_button.get_active()
+            self.head_row.set_visible(is_head)
+        except Exception:
+            pass
+
+    def _is_base_on_valid(self):
+        commit_valid = not self.commit_button.get_active() or len(self.commit_row.get_text()) > 0
+        branch_valid = not self.branch_button.get_active() or self.branch_row.get_selected_item()
+
+        return commit_valid and branch_valid

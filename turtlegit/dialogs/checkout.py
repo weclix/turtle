@@ -2,7 +2,7 @@
 import os
 import gi
 from turtlegit.turtle_app import TurtleApp
-from turtlegit.dialogs.base import DialogBase
+from turtlegit.dialogs.base import DialogBase, BasedOnBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -11,7 +11,7 @@ from gi.repository import Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/checkout.ui")
-class CheckoutWindow(Adw.ApplicationWindow, DialogBase):
+class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     """ checkout dialog """
     __gtype_name__ = "CheckoutWindow"
 
@@ -34,8 +34,9 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase):
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
+        BasedOnBase.__init__(self)
 
-        self._branch_checked_handler(self.branch_button)
+        self._based_on_changed_handler(self.branch_button)
         self.__update()
 
     def _on_cancel_clicked(self):
@@ -59,12 +60,12 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase):
         self.new_branch_entry.set_sensitive(new_branch)
         self.override_button.set_sensitive(new_branch)
 
-        commit_valid = self.branch_button.get_active() or len(self.commit_row.get_text()) > 0
+        based_on_valid = self._is_based_on_valid()
         branch_valid = self.new_branch_button.get_active() is False or len(self.new_branch_entry.get_text()) > 0
 
         # TODO maybe hide or not allow to checkout current branch / commit
 
-        self.checkout_button.set_sensitive(commit_valid and branch_valid)
+        self.checkout_button.set_sensitive(based_on_valid and branch_valid)
         self.is_updating = False
 
     def __checkout(self):
@@ -111,15 +112,12 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase):
         self.__checkout()
 
     @Gtk.Template.Callback()
-    def _branch_checked_handler(self, widget):
-        is_branch = self.branch_button.get_active()
-        self.branch_row.set_visible(is_branch)
-        self.commit_row.set_visible(not is_branch)
-
+    def _based_on_changed_handler(self, widget):
+        self._based_on_changed()
         self.__update()
 
     @Gtk.Template.Callback()
-    def _entry_changed_handler(self, widget):
+    def _commit_entry_changed_handler(self, widget):
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
