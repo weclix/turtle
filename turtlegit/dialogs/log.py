@@ -6,7 +6,7 @@ from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.base import DialogBase, PopoverBase
 from turtlegit.dialogs.commit_table import CommitTable
 from turtlegit.dialogs.create_branch import CreateWindow
-from turtlegit.dialogs import Notification
+from turtlegit.dialogs import Notification, Question
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -78,6 +78,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self._add_action("action-merge-branch", self._merge_branch_from_popover)
         self._add_action("action-rebase-branch", self._rebase_branch_from_popover)
         self._add_action("action-create-branch-at", self._create_branch_at)
+        self._add_action("delete-branch", self._delete_branch)
 
         name = self.turtle.get_repo_name()
         self.set_title("repo: " + name)
@@ -121,6 +122,19 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     def _create_branch_finished(self, widget):
         self.__refresh()
+
+    def _delete_branch(self, widget, data):
+        question = Question(
+            f"Do you really want to delete the branch {data}?",
+            self.__do_delete_branch,
+            data=data.get_string(),
+            parent=self)
+        question.present()
+
+    def __do_delete_branch(self, response, data):
+        if response:
+            self.turtle.delete_branch(data)
+            self.__refresh()
 
     def _on_cancel_clicked(self):
         self.close()
@@ -291,6 +305,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                             (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
                             (f"Merge {current_branch_name}", "win.action-merge-branch", current_branch_name),
                             (f"Rebase onto {current_branch_name}", "win.action-rebase-branch", current_branch_name),
+                            (f"Delete branch {current_branch_name}", "win.delete-branch", current_branch_name),
                         ])
 
                 self._add_popover_gesture(label_branch, gesture_pressed_branch)

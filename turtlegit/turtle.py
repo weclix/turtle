@@ -353,6 +353,10 @@ class Turtle():
         if checkout:
             self.checkout(name, force=force)
 
+    def delete_branch(self, name):
+        """ delete a branch by name """
+        self.repo.branches.delete(name)
+
 def clone(url, path, recursive, bare, progress_callback):
     """ clone repository from url into local path """
     keypair = turtlegit.get_keypair()

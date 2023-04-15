@@ -65,10 +65,12 @@ class Progress(Adw.MessageDialog, threading.Thread):
 class Question(Adw.MessageDialog):
     """ question dialog, shows a question and has yes, no buttons """
     callback = None
+    data = None
 
-    def __init__(self, message, callback, parent=None):
+    def __init__(self, message, callback, data=None, parent=None):
         Adw.MessageDialog.__init__(self, transient_for=parent)
         self.callback = callback
+        self.data = data
 
         self.set_body(message)
         self.add_response("yes", "Yes")
@@ -78,7 +80,10 @@ class Question(Adw.MessageDialog):
     def _on_response(self, widget, response):
         confirm = response == "yes"
         if self.callback:
-            self.callback(confirm)
+            if self.data:
+                self.callback(confirm, self.data)
+            else:
+                self.callback(confirm)
 
 class MultilineInput(Adw.MessageDialog):
     """ input dialog to enter multiline texts and has ok, cancel buttons """
