@@ -109,7 +109,7 @@
                       <object class="GtkButton">
                         <property name="icon-name">search-symbolic</property>
                         <property name="valign">center</property>
-                        <!-- <signal name="clicked" handler="_commit_search_button_handler" /> -->
+                        <signal name="clicked" handler="_commit_search_button_handler" />
                       </object>
                     </child>
                   </object>

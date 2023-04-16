@@ -123,6 +123,11 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     def _progress_callback(self, message):
         pass
 
+    def _commit_search_response(self, widget):
+        commit = widget.get_selected_commit()
+        self.commit_row.set_text(commit.hex)
+        widget.close()
+
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
         self.__checkout()
@@ -138,8 +143,13 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     @Gtk.Template.Callback()
     def _commit_search_button_handler(self, widget):
-        # TODO search commit dialog
-        pass
+        # avoid circular dependency
+        from turtlegit.dialogs.log import LogWindow
+        log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
+        log.connect("commit-selected", self._commit_search_response)
+        log.set_transient_for(self)
+        log.set_modal(True)
+        log.set_visible(True)
 
     @Gtk.Template.Callback()
     def _new_branch_toggled_handler(self, widget):

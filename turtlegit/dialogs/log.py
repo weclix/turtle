@@ -21,7 +21,6 @@ import gi
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.dialogs.base import DialogBase, PopoverBase
 from turtlegit.dialogs.commit_table import CommitTable
-from turtlegit.dialogs.create_branch import CreateWindow
 from turtlegit.dialogs import Notification, Question
 
 gi.require_version("Gtk", "4.0")
@@ -74,7 +73,11 @@ class LogListModel(Gio.ListStore):
 class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     """ log window """
     __gtype_name__ = "LogWindow"
+    __gsignals__ = {
+        'commit-selected': (GObject.SignalFlags.RUN_FIRST, GObject.TYPE_NONE, ()),
+    }
 
+    select_button = Gtk.Template.Child()
     selection_model = Gtk.Template.Child()
     scrolled_window_commits = Gtk.Template.Child()
 
@@ -84,10 +87,15 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     current_branch = None
     branch_dict = {}
 
-    def __init__(self, path):
+    select_mode = False
+
+    def __init__(self, path, select_button_visible=False):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
         PopoverBase.__init__(self)
+
+        self.select_button.set_visible(select_button_visible)
+        self.select_mode = select_button_visible
 
         self._add_action("action-checkout-branch", self._checkout_branch_from_popover)
         self._add_action("action-checkout-commit", self._checkout_commit_from_popover)
@@ -104,6 +112,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.scrolled_window_commits.set_child(self.commit_table)
 
         self.__refresh()
+
+    def get_selected_commit(self):
+        """ get the currently selected commit """
+        selected = self.selection_model.get_selected()
+        item = self.model.get_item(selected)
+        return item
 
     def _checkout_branch_from_popover(self, widget, data):
         name = data.get_string()
@@ -128,6 +142,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         notification.set_visible(True)
 
     def _create_branch_at(self, widget, data):
+        # avoid circurlar dependency
+        from turtlegit.dialogs.create_branch import CreateWindow
         # TODO implement rebase from log
         name = data.get_string()
         create_branch = CreateWindow(self.turtle.repo.workdir, commit=name)
@@ -167,22 +183,23 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         status, _, _ = self.turtle.get_commit_info(True, False, False)
 
-        entry = LogListModelEntry(
-                short_id=None,
-                hex=None,
-                message="Current working changes",
-                author=None,
-                date=None)
-        diff_list = []
-        for file in status:
-            diff_list.append((
-                status[file],
-                None,
-                None,
-                file,
-                None))
-        entry.set_diff([diff_list])
-        self.model.append(entry)
+        if not self.select_mode:
+            entry = LogListModelEntry(
+                    short_id=None,
+                    hex=None,
+                    message="Current working changes",
+                    author=None,
+                    date=None)
+            diff_list = []
+            for file in status:
+                diff_list.append((
+                    status[file],
+                    None,
+                    None,
+                    file,
+                    None))
+            entry.set_diff([diff_list])
+            self.model.append(entry)
 
         commit_list = self.turtle.log()
         self.branch_dict = self.turtle.get_branch_commit_dictionary()
@@ -224,10 +241,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     @Gtk.Template.Callback()
     def _log_selection_changed_handler(self, selection_model, position, data):
-        selected = selection_model.get_selected()
-
-        item = self.model.get_item(selected)
+        item = self.get_selected_commit()
         self.commit_table.update_model_with_diff(item.diff)
+
+    @Gtk.Template.Callback()
+    def _select_clicked(self, widget):
+        self.emit("commit-selected")
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):

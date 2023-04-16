@@ -37,7 +37,7 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     """ create branch or tag dialog """
     __gtype_name__ = "CreateWindow"
     __gsignals__ = {
-        'branch-created': (GObject.SIGNAL_RUN_FIRST, GObject.TYPE_NONE, ()),
+        'branch-created': (GObject.SignalFlags.RUN_FIRST, GObject.TYPE_NONE, ()),
     }
 
     create_button = Gtk.Template.Child()
@@ -147,6 +147,11 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
         self._set_progress_message(summary)
 
+    def _commit_search_response(self, widget):
+        commit = widget.get_selected_commit()
+        self.commit_row.set_text(commit.hex)
+        widget.close()
+
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
         self.__create()
@@ -163,6 +168,16 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     @Gtk.Template.Callback()
     def _commit_entry_changed_handler(self, widget):
         self.__update(quickupdate=True)
+
+    @Gtk.Template.Callback()
+    def _commit_search_button_handler(self, widget):
+        # avoid circular dependency
+        from turtlegit.dialogs.log import LogWindow
+        log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
+        log.connect("commit-selected", self._commit_search_response)
+        log.set_transient_for(self)
+        log.set_modal(True)
+        log.set_visible(True)
 
 
 if __name__ == "__main__":
