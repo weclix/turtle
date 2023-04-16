@@ -34,5 +34,11 @@ dist = setup(
             "dialogs/ui/*.ui"
         ]
     },
-    data_files=[]
+    data_files=
+    [
+        ("share/icons/hicolor/scalable/apps", ["data/icons/hicolor/scalable/apps/turtlegit.svg"]),
+        ("share/glib-2.0/schemas", ["data/org.gnome.gitlab.philippun1.turtlegit.gschema.xml"]),
+        ("bin", ["turtlegit_cli"]),
+        ("share/nautilus-python/extensions", ["plugins/turtlegit_nautilus.py"])
+    ]
 )
