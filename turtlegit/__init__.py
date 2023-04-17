@@ -53,7 +53,7 @@ delta_status_map = {
 }
 
 VERSION = "0.0"
-SCHEMA_ID = "org.gnome.gitlab.philippun1.turtlegit"
+SCHEMA_ID = "de.philippun1.turtlegit"
 
 def get_full_version():
     """ get full version string of turtlegit """

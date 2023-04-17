@@ -65,7 +65,7 @@ DRY_RUN = arguments.dryrun
 # define paths and path elements
 usr_icons_hicolor = Path("/usr/share/icons/hicolor")
 data_icons_hicolor = Path("data/icons/hicolor")
-SCHEMA = "org.gnome.gitlab.philippun1.turtlegit.gschema.xml"
+SCHEMA = "de.philippun1.turtlegit.gschema.xml"
 scalable_apps = Path("scalable/apps")
 usr_local_bin = Path("/usr/bin")
 TURTLEGIT_SVG = "turtlegit.svg"
