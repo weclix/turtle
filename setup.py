@@ -27,18 +27,14 @@ dist = setup(
     license=info.LICENSE,
     url=info.URL,
     packages=find_packages(),
+    install_requires=[
+        "pygit2",
+    ],
     package_data=
     {
         "turtlegit":
         [
             "dialogs/ui/*.ui"
         ]
-    },
-    data_files=
-    [
-        ("share/icons/hicolor/scalable/apps", ["data/icons/hicolor/scalable/apps/turtlegit.svg"]),
-        ("share/glib-2.0/schemas", ["data/de.philippun1.turtlegit.gschema.xml"]),
-        ("bin", ["turtlegit_cli"]),
-        ("share/nautilus-python/extensions", ["plugins/turtlegit_nautilus.py"])
-    ]
+    }
 )
