@@ -3,7 +3,7 @@
   <requires lib="gtk" version="4.0"/>
   <template class="PushWindow" parent="AdwApplicationWindow">
     <property name="title"></property>
-    <property name="icon-name">turtlegit</property>
+    <property name="icon-name">de.philippun1.turtlegit</property>
     <property name="default-width">600</property>
     <property name="default-height">540</property>
     <child>

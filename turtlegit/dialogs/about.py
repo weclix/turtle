@@ -39,7 +39,7 @@ class About():
         self.window.set_artists(authors)
         self.window.set_application_icon("")
         self.window.set_license_type(Gtk.License.GPL_3_0)
-        self.window.set_application_icon("turtlegit")
+        self.window.set_application_icon("de.philippun1.turtlegit")
 
 if __name__ == "__main__":
     TurtleApp(About).run()
