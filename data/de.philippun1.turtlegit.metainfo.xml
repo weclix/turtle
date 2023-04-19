@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>de.philippun1.turtlegit</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0+</project_license>
+  <name>TurtleGit</name>
+  <summary>Gtk4 + Libadwaita frontend to pygit2</summary>
+  <description>
+    <p>
+      TurtleGit provides a command line tool, which opens
+      a dialog for some git actions, i.e. commit, log, etc.
+    </p>
+  </description>
+  <releases>
+    <release date="2023-04-19" version="0.1">
+      <description>
+        <p>First version!</p>
+      </description>
+    </release>
+  </releases>
+  <recommends>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </recommends>
+  <content_rating type="oars-1.1" />
+  <keywords>
+    <keyword translate="no">GTK</keyword>
+    <keyword translate="no">libadwaita</keyword>
+    <keyword translate="no">git</keyword>
+    <keyword translate="no">pygit2</keyword>
+  </keywords>
+  <developer_name>Philipp Unger</developer_name>
+  <update_contact>philipp.unger.1988@gmail.com</update_contact>
+  <url type="homepage">https://gitlab.gnome.org/philippun1/turtlegit</url>
+  <url type="bugtracker">https://gitlab.gnome.org/philippun1/turtlegit/-/issues</url>
+</component>
