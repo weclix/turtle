@@ -27,9 +27,6 @@ dist = setup(
     license=info.LICENSE,
     url=info.URL,
     packages=find_packages(),
-    install_requires=[
-        "pygit2",
-    ],
     package_data=
     {
         "turtlegit":
