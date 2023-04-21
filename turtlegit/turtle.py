@@ -240,11 +240,29 @@ class Turtle():
             else:
                 pass # error
 
-    def log(self):
+    def log(self, all_branches=False):
         """ get commit log of current branch """
-        latest_commit_id = self.repo.head.target
-        latest_commit = self.repo.revparse_single(latest_commit_id.hex)
-        commit_list = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
+        if all_branches:
+            walker = None
+            commit_list = []
+            for branch in self.repo.branches:
+                id = self.repo.branches[branch].resolve().target
+                if walker is None:
+                    walker = self.repo.walk(id, pygit2.GIT_SORT_TIME)
+                    seen = [ id ]
+                else:
+                    walker.push(id)
+                    for s in seen:
+                        walker.hide(s)
+                    seen.append(id)
+
+                for commit in walker:
+                    commit_list.append(commit)
+
+        else:
+            latest_commit_id = self.repo.head.target
+            latest_commit = self.repo.revparse_single(latest_commit_id.hex)
+            commit_list = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
 
         return commit_list
 

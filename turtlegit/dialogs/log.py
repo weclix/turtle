@@ -201,7 +201,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             entry.set_diff([diff_list])
             self.model.append(entry)
 
-        commit_list = self.turtle.log()
+        commit_list = self.turtle.log(all_branches=True)
         self.branch_dict = self.turtle.get_branch_commit_dictionary()
 
         for commit in commit_list:
