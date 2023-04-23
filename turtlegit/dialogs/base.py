@@ -207,7 +207,8 @@ class PopoverBase():
         menu = Gio.Menu()
 
         for text, action, target in entries:
-            item = Gio.MenuItem.new(text, action)
+            # escape underline, gtk uses it for menu item shortcut
+            item = Gio.MenuItem.new(text.replace("_", "__"), action)
             if target and isinstance(target, str):
                 item.set_attribute_value("target", GLib.Variant("s", target))
             menu.append_item(item)
