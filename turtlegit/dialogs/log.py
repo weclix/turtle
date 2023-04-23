@@ -27,8 +27,25 @@ from turtlegit.dialogs import Notification, Question
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio, GObject, GLib
+from gi.repository import Gtk, Gdk, Gio, GLib, GObject
 
+
+BRANCH_COLORS = [
+    (0, 0.5, 0),
+    (0.5, 0, 0),
+    (0, 0, 0.5),
+    (0.5, 0, 0.5),
+    (0, 0.5, 0.5),
+    (0.5, 0.5, 0),
+    (0, 1, 0),
+    (1, 0, 0),
+    (0, 0, 1),
+    (1, 0, 1),
+    (0, 1, 1),
+    (1, 1, 0),
+]
+
+GRAPH_LINE_WIDTH = 18
 
 class LogListModelEntry(GObject.Object):
     """ an entry in the push model, which represents a single commit """
@@ -39,9 +56,10 @@ class LogListModelEntry(GObject.Object):
     message_full = None
     author = None
     diff = []
-    node = 0
+    node = -1
     lines = []
     old_lines = []
+    color = (0, 0, 0)
     controller = None
 
     def __init__(self, short_id, hex, message, author, date):
@@ -65,10 +83,11 @@ class LogListModelEntry(GObject.Object):
     def set_diff(self, diff):
         self.diff = diff
 
-    def set_lines(self, node, lines, old_lines):
+    def set_line_data(self, node, lines, old_lines, color):
         self.node = node
         self.lines = lines
         self.old_lines = old_lines
+        self.color = color
 
 
 # TODO implement GListModel directly
@@ -89,6 +108,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     select_button = Gtk.Template.Child()
     all_branches_button = Gtk.Template.Child()
+    listview = Gtk.Template.Child()
     selection_model = Gtk.Template.Child()
     scrolled_window_commits = Gtk.Template.Child()
 
@@ -102,10 +122,26 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     model = None
 
+    branch_colors_in_use = []
+    new_branch_colors_in_use = []
+
     def __init__(self, path, select_button_visible=False):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
         PopoverBase.__init__(self)
+
+        # override the cell margin so the graph lines go to the edge
+        css = Gtk.CssProvider()
+        css.load_from_data("columnview.graph-margin row cell:first-child {"
+        "margin-top: -8px;"
+        "margin-bottom: -8px;"
+        "}", -1)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(),
+            css,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+        self.listview.add_css_class("graph-margin")
 
         self.select_button.set_visible(select_button_visible)
         self.select_mode = select_button_visible
@@ -135,12 +171,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     def _checkout_branch_from_popover(self, widget, data):
         name = data.get_string()
         self.turtle.checkout(name=name)
-        self.__refresh()
+        GLib.idle_add(self.__refresh)
 
     def _checkout_commit_from_popover(self, widget, data):
         name = data.get_string()
         self.turtle.checkout(name=name, commit_instead_of_branch=True)
-        self.__refresh()
+        GLib.idle_add(self.__refresh)
 
     def _merge_branch_from_popover(self, widget, data):
         # TODO implement merge from log
@@ -166,7 +202,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         create_branch.set_visible(True)
 
     def _create_branch_finished(self, widget):
-        self.__refresh()
+        GLib.idle_add(self.__refresh)
 
     def _delete_branch(self, widget, data):
         question = Question(
@@ -179,7 +215,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     def __do_delete_branch(self, response, data):
         if response:
             self.turtle.delete_branch(data)
-            self.__refresh()
+            GLib.idle_add(self.__refresh)
 
     def _on_cancel_clicked(self):
         self.close()
@@ -188,8 +224,13 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.__refresh()
 
     def __refresh(self):
+        # TODO refresh in thread and show Progress
         self.current_hex = self.turtle.get_current_commit_hex()
         self.current_branch = self.turtle.get_current_branch_name()
+
+        self.branch_colors_in_use.clear()
+        for _ in BRANCH_COLORS:
+            self.branch_colors_in_use.append(False)
 
         self.model = LogListModel()
         self.selection_model.set_model(self.model)
@@ -222,8 +263,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.branch_dict = self.turtle.get_branch_commit_dictionary()
 
         revisions = []
-        last_lines = []
-        color = "#d3b9d3"
+        old_lines = []
         for commit in commit_list:
             entry = LogListModelEntry(
                 short_id=commit.short_id,
@@ -275,18 +315,40 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             next_revisions[index : index + 1] = parents_to_add
 
             lines = []
+            self.new_branch_colors_in_use = []
+            for _ in BRANCH_COLORS:
+                self.new_branch_colors_in_use.append(False)
+            node_color = (255, 255, 255) # fallback color, should never be used
+
             for i, revision in enumerate(revisions):
+                color = (0, 0, 0) # fallback color, in case of too many branches
                 if revision in next_revisions:
+                    color = self.__get_next_color(i, old_lines)
+                    if i == index:
+                        node_color = color
                     lines.append((i, next_revisions.index(revision), color))
                 elif revision == commit:
                     for parent in parents:
-                        lines.append((i, next_revisions.index(parent), color))
+                        old_i = next_revisions.index(parent)
 
-            node = (index, "#a9f9d2")
+                        color = self.__get_next_color(i, old_lines)
+                        if old_i == index:
+                            node_color = color
+                        elif node_color == (255, 255, 255) and i == index:
+                            node_color = color
+                        lines.append((i, old_i, color))
 
-            entry.set_lines(node, lines, last_lines)
+                self.branch_colors_in_use = self.new_branch_colors_in_use
+
+            # special case for node color of very first commit
+            if node_color == (255, 255, 255):
+                for start, end, color in old_lines:
+                    if start == index and end == index:
+                        node_color = color
+                        break
+            entry.set_line_data(index, lines, old_lines, node_color)
             revisions = next_revisions
-            last_lines = lines
+            old_lines = lines
 
             if len(entry.lines) > self.model.maximum:
                 self.model.maximum = len(entry.lines)
@@ -295,6 +357,32 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         # trigger selection changed handler manually once
         self._log_selection_changed_handler(self.selection_model, 0, None)
+
+    def __get_next_color(self, i, lines):
+        color_found = False
+        for _, end, old_color in lines:
+            if end == i:
+                color = old_color
+                if color in BRANCH_COLORS:
+                    used_index = BRANCH_COLORS.index(color)
+                    if self.new_branch_colors_in_use[used_index] is False:
+                        self.new_branch_colors_in_use[used_index] = True
+                        self.branch_colors_in_use[used_index] = True
+                        color_found = True
+                    break
+                elif color == (0, 0, 0):
+                    color_found = True
+                    break
+        if not color_found:
+            if False in self.branch_colors_in_use:
+                first_available_index = self.branch_colors_in_use.index(False)
+                color = BRANCH_COLORS[first_available_index]
+                self.new_branch_colors_in_use[first_available_index] = True
+                self.branch_colors_in_use[first_available_index] = True
+            else:
+                color = (0, 0, 0)
+
+        return color
 
     @Gtk.Template.Callback()
     def _all_branches_changed_handler(self, widget):
@@ -316,24 +404,25 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     @Gtk.Template.Callback()
     def _column_graph_setup_handler(self, factory, listitem):
         area = Gtk.DrawingArea()
-        area.set_hexpand(True)
-        area.set_vexpand(True)
         listitem.set_child(area)
 
     @Gtk.Template.Callback()
     def _column_graph_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         area = listitem.get_child()
+        # parent.set_css_name("cell")
+        # if item.hex:
+        #     area.set_content_height(30)
 
         def draw_me(area, context, width, height, entry):
             context.set_line_width(2)
-            context.set_source_rgba(0, 0, 255)
             try:
                 # draw graph lines
                 i = 0
-                for start, end, _ in entry.old_lines:
-                    start_point = start * 20 + 10
-                    end_point = end * 20 + 10
+                for start, end, (red, green, blue) in entry.old_lines:
+                    context.set_source_rgb(red, green, blue)
+                    start_point = start * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2
+                    end_point = end * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2
                     if start != end:
                         distance = end_point - start_point
                         start_point = start_point + distance / 2
@@ -343,9 +432,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                     i += 1
 
                 i = 0
-                for start, end, _ in entry.lines:
-                    start_point = start * 20 + 10
-                    end_point = end * 20 + 10
+                for start, end, (red, green, blue) in entry.lines:
+                    context.set_source_rgb(red, green, blue)
+                    start_point = start * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2
+                    end_point = end * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2
                     if start != end:
                         distance = end_point - start_point
                         end_point = start_point + distance / 2
@@ -355,14 +445,14 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                     i += 1
 
                 # draw node circle
-                context.set_source_rgba(255, 0, 0)
-                index, _ = entry.node
-                context.arc(index  * 20 + 10, height / 2, 4, 0, 2 * math.pi)
+                red, green, blue = entry.color
+                context.set_source_rgb(red, green, blue)
+                context.arc(entry.node  * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2, height / 2, 4, 0, 2 * math.pi)
                 context.fill()
             except Exception as exc:
                 print(f"exc: {str(exc)}")
 
-        area.set_content_width(20 * self.model.maximum)
+        area.set_content_width(GRAPH_LINE_WIDTH * self.model.maximum)
         area.set_draw_func(draw_me, item)
 
     @Gtk.Template.Callback()

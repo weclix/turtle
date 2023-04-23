@@ -264,7 +264,7 @@ class Turtle():
         else:
             latest_commit_id = self.repo.head.target
             latest_commit = self.repo.revparse_single(latest_commit_id.hex)
-            walker = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
+            walker = self.repo.walk(latest_commit.id)
             for commit in walker:
                 commit_list.append(commit)
 
