@@ -242,9 +242,10 @@ class Turtle():
 
     def log(self, all_branches=False):
         """ get commit log of current branch """
+        commit_list = []
+
         if all_branches:
             walker = None
-            commit_list = []
             for branch in self.repo.branches:
                 id = self.repo.branches[branch].resolve().target
                 if walker is None:
@@ -255,14 +256,17 @@ class Turtle():
                     for s in seen:
                         walker.hide(s)
                     seen.append(id)
-
+                commit_list_temp = []
                 for commit in walker:
-                    commit_list.append(commit)
+                    commit_list_temp.append(commit)
+                commit_list = commit_list_temp + commit_list
 
         else:
             latest_commit_id = self.repo.head.target
             latest_commit = self.repo.revparse_single(latest_commit_id.hex)
-            commit_list = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
+            walker = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TIME)
+            for commit in walker:
+                commit_list.append(commit)
 
         return commit_list
 
