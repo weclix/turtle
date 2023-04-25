@@ -72,16 +72,15 @@ class Turtle():
 
     def get_current_branch_name(self):
         """ get name of the currently checked out branch """
-        return self.repo.head.shorthand
-
-    def get_commit_info(self, show_unversioned, show_ignored, amend):
-        """ get relevant commit info """
-
         try:
             branch_name = self.repo.head.shorthand
         except Exception:
             # we do not have a branch name if there is no commit yet in a fresh repo
             branch_name = "-"
+        return branch_name
+
+    def get_commit_info(self, show_unversioned, show_ignored, amend):
+        """ get relevant commit info """
         message = None
 
         untracked_files = "all"
@@ -95,7 +94,7 @@ class Turtle():
         status = self.repo.status(
             untracked_files=untracked_files, ignored=show_ignored)
 
-        return status, branch_name, message
+        return status, message
 
     def commit(self, message, amend, files, deleted_file):
         """ commit files """

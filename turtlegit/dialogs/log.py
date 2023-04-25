@@ -153,8 +153,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self._add_action("action-create-branch-at", self._create_branch_at)
         self._add_action("delete-branch", self._delete_branch)
 
-        name = self.turtle.get_repo_name()
-        self.set_title("repo: " + name)
+        self._set_title_repo()
 
         self.commit_table = CommitTable(self.turtle)
         self.commit_table.column_selected.set_visible(False)
@@ -235,7 +234,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.model = LogListModel()
         self.selection_model.set_model(self.model)
 
-        status, _, _ = self.turtle.get_commit_info(
+        status, _ = self.turtle.get_commit_info(
             show_unversioned=True,
             show_ignored=False,
             amend=False)

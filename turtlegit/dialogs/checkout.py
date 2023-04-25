@@ -52,6 +52,8 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         DialogBase.__init__(self, path)
         BasedOnBase.__init__(self)
 
+        self._set_title_repo()
+
         self._based_on_changed_handler(self.branch_button)
         self.__update()
 

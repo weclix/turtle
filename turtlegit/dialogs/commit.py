@@ -68,13 +68,13 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
         amend = self.amend.get_active()
 
-        status, branch_name, amend_message = self.turtle.get_commit_info(
+        status, amend_message = self.turtle.get_commit_info(
             show_unversioned=self.show_unversioned.get_active(),
             show_ignored=self.show_ignored.get_active(),
             amend=amend
         )
 
-        self.set_title("branch: " + branch_name)
+        self._set_title_branch()
 
         if amend_changed:
             if amend:

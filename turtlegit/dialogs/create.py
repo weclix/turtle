@@ -68,6 +68,8 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         DialogBase.__init__(self, path)
         BasedOnBase.__init__(self)
 
+        self._set_title_repo()
+
         self.type = create_type
         self.specific_commit = commit
 

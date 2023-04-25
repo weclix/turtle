@@ -52,8 +52,7 @@ class UpdateWindow(Adw.ApplicationWindow, DialogBase, PullBase):
         DialogBase.__init__(self, path)
         PullBase.__init__(self)
 
-        name = self.turtle.get_repo_name()
-        self.set_title("repo: " + name)
+        self._set_title_repo()
 
         self.__refresh()
 

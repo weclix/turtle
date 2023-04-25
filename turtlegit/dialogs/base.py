@@ -78,6 +78,14 @@ class DialogBase():
     def _on_close_by_progress(self, widget, response):
         self.close()
 
+    def _set_title_repo(self):
+        repo_name = self.turtle.get_repo_name()
+        self.set_title(f"repo: {repo_name}")
+
+    def _set_title_branch(self):
+        branch_name = self.turtle.get_current_branch_name()
+        self.set_title(f"branch: {branch_name}")
+
     def _add_action(self, name, callback):
         action = Gio.SimpleAction.new(name, GLib.VariantType.new("s"))
         action.connect("activate", callback)

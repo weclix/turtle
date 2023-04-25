@@ -60,8 +60,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
         self.scrolled_window.set_child(self.push_table)
 
-        name = self.turtle.get_repo_name()
-        self.set_title(f"sync: {name}")
+        self._set_title_repo()
 
         action_pull = Gio.SimpleAction.new("action-pull", None)
         action_pull.connect("activate", self._button_action_handler)

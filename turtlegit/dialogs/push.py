@@ -53,8 +53,7 @@ class PushWindow(Adw.ApplicationWindow, DialogBase, PushBase):
 
         self.scrolled_window.set_child(self.push_table)
 
-        name = self.turtle.get_repo_name()
-        self.set_title("repo: " + name)
+        self._set_title_repo()
 
         self.__refresh()
 
