@@ -30,7 +30,7 @@ from gi.repository import Gtk, Gio
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/sync.ui")
 class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
-    """ commit dialog """
+    """ sync dialog """
     __gtype_name__ = "SyncWindow"
 
     sync_button = Gtk.Template.Child()
@@ -51,8 +51,6 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
     first_refresh = True
     is_updating = False
     can_push = False
-
-    original_message = ""
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
