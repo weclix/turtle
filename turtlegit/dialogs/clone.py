@@ -58,8 +58,8 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
         self.__update()
 
     def _read_clipboard(self, clipboard, result):
-        data = clipboard.read_text_finish(result)
         try:
+            data = clipboard.read_text_finish(result)
             if data.startswith("git@") or data.startswith("https://"):
                 self.url_entry.set_text(data)
         except Exception:
