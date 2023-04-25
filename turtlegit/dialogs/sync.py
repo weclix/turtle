@@ -19,6 +19,7 @@ import os
 import gi
 from turtlegit.turtle_app import TurtleApp
 from turtlegit.turtle import PullAction
+from turtlegit.dialogs import Notification
 from turtlegit.dialogs.base import DialogBase, PushBase, PullBase
 
 gi.require_version("Gtk", "4.0")
@@ -49,6 +50,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
     first_refresh = True
     is_updating = False
+    can_push = False
 
     original_message = ""
 
@@ -72,6 +74,9 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
         self.__refresh()
 
+        if self.push_table.model.get_n_items() > 0:
+            self._button_action_handler(self.action_push, None)
+
     def _on_cancel_clicked(self):
         self.close()
 
@@ -88,24 +93,27 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
             self.pull_settings.set_visible(False)
             self.push_settings.set_visible(True)
 
+        self.__refresh()
+
     def __refresh(self):
         self.sync_button.set_sensitive(False)
 
         self._fill_branch_data()
 
         branch_name, remote_name = self._get_selected_branch_and_upstream_names()
-        valid = self.push_table.update_commits(branch_name, remote_name)
+        self.can_push = self.push_table.update_commits(branch_name, remote_name)
 
-        if self.push_table.model.get_n_items() > 0:
-            self._button_action_handler(self.action_push, None)
-
-        self.sync_button.set_sensitive(valid)
+        self.sync_button.set_sensitive(True)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
         label = self.sync_button.get_label()
         if label == "Push":
-            self._push()
+            if self.can_push:
+                self._push()
+            else:
+                notification = Notification(f"Nothing to push", parent=self)
+                notification.set_visible(True)
         else:
             if self.fetch_and_merge.get_active():
                 pull_action = PullAction.FETCH_AND_MERGE
