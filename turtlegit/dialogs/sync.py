@@ -33,14 +33,12 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
     """ sync dialog """
     __gtype_name__ = "SyncWindow"
 
-    sync_button = Gtk.Template.Child()
-    pull_settings = Gtk.Template.Child()
-    push_settings = Gtk.Template.Child()
+    pull_button = Gtk.Template.Child()
+    push_button = Gtk.Template.Child()
+    settings = Gtk.Template.Child()
 
     branch = Gtk.Template.Child()
     upstream = Gtk.Template.Child()
-    fetch_and_merge = Gtk.Template.Child()
-    fetch_and_rebase = Gtk.Template.Child()
 
     branch_model = Gtk.Template.Child()
     upstream_model = Gtk.Template.Child()
@@ -50,7 +48,6 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
     first_refresh = True
     is_updating = False
-    can_push = False
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)
@@ -62,18 +59,17 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
         self._set_title_repo()
 
-        action_pull = Gio.SimpleAction.new("action-pull", None)
-        action_pull.connect("activate", self._button_action_handler)
-        self.add_action(action_pull)
-        self.action_push = Gio.SimpleAction.new("action-push", None)
-        self.action_push.connect("activate", self._button_action_handler)
-        self.add_action(self.action_push)
-        self._button_action_handler(action_pull, None)
+        self.action_pull = Gio.SimpleAction.new("action-pull", None)
+        self.action_pull.connect("activate", self._button_action_handler)
+        self.add_action(self.action_pull)
+        self.action_fetch = Gio.SimpleAction.new("action-fetch", None)
+        self.action_fetch.connect("activate", self._button_action_handler)
+        self.add_action(self.action_fetch)
+        # self.action_rebase = Gio.SimpleAction.new("action-fetch-and-rebase", None)
+        # self.action_rebase.connect("activate", self._button_action_handler)
+        # self.add_action(self.action_rebase)
 
         self.__refresh()
-
-        if self.push_table.model.get_n_items() > 0:
-            self._button_action_handler(self.action_push, None)
 
     def _on_cancel_clicked(self):
         self.close()
@@ -83,41 +79,40 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
     def _button_action_handler(self, action, data):
         if action.get_name() == "action-pull":
-            self.sync_button.set_label("Pull")
-            self.pull_settings.set_visible(True)
-            self.push_settings.set_visible(False)
-        elif action.get_name() == "action-push":
-            self.sync_button.set_label("Push")
-            self.pull_settings.set_visible(False)
-            self.push_settings.set_visible(True)
+            self.pull_button.set_label("Pull")
+        elif action.get_name() == "action-fetch":
+            self.pull_button.set_label("Fetch")
 
         self.__refresh()
 
     def __refresh(self):
-        self.sync_button.set_sensitive(False)
+        self.pull_button.set_sensitive(False)
+        self.push_button.set_sensitive(False)
 
         self._fill_branch_data()
 
         branch_name, remote_name = self._get_selected_branch_and_upstream_names()
-        self.can_push = self.push_table.update_commits(branch_name, remote_name)
+        can_push = self.push_table.update_commits(branch_name, remote_name)
 
-        self.sync_button.set_sensitive(True)
+        self.pull_button.set_sensitive(True)
+        self.push_button.set_sensitive(can_push)
 
     @Gtk.Template.Callback()
-    def _ok_clicked(self, widget):
-        label = self.sync_button.get_label()
-        if label == "Push":
-            if self.can_push:
-                self._push()
-            else:
-                notification = Notification(f"Nothing to push", parent=self)
-                notification.set_visible(True)
+    def _pull_clicked(self, widget):
+        pull_action = PullAction.FETCH_AND_MERGE
+        label = self.pull_button.get_label()
+        if label == "Pull":
+            pull_action = PullAction.FETCH_AND_MERGE
+        elif label == "Fetch":
+            pull_action = PullAction.FETCH_ONLY
         else:
-            if self.fetch_and_merge.get_active():
-                pull_action = PullAction.FETCH_AND_MERGE
-            elif self.fetch_and_rebase.get_active():
-                pull_action = PullAction.FETCH_AND_REBASE
-            self._pull(pull_action=pull_action)
+            pull_action = PullAction.FETCH_AND_REBASE
+
+        self._pull(pull_action=pull_action)
+
+    @Gtk.Template.Callback()
+    def _push_clicked(self, widget):
+        self._push()
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
@@ -125,11 +120,17 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
 
     @Gtk.Template.Callback()
     def _branch_changed_handler(self, widget, property):
+        self.updating_model_from_signal = True
         self._branch_or_upstream_changed()
+        self.__refresh()
+        self.updating_model_from_signal = False
 
     @Gtk.Template.Callback()
     def _upstream_changed_handler(self, widget, property):
+        self.updating_model_from_signal = True
         self._branch_or_upstream_changed()
+        self.__refresh()
+        self.updating_model_from_signal = False
 
 
 if __name__ == "__main__":

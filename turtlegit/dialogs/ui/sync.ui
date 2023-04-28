@@ -14,15 +14,26 @@
         <child>
           <object class="AdwHeaderBar">
             <child>
-              <object class="AdwSplitButton" id="sync_button">
-                <property name="label">Sync</property>
+              <object class="AdwSplitButton" id="pull_button">
+                <property name="label">Pull</property>
                 <property name="width-request">80</property>
                 <property name="valign">center</property>
-                <property name="menu-model">sync_menu</property>
+                <property name="menu-model">pull_menu</property>
                 <style>
                   <class name="suggested-action"/>
                 </style>
-                <signal name="clicked" handler="_ok_clicked" />
+                <signal name="clicked" handler="_pull_clicked" />
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="push_button">
+                <property name="label">Push</property>
+                <property name="width-request">80</property>
+                <property name="valign">center</property>
+                <style>
+                  <class name="suggested-action"/>
+                </style>
+                <signal name="clicked" handler="_push_clicked" />
               </object>
             </child>
             <child>
@@ -78,45 +89,25 @@
                   </object>
                 </child>
                 <child>
-                  <object class="AdwActionRow" id="pull_settings">
-                    <property name="title">Action</property>
-                    <property name="subtitle">Pull Action</property>
-                    <property name="selectable">0</property>
-                    <child>
-                      <object class="GtkCheckButton" id="fetch_and_merge">
-                        <property name="label">Fetch and Merge</property>
-                        <property name="active">1</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkCheckButton" id="fetch_and_rebase">
-                        <property name="label">Fetch and Rebase</property>
-                        <property name="group">fetch_and_merge</property>
-                        <property name="sensitive">0</property>
-                      </object>
-                    </child>
-                  </object>
-                </child>
-                <child>
-                  <object class="AdwActionRow" id="push_settings">
+                  <object class="AdwActionRow" id="settings">
                     <property name="title">Settings</property>
-                    <property name="subtitle">Push Settings</property>
+                    <property name="subtitle">Pull and Push Settings</property>
                     <property name="selectable">0</property>
                     <child>
                       <object class="GtkCheckButton" id="with_tags">
-                        <property name="label">Push Tags</property>
-                        <property name="sensitive">0</property>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkCheckButton" id="force_with_lease">
-                        <property name="label">Force with Lease</property>
+                        <property name="label">Tags</property>
                         <property name="sensitive">0</property>
                       </object>
                     </child>
                     <child>
                       <object class="GtkCheckButton" id="force">
                         <property name="label">Force</property>
+                        <property name="sensitive">0</property>
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkCheckButton" id="force_with_lease">
+                        <property name="label">Force with Lease</property>
                         <property name="sensitive">0</property>
                       </object>
                     </child>
@@ -137,15 +128,19 @@
   </template>
 
   <!-- menu -->
-  <menu id="sync_menu">
+  <menu id="pull_menu">
     <section>
       <item>
         <attribute name="label">Pull</attribute>
         <attribute name="action">win.action-pull</attribute>
       </item>
       <item>
-        <attribute name="label">Push</attribute>
-        <attribute name="action">win.action-push</attribute>
+        <attribute name="label">Fetch</attribute>
+        <attribute name="action">win.action-fetch</attribute>
+      </item>
+      <item>
+        <attribute name="label">Fetch and Rebase</attribute>
+        <attribute name="action">win.action-fetch-and-rebase</attribute>
       </item>
     </section>
   </menu>

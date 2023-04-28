@@ -81,6 +81,7 @@
             <child>
               <object class="AdwEntryRow">
                 <property name="title">Diff Tool</property>
+                <property name="text">meld</property>
                 <child>
                   <object class="GtkButton">
                     <property name="icon-name">folder-open-symbolic</property>

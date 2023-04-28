@@ -28,6 +28,8 @@ class DialogBase():
     turtle = None
     progress = None
 
+    updating_model_from_signal = False
+
     def __init__(self, path, no_turtle=False):
         if no_turtle is False:
             self.turtle = Turtle(path)
@@ -94,29 +96,38 @@ class DialogBase():
     def _fill_branch_data(self):
         current_remote, current_branch, local_branches, remotes = self.turtle.get_push_info()
 
-        index = 0
-        i = 0
-        while self.branch_model.get_n_items() > 0:
-            self.branch_model.remove(0)
-        for branch in local_branches:
-            if branch == current_branch:
-                index = i
-            self.branch_model.append(branch)
-            i += 1
+        if not self.updating_model_from_signal:
+            index = 0
+            i = 0
+            current = self.branch.get_selected_item()
+            if current:
+                index = self.branch.get_selected()
+            else:
+                while self.branch_model.get_n_items() > 0:
+                    self.branch_model.remove(0)
+                for branch in local_branches:
+                    if branch == current_branch:
+                        index = i
+                    self.branch_model.append(branch)
+                    i += 1
 
-        self.branch.set_selected(index)
+            self.branch.set_selected(index)
 
-        index = 0
-        i = 0
-        while self.upstream_model.get_n_items() > 0:
-            self.upstream_model.remove(0)
-        for remote in remotes:
-            if remote.name == current_remote:
-                index = i
-            self.upstream_model.append(remote.name)
-            i += 1
+            index = 0
+            i = 0
+            current = self.upstream.get_selected_item()
+            if current:
+                index = self.upstream.get_selected()
+            else:
+                while self.upstream_model.get_n_items() > 0:
+                    self.upstream_model.remove(0)
+                for remote in remotes:
+                    if remote.name == current_remote:
+                        index = i
+                    self.upstream_model.append(remote.name)
+                    i += 1
 
-        self.upstream.set_selected(index)
+            self.upstream.set_selected(index)
 
     def _get_selected_branch_and_upstream_names(self):
         try:
