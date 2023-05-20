@@ -99,8 +99,8 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
                 recursive=recursive,
                 bare=bare,
                 progress_callback=self._progress_callback)
-        except Exception as exc:
-            message = exc
+        except Exception as ex:
+            message = ex
 
         if new_repo:
             summary = "Successfully cloned branch."

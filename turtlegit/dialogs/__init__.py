@@ -64,8 +64,8 @@ class Progress(Adw.MessageDialog, threading.Thread):
         if self.function:
             try:
                 self.function()
-            except Exception as exc:
-                self.set_body(f"error: {str(exc)}")
+            except Exception as ex:
+                self.set_body(f"error: {str(ex)}")
 
         self.running = False
 

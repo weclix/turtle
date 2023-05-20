@@ -446,10 +446,15 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 # draw node circle
                 red, green, blue = entry.color
                 context.set_source_rgb(red, green, blue)
-                context.arc(entry.node  * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2, height / 2, 4, 0, 2 * math.pi)
+                context.arc(
+                    entry.node  * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2,
+                    height / 2,
+                    4,
+                    0,
+                    2 * math.pi)
                 context.fill()
-            except Exception as exc:
-                print(f"exc: {str(exc)}")
+            except Exception as ex:
+                print(f"exception: {str(ex)}")
 
         area.set_content_width(GRAPH_LINE_WIDTH * self.model.maximum)
         area.set_draw_func(draw_me, item)

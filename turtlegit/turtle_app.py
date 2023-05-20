@@ -48,11 +48,11 @@ class TurtleApp(Adw.Application):
                 window = self.window_class(path, self.parameter)
             else:
                 window = self.window_class(path)
-        except Exception as exc:
-            error = f"Error in {self.window_class.__name__}:\n" + str(exc)
+        except Exception as ex:
+            error = f"Error in {self.window_class.__name__}:\n" + str(ex)
             window = Notification(error)
             # raise exception for debug purposes
-            # raise exc
+            # raise ex
 
         if isinstance(window, Gtk.Window):
             app.add_window(window)

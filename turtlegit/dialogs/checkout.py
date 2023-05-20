@@ -111,8 +111,8 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                 force,
                 override,
                 self.checkout_commit_instead_of_branch)
-        except Exception as exc:
-            message = str(exc)
+        except Exception as ex:
+            message = str(ex)
 
         if message:
             summary = f"Checkout failed: {message}"

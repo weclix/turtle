@@ -195,8 +195,8 @@ class PullBase():
         try:
             self.turtle.pull(self.branch_name, self.remote_name, self.pull_action)
             summary = "Successfully updated branch."
-        except Exception as exc:
-            summary = f"Update failed: {exc}"
+        except Exception as ex:
+            summary = f"Update failed: {ex}"
 
         self._set_progress_message(summary)
 
