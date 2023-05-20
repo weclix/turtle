@@ -20,7 +20,7 @@ import threading
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk, GObject
+from gi.repository import Adw, Gtk, GLib
 
 
 class Notification(Adw.MessageDialog):
@@ -60,7 +60,7 @@ class Progress(Adw.MessageDialog, threading.Thread):
 
     def _thread_function(self):
         self.running = True
-        GObject.timeout_add(100, self._pulse)
+        GLib.timeout_add(100, self._pulse)
         if self.function:
             try:
                 self.function()

@@ -18,7 +18,7 @@ along with TurtleGit. If not, see <https://www.gnu.org/licenses/>.
 import os
 from pathlib import Path
 import pygit2
-from gi.repository import GObject
+from gi.repository import GLib
 import turtlegit
 
 class TurtlePlugin:
@@ -162,7 +162,7 @@ class TurtlePlugin:
                     # calculate folder emblem recursively in a thread
                     self.file = file
                     # TODO use real thread to avoid nautilus freeze
-                    GObject.timeout_add(0, self._check_folder_async, provider, handle, closure)
+                    GLib.timeout_add(0, self._check_folder_async, provider, handle, closure)
                     return False
             except Exception:
                 pass
