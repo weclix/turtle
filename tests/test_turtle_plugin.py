@@ -9,7 +9,6 @@ from turtlegit.turtle_plugin import TurtlePlugin
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib
 
-THREAD_RUNNING = False
 MAIN_LOOP = None
 
 def create_menu_item(name, label, tip, icon):
@@ -19,9 +18,6 @@ def create_menu():
     return None
 
 def info_provider_update_complete_invoke(closure, provider, handle, result):
-    global THREAD_RUNNING
-    THREAD_RUNNING = False
-
     global MAIN_LOOP
     MAIN_LOOP.quit()
 
@@ -51,13 +47,21 @@ class TestTurtlePlugin(TestBase):
             info_provider_update_complete_invoke)
 
         nautilus_file = FileInfoMock(path)
+
+        start = time.time()
+
         if not plugin.update_file_info_full(None, None, None, nautilus_file):
             # start a GLib event loop
             global MAIN_LOOP
             MAIN_LOOP = GLib.MainLoop.new(None, True)
             MAIN_LOOP.run()
 
+        end = time.time()
+        duration = end - start
+        print(f"duration: {duration * 1000}ms")
+
         emblems = nautilus_file.emblems
+        print(f"emblems: {emblems}")
 
 if __name__ == "__main__":
     pytest.main(sys.argv)
