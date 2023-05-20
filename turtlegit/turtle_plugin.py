@@ -127,6 +127,7 @@ class TurtlePlugin:
         return turtlegit
 
     def create_menus(self, file):
+        """ create menu entries """
         menu_items = []
         try:
             path = file.get_location().get_path()
@@ -142,6 +143,7 @@ class TurtlePlugin:
         return menu_items
 
     def update_file_info_full(self, provider, handle, closure, file):
+        """ update_file_info_full from Nautilus.InfoProvider """
         if self.settings and not self.settings.get_boolean("show-emblems"):
             return True
 

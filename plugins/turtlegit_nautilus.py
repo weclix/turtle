@@ -25,31 +25,42 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
     """ menu provider class for nautilus """
 
     def __init__(self):
-        self.turtle = TurtlePlugin(self.__create_menu_item, self.__create_menu, Nautilus.info_provider_update_complete_invoke)
+        self.turtle = TurtlePlugin(
+            self.__create_menu_item,
+            self.__create_menu,
+            Nautilus.info_provider_update_complete_invoke)
 
     def __create_menu_item(self, name, label, tip, icon):
-        item = Nautilus.MenuItem(name=name,
-                                   label=label,
-                                   tip=tip,
-                                   icon=icon)
+        item = Nautilus.MenuItem(
+            name=name,
+            label=label,
+            tip=tip,
+            icon=icon)
 
         return item
-    
+
     def __create_menu(self):
         return Nautilus.Menu()
 
     def get_file_items(self, files):
+        """ get_file_items from Nautilus.MenuProvider """
         if len(files) == 1:
             items = self.turtle.create_menus(files[0])
 
             return items
 
     def get_background_items(self, file):
+        """ get_background_items from Nautilus.MenuProvider """
         items = self.turtle.create_menus(file)
 
         return items
 
     def update_file_info_full(self, provider, handle, closure, file):
+        """ update_file_info_full from Nautilus.InfoProvider """
+        print(f"update_file_info_full: {file.get_location().get_path()}")
         complete = self.turtle.update_file_info_full(provider, handle, closure, file)
 
-        return Nautilus.OperationResult.COMPLETE if complete else Nautilus.OperationResult.IN_PROGRESS
+        if complete:
+            return Nautilus.OperationResult.COMPLETE
+
+        return Nautilus.OperationResult.IN_PROGRESS
