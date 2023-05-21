@@ -57,7 +57,6 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
 
     def update_file_info_full(self, provider, handle, closure, file):
         """ update_file_info_full from Nautilus.InfoProvider """
-        print(f"update_file_info_full: {file.get_location().get_path()}")
         complete = self.turtle.update_file_info_full(provider, handle, closure, file)
 
         if complete:

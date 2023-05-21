@@ -16,6 +16,9 @@ You should have received a copy of the GNU General Public License
 along with TurtleGit. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
+import sys
+import subprocess
+import time
 from pathlib import Path
 import pygit2
 from gi.repository import GLib
@@ -152,17 +155,24 @@ class TurtlePlugin:
             self.repo = pygit2.Repository(path)
 
             try:
-                file_path = path.removeprefix(self.repo.workdir)
-
                 if os.path.isfile(path):
+                    file_path = path.removeprefix(self.repo.workdir)
                     status = self.repo.status_file(file_path)
                     self._set_emblem_for_status(file, status)
                     return True
                 else:
                     # calculate folder emblem recursively in a thread
                     self.file = file
-                    # TODO use real thread to avoid nautilus freeze
-                    GLib.timeout_add(0, self._check_folder_async, provider, handle, closure)
+                    # print(f"starting process:\t{time.time()}")
+                    process = subprocess.Popen(["python", __file__, path], stdout=subprocess.PIPE)
+
+                    GLib.timeout_add(
+                        20,
+                        self._check_folder_async,
+                        provider,
+                        handle,
+                        closure,
+                        process)
                     return False
             except Exception:
                 pass
@@ -171,21 +181,17 @@ class TurtlePlugin:
 
         return True
 
-    def _check_folder_async(self, provider, handle, closure):
+    def _check_folder_async(self, provider, handle, closure, process):
         result = True
 
+        if process.poll() is None:
+            return True
+
+        # print(f"process finished:\t{time.time()}")
+        out, _ = process.communicate()
+
         try:
-            path = self.file.get_location().get_path()
-            status = pygit2.GIT_STATUS_CURRENT
-
-            if Path(path) == Path(self.repo.workdir):
-                repo_status = self.repo.status()
-            else:
-                file_path = path.removeprefix(self.repo.workdir)
-                repo_status = self.repo.status()
-                repo_status = {k: v for k, v in repo_status.items() if k.startswith(file_path)}
-
-            status = self.__check_specific_folder(repo_status=repo_status)
+            status = int(out.strip())
 
             self._set_emblem_for_status(self.file, status)
         except Exception:
@@ -198,32 +204,7 @@ class TurtlePlugin:
             result
         )
 
-    def __check_specific_folder(self, repo_status):
-        status = pygit2.GIT_STATUS_CURRENT
-
-        status_modified = [
-            pygit2.GIT_STATUS_CONFLICTED,
-            pygit2.GIT_STATUS_INDEX_TYPECHANGE,
-            pygit2.GIT_STATUS_WT_TYPECHANGE,
-            pygit2.GIT_STATUS_INDEX_MODIFIED,
-            pygit2.GIT_STATUS_WT_MODIFIED
-        ]
-
-        # status_added = [
-        #     pygit2.GIT_STATUS_INDEX_NEW,
-        #     pygit2.GIT_STATUS_WT_NEW
-        # ]
-
-        if any(status in status_modified for status in repo_status.values()):
-            status = pygit2.GIT_STATUS_INDEX_MODIFIED
-        # TODO we have to check if there are only new/ignored items in the folder to set the emblem
-        # elif any(status in status_added for status in repo_status):
-        #     status = pygit2.GIT_STATUS_INDEX_NEW
-        # elif pygit2.GIT_STATUS_IGNORED in repo_status:
-        #     status = pygit2.GIT_STATUS_IGNORED
-
-        return status
-
+        return False
 
     def _set_emblem_for_status(self, file, status):
         match status:
@@ -255,3 +236,64 @@ class TurtlePlugin:
                 file.add_emblem("emblem-dropbox-selsync")
             case pygit2.GIT_STATUS_CONFLICTED:
                 file.add_emblem("emblem-dialog-question")
+
+
+class TurtleStatusChecker:
+    """ turtle status checker """
+
+    path = None
+    repo = None
+
+    def __init__(self, path):
+        self.path = path
+        self.repo = pygit2.Repository(path)
+
+    def check_folder(self):
+        status = pygit2.GIT_STATUS_CURRENT
+        try:
+            if Path(self.path) == Path(self.repo.workdir):
+                repo_status = self.repo.status()
+            else:
+                file_path = self.path.removeprefix(self.repo.workdir)
+                repo_status = self.repo.status()
+                repo_status = {k: v for k, v in repo_status.items() if k.startswith(file_path)}
+
+            status = self.__check_specific_folder(repo_status=repo_status)
+        except Exception:
+            pass
+
+        return status
+
+    def __check_specific_folder(self, repo_status):
+        status = pygit2.GIT_STATUS_CURRENT
+
+        status_modified = [
+            pygit2.GIT_STATUS_CONFLICTED,
+            pygit2.GIT_STATUS_INDEX_TYPECHANGE,
+            pygit2.GIT_STATUS_WT_TYPECHANGE,
+            pygit2.GIT_STATUS_INDEX_MODIFIED,
+            pygit2.GIT_STATUS_WT_MODIFIED
+        ]
+
+        # status_added = [
+        #     pygit2.GIT_STATUS_INDEX_NEW,
+        #     pygit2.GIT_STATUS_WT_NEW
+        # ]
+
+        if any(status in status_modified for status in repo_status.values()):
+            status = pygit2.GIT_STATUS_INDEX_MODIFIED
+        # TODO we have to check if there are only new/ignored items in the folder to set the emblem
+        # elif any(status in status_added for status in repo_status):
+        #     status = pygit2.GIT_STATUS_INDEX_NEW
+        # elif pygit2.GIT_STATUS_IGNORED in repo_status:
+        #     status = pygit2.GIT_STATUS_IGNORED
+
+        return status
+
+if __name__ == "__main__":
+    # print(f"process started:\t{time.time()}")
+    if len(sys.argv) > 1:
+        checker = TurtleStatusChecker(sys.argv[1])
+        status = checker.check_folder()
+
+        print(status)
