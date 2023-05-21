@@ -9,7 +9,7 @@
       </description>
     </key>
     <key name="show-emblems" type="b">
-      <default>false</default>
+      <default>true</default>
       <summary>Show emblems</summary>
       <description>
         Show emblems in nautilus plugin
