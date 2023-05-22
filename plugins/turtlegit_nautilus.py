@@ -63,3 +63,7 @@ class TurtleGitMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.Inf
             return Nautilus.OperationResult.COMPLETE
 
         return Nautilus.OperationResult.IN_PROGRESS
+
+    def cancel_update(self, provider, handle):
+        """ cancel_update from Nautilus.InfoProvider """
+        self.turtle.cancel_update(provider, handle)

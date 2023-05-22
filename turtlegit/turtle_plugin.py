@@ -35,6 +35,8 @@ class TurtlePlugin:
     menu_creator = None
     info_provider_update_complete_invoke = None
 
+    timers = {}
+
     def __init__(self, menu_item_creator, menu_creator, info_provider_update_complete_invoke):
         self.settings = turtlegit.get_settings()
         self.menu_item_creator = menu_item_creator
@@ -166,13 +168,16 @@ class TurtlePlugin:
                     # print(f"starting process:\t{time.time()}")
                     process = subprocess.Popen(["python", __file__, path], stdout=subprocess.PIPE)
 
-                    GLib.timeout_add(
+                    timer = GLib.timeout_add(
                         20,
                         self._check_folder_async,
                         provider,
                         handle,
                         closure,
                         process)
+
+                    # print(f"adding {timer}")
+                    self.timers[handle] = timer, process
                     return False
             except Exception:
                 pass
@@ -181,16 +186,28 @@ class TurtlePlugin:
 
         return True
 
+    def cancel_update(self, provider, handle):
+        """ cancel_update from Nautilus.InfoProvider """
+        try:
+            if handle in self.timers:
+                timer, process = self.timers[handle]
+                # print(f"cancel {timer}")
+                GLib.source_remove(timer)
+                process.terminate()
+                del self.timers[handle]
+        except Exception:
+            pass
+
     def _check_folder_async(self, provider, handle, closure, process):
         result = True
 
-        if process.poll() is None:
-            return True
-
-        # print(f"process finished:\t{time.time()}")
-        out, _ = process.communicate()
-
         try:
+            if process.poll() is None:
+                return True
+
+            # print(f"process finished:\t{time.time()}")
+            out, _ = process.communicate()
+
             status = int(out.strip())
 
             self._set_emblem_for_status(self.file, status)
@@ -203,6 +220,15 @@ class TurtlePlugin:
             handle,
             result
         )
+
+        try:
+            if handle in self.timers:
+                timer, _ = self.timers[handle]
+                # print(f"removing {timer}")
+                GLib.source_remove(timer)
+                del self.timers[handle]
+        except Exception as ex:
+            print(f"ex: {str(ex)}")
 
         return False
 
