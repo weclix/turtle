@@ -4,7 +4,8 @@ TurtleGit is a gtk4 + libadwaita frontend for pygit2 with nautilus plugin suppor
 
 Currently most of the main functionality is implemented: commit, sync (pull+push), pull, push, checkout, create branch, log, settings and about dialogs.
 
-The Nautilus plugin provides emblems for git repositories and menu entries for the context menu. Emblems are currently disabled by default, because theay are still calculated in the nautilus main thread and might freeze up Nautilus with big repositories. You can enable it in the settings though.
+The Nautilus plugin provides emblems for git repositories and menu entries for the context menu. The emblems will use the icons from your selected theme.
+![emblems](img/emblems.png)
 
 Currently only ssh login is possible for remote operations.
 
