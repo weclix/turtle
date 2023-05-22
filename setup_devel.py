@@ -78,7 +78,7 @@ if arguments.user:
     nautilus_plugin_path = Path.home() / ".local/share/nautilus-python/extensions"
     schemas_path = Path.home() / ".local/share/glib-2.0/schemas"
 else:
-    site_packages = Path(site.getsitepackages()[0])
+    site_packages = Path(site.getsitepackages()[-1])
     nautilus_plugin_path = Path("/usr/share/nautilus-python/extensions")
     schemas_path = Path("/usr/share/glib-2.0/schemas")
 
