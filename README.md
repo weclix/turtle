@@ -3,6 +3,7 @@
 TurtleGit is a gtk4 + libadwaita frontend for pygit2 with nautilus plugin support. The project is currently in a very early development stage.
 
 Currently most of the main functionality is implemented: commit, sync (pull+push), pull, push, checkout, create branch, log, settings and about dialogs.
+![dialogs](img/dialogs.png)
 
 The Nautilus plugin provides emblems for git repositories and menu entries for the context menu. The emblems will use the icons from your selected theme.
 ![emblems](img/emblems.png)
