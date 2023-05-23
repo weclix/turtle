@@ -65,12 +65,12 @@ class TurtlePlugin:
         return [commit, sync]
 
     def __create_submenu(self, path, non_repo=False):
-        turtlegit = self.menu_item_creator(name='TurtleGitMenuProvider::TurtleGit',
+        turtlegit_menu = self.menu_item_creator(name='TurtleGitMenuProvider::TurtleGit',
                                       label='TurtleGit',
                                       tip='',
                                       icon='')
         submenu = self.menu_creator()
-        turtlegit.set_submenu(submenu)
+        turtlegit_menu.set_submenu(submenu)
 
         if non_repo:
             log = self.menu_item_creator(name='TurtleGitMenuProvider::Clone',
@@ -129,7 +129,7 @@ class TurtlePlugin:
         about.connect('activate', self._menu_activate_cb, "about", path)
         submenu.append_item(about)
 
-        return turtlegit
+        return turtlegit_menu
 
     def create_menus(self, file):
         """ create menu entries """
@@ -227,8 +227,8 @@ class TurtlePlugin:
                 # print(f"removing {timer}")
                 GLib.source_remove(timer)
                 del self.timers[handle]
-        except Exception as ex:
-            print(f"ex: {str(ex)}")
+        except Exception:
+            pass
 
         return False
 
@@ -275,44 +275,69 @@ class TurtleStatusChecker:
         self.repo = pygit2.Repository(path)
 
     def check_folder(self):
+        """ check status of folder """
         status = pygit2.GIT_STATUS_CURRENT
         try:
+            current_folder = self.repo.workdir
             if Path(self.path) == Path(self.repo.workdir):
-                repo_status = self.repo.status()
+                repo_status = self.repo.status(ignored=True)
             else:
-                file_path = self.path.removeprefix(self.repo.workdir)
-                repo_status = self.repo.status()
-                repo_status = {k: v for k, v in repo_status.items() if k.startswith(file_path)}
+                current_folder = str(Path(self.path).relative_to(self.repo.workdir)) + "/"
+                repo_status = self.repo.status(ignored=True)
+                repo_status = {k: v for k, v in repo_status.items() if k.startswith(current_folder)}
 
-            status = self.__check_specific_folder(repo_status=repo_status)
+            status = self.__check_specific_folder(repo_status, current_folder)
         except Exception:
             pass
 
         return status
 
-    def __check_specific_folder(self, repo_status):
+    def __check_specific_folder(self, repo_status, current_folder):
         status = pygit2.GIT_STATUS_CURRENT
 
-        status_modified = [
-            pygit2.GIT_STATUS_CONFLICTED,
-            pygit2.GIT_STATUS_INDEX_TYPECHANGE,
-            pygit2.GIT_STATUS_WT_TYPECHANGE,
-            pygit2.GIT_STATUS_INDEX_MODIFIED,
-            pygit2.GIT_STATUS_WT_MODIFIED
-        ]
+        if len(repo_status) > 0:
+            status_modified = [
+                pygit2.GIT_STATUS_CONFLICTED,
+                pygit2.GIT_STATUS_INDEX_TYPECHANGE,
+                pygit2.GIT_STATUS_WT_TYPECHANGE,
+                pygit2.GIT_STATUS_INDEX_MODIFIED,
+                pygit2.GIT_STATUS_WT_MODIFIED
+            ]
 
-        # status_added = [
-        #     pygit2.GIT_STATUS_INDEX_NEW,
-        #     pygit2.GIT_STATUS_WT_NEW
-        # ]
+            try:
+                if any(status in status_modified for status in repo_status.values()):
+                    status = pygit2.GIT_STATUS_INDEX_MODIFIED
+                else:
+                    wt_new_files = 0
+                    index_new_files = 0
+                    ignored_files = 0
+                    if pygit2.GIT_STATUS_WT_NEW in repo_status.values():
+                        wt_new_files = sum(i == pygit2.GIT_STATUS_WT_NEW for i in repo_status.values())
+                    if pygit2.GIT_STATUS_INDEX_NEW in repo_status.values():
+                        index_new_files = sum(i == pygit2.GIT_STATUS_INDEX_NEW for i in repo_status.values())
+                    if pygit2.GIT_STATUS_IGNORED in repo_status.values():
+                        if current_folder in repo_status:
+                            if repo_status[current_folder] == pygit2.GIT_STATUS_IGNORED:
+                                status = pygit2.GIT_STATUS_IGNORED
+                        else:
+                            ignored_files = sum(i == pygit2.GIT_STATUS_IGNORED for i in repo_status.values())
 
-        if any(status in status_modified for status in repo_status.values()):
-            status = pygit2.GIT_STATUS_INDEX_MODIFIED
-        # TODO we have to check if there are only new/ignored items in the folder to set the emblem
-        # elif any(status in status_added for status in repo_status):
-        #     status = pygit2.GIT_STATUS_INDEX_NEW
-        # elif pygit2.GIT_STATUS_IGNORED in repo_status:
-        #     status = pygit2.GIT_STATUS_IGNORED
+                    if wt_new_files > 0 or index_new_files > 0 or ignored_files > 0:
+                        files_in_folder = [f for f in os.listdir(self.path) if os.path.isfile(os.path.join(self.path, f))]
+                        # only set new / ignored status if there are no other files in the folder
+                        if wt_new_files + index_new_files + ignored_files == len(files_in_folder):
+                            if index_new_files > 0:
+                                status = pygit2.GIT_STATUS_INDEX_NEW
+                            elif wt_new_files > 0:
+                                status = pygit2.GIT_STATUS_WT_NEW
+                            else:
+                                status = pygit2.GIT_STATUS_IGNORED
+            except Exception:
+                pass
+        else:
+            content = os.listdir(current_folder)
+            if len(content) == 0:
+                status = pygit2.GIT_STATUS_INDEX_NEW
 
         return status
 
@@ -320,6 +345,6 @@ if __name__ == "__main__":
     # print(f"process started:\t{time.time()}")
     if len(sys.argv) > 1:
         checker = TurtleStatusChecker(sys.argv[1])
-        status = checker.check_folder()
+        final_status = checker.check_folder()
 
-        print(status)
+        print(final_status)
