@@ -9,6 +9,8 @@
     <p>
       TurtleGit provides a command line tool, which opens
       a dialog for some git actions, i.e. commit, log, etc.
+      It also provides a plugin for Nautilus, which adds
+      emblems and context menu entries.
     </p>
   </description>
   <releases>
