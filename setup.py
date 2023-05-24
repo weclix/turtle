@@ -1,4 +1,4 @@
-""" turtlegit setup script
+""" turtlegit setup script for python wheel / egg
 
 This file is part of TurtleGit.
 
