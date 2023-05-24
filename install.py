@@ -62,12 +62,12 @@ parser = ArgumentParser(
     )
 subparsers = parser.add_subparsers(dest="subparser")
 parent_parser = ArgumentParser(add_help=False)
-parent_parser.add_argument("--dryrun", action="store_true")
-parent_parser.add_argument("--dev", action="store_true")
-parent_parser.add_argument("--user", action="store_true")
-parent_parser.add_argument("--plugin", default="nautilus")
-install_subparser = subparsers.add_parser("install", parents=[parent_parser])
-uninstall_subparser = subparsers.add_parser("uninstall", parents=[parent_parser])
+parent_parser.add_argument("--dryrun", action="store_true", help="only simulate the steps in a dryrun")
+parent_parser.add_argument("--dev", action="store_true", help="create symlinks instead of copies, which makes development easier")
+parent_parser.add_argument("--user", action="store_true", help="use the user context ($HOME/.local/share) wherever possible")
+parent_parser.add_argument("--plugin", default="nautilus", help="select plugin to be installed (default: %(default)s)", choices=["nautilus"])
+install_subparser = subparsers.add_parser("install", parents=[parent_parser], help="install the relevant files via copy or symlink")
+uninstall_subparser = subparsers.add_parser("uninstall", parents=[parent_parser], help="remove all the installed files")
 
 arguments = parser.parse_args()
 
