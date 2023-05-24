@@ -13,7 +13,24 @@
       emblems and context menu entries.
     </p>
   </description>
+  <launchable type="desktop-id">de.philippun1.turtlegit.desktop</launchable>
   <releases>
+    <release date="2023-05-24" version="0.2">
+      <description>
+        <ul>
+          <li>Add README.md</li>
+          <li>Add pull dialog</li>
+          <li>Refactor sync dialog</li>
+          <li>Draw the graph in log dialog</li>
+          <li>Properly calculate emblems in a subprocess</li>
+          <li>Add install.py</li>
+          <li>Many more fixes and refactoring</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtlegit/-/issues/3">Calculate emblems for nautilus plugin in subprocess</issue>
+      </issues>
+    </release>
     <release date="2023-04-19" version="0.1">
       <description>
         <p>First version!</p>

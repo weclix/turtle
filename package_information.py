@@ -17,7 +17,7 @@ along with TurtleGit. If not, see <https://www.gnu.org/licenses/>.
 """
 
 NAME="turtlegit"
-VERSION=0.1
+VERSION=0.2
 DESCRIPTION="git frontend with adwaita style and nautilus plugin"
 AUTHOR="Philipp Unger"
 AUTHOR_EMAIL="philipp.unger.1988@gmail.com"
