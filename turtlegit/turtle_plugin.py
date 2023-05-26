@@ -245,15 +245,15 @@ class TurtlePlugin:
             case pygit2.GIT_STATUS_INDEX_RENAMED:
                 file.add_emblem("emblem-symbolic-link")
             case pygit2.GIT_STATUS_INDEX_TYPECHANGE:
-                file.add_emblem("emblem-dialog-question")
+                file.add_emblem("dialog-question")
             case pygit2.GIT_STATUS_WT_NEW:
-                file.add_emblem("emblem-dialog-question")
+                file.add_emblem("dialog-question")
             case pygit2.GIT_STATUS_WT_MODIFIED:
                 file.add_emblem("emblem-important")
             case pygit2.GIT_STATUS_WT_DELETED:
-                file.add_emblem("emblem-dialog-question")
+                file.add_emblem("dialog-question")
             case pygit2.GIT_STATUS_WT_TYPECHANGE:
-                file.add_emblem("emblem-dialog-question")
+                file.add_emblem("dialog-question")
             case pygit2.GIT_STATUS_WT_RENAMED:
                 file.add_emblem("emblem-symbolic-link")
             case pygit2.GIT_STATUS_WT_UNREADABLE:
@@ -261,7 +261,7 @@ class TurtlePlugin:
             case pygit2.GIT_STATUS_IGNORED:
                 file.add_emblem("emblem-dropbox-selsync")
             case pygit2.GIT_STATUS_CONFLICTED:
-                file.add_emblem("emblem-dialog-question")
+                file.add_emblem("dialog-question")
 
 
 class TurtleStatusChecker:
