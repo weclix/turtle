@@ -155,7 +155,7 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     @Gtk.Template.Callback()
     def _new_branch_toggled_handler(self, widget):
-        self.__update()
+        self.__update(quickupdate=True)
 
 
 if __name__ == "__main__":
