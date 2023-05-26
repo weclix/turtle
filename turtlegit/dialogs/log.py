@@ -130,12 +130,20 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         DialogBase.__init__(self, path)
         PopoverBase.__init__(self)
 
+        css_data = b"""
+        columnview.graph-margin row cell:first-child {
+            margin-top: -8px;
+            margin-bottom: -8px;
+        }
+        """
+
         # override the cell margin so the graph lines go to the edge
         css = Gtk.CssProvider()
-        css.load_from_data("columnview.graph-margin row cell:first-child {"
-        "margin-top: -8px;"
-        "margin-bottom: -8px;"
-        "}", -1)
+        try:
+            css.load_from_data(css_data)
+        except TypeError:
+            # Older GTK4 bindings had the wrong introspection data.
+            css.load_from_data(css_data.decode(), -1)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(),
             css,
