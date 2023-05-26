@@ -323,7 +323,13 @@ class TurtleStatusChecker:
                             ignored_files = sum(i == pygit2.GIT_STATUS_IGNORED for i in repo_status.values())
 
                     if wt_new_files > 0 or index_new_files > 0 or ignored_files > 0:
-                        files_in_folder = [f for f in os.listdir(self.path) if os.path.isfile(os.path.join(self.path, f))]
+                        files_in_folder = []
+                        for current_path, _, files in os.walk(self.path):
+                            # do not consider ignored folders
+                            current_path_relative = str(Path(current_path).relative_to(self.repo.workdir)) + "/"
+                            if current_path_relative not in repo_status or repo_status[current_path_relative] != pygit2.GIT_STATUS_IGNORED:
+                                for file in files:
+                                    files_in_folder.append(file)
                         # only set new / ignored status if there are no other files in the folder
                         if wt_new_files + index_new_files + ignored_files == len(files_in_folder):
                             if index_new_files > 0:
