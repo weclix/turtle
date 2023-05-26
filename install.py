@@ -37,7 +37,7 @@ def _copy_or_link(src, dst):
                 if os.path.isfile(src):
                     shutil.copy(src, dst)
                 else:
-                    shutil.copytree(src, dst)
+                    shutil.copytree(src, dst, dirs_exist_ok=True)
         except Exception as ex:
             print(f"{action_string} failed: {str(ex)}")
 
