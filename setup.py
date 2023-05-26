@@ -33,5 +33,9 @@ dist = setup(
         [
             "dialogs/ui/*.ui"
         ]
-    }
+    },
+    scripts=
+    [
+        "turtlegit_cli"
+    ]
 )

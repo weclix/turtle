@@ -27,11 +27,11 @@ On Ubuntu/Debian you can run
 ### TurtleGit Installation
 You can install all the relevant files onto your system directly with the install.py script
 ```
-# sudo python setup.py install [--user]
+# python setup.py install [--user]
 ```
 To remove it again you can use
 ```
-# sudo python install.py uninstall [--user]
+# python install.py uninstall [--user]
 ```
 
 ### TurtleGit Executable
@@ -53,7 +53,7 @@ Or in user context
 ### TurtleGit Python Package
 You can install the python package directly with
 ```
-# sudo python setup.py install
+# pip3 install . [--user]
 ```
 
 ### Development Setup
