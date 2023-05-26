@@ -24,42 +24,27 @@ On Ubuntu/Debian you can run
 ```
 
 ## Setup
+
 ### TurtleGit Installation
 You can install all the relevant files onto your system directly with the install.py script
 ```
-# sudo python setup.py install [--user]
+# python install.py install [--user]
 ```
 To remove it again you can use
 ```
-# sudo python install.py uninstall [--user]
-```
-
-### TurtleGit Executable
-Copy the turtlegit_cli to a known binary folder
-```
-# sudo cp turtlegit_cli /usr/bin/turtlegit_cli
-```
-
-### Nautilus Plugin
-Copy the nautilus plugin file to the extension folder
-```
-# sudo cp plugins/turtlegit_nautilus.py /usr/share/nautilus-python/extensions/turtlegit_nautilus.py
-```
-Or in user context
-```
-# cp plugins/turtlegit_nautilus.py ~/.local/share/nautilus-python/extensions/turtlegit_nautilus.py
+# python install.py uninstall [--user]
 ```
 
 ### TurtleGit Python Package
 You can install the python package directly with
 ```
-# sudo python setup.py install
+# pip3 install . [--user]
 ```
 
 ### Development Setup
 You can also setup a development environment
 ```
-# sudo python install.py install --dev
+# python install.py install --dev [--user]
 ```
 This will create all the relevant symlinks to develop TurtleGit directly in your project folder. To remove the symlinks use the `uninstall` parameter.
 

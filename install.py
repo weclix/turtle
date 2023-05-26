@@ -31,13 +31,14 @@ def _copy_or_link(src, dst):
     print(f"{action_string} {src} -> {dst}")
     if not DRY_RUN:
         try:
+            os.makedirs(dst.parent, exist_ok=True)
             if DEVELOPMENT:
                 os.symlink(src, dst)
             else:
                 if os.path.isfile(src):
                     shutil.copy(src, dst)
                 else:
-                    shutil.copytree(src, dst)
+                    shutil.copytree(src, dst, dirs_exist_ok=True)
         except Exception as ex:
             print(f"{action_string} failed: {str(ex)}")
 
@@ -79,23 +80,26 @@ DRY_RUN = arguments.dryrun
 DEVELOPMENT = arguments.dev
 
 # define paths and path elements
-usr_icons_hicolor = Path("/usr/share/icons/hicolor")
 data_icons_hicolor = Path("data/icons/hicolor")
 SCHEMA = "de.philippun1.turtlegit.gschema.xml"
 DESKTOP = "de.philippun1.turtlegit.desktop"
 scalable_apps = Path("scalable/apps")
-usr_bin = Path("/usr/bin")
 TURTLEGIT_SVG = "de.philippun1.turtlegit.svg"
 TURTLEGIT_NAUTILUS_PY = "turtlegit_nautilus.py"
 TURTLEGIT_NAUTILUS_GTK3_PY = "turtlegit_nautilus-gtk3.py"
 TURTLEGIT = "turtlegit"
 TURTLEGIT_CLI = "turtlegit_cli"
+# FIXME: These should respect the xdg-spec
 if arguments.user:
+    usr_bin = Path.home() / ".local/bin"
+    usr_icons_hicolor = Path.home() / ".local/share/icons/hicolor"
     usr_share_applications = Path.home() / ".local/share/applications"
     site_packages = Path(site.getusersitepackages())
     nautilus_plugin_path = Path.home() / ".local/share/nautilus-python/extensions"
     schemas_path = Path.home() / ".local/share/glib-2.0/schemas"
 else:
+    usr_bin = Path("/usr/bin")
+    usr_icons_hicolor = Path("/usr/share/icons/hicolor")
     usr_share_applications = Path("/usr/share/applications")
     site_packages = Path(site.getsitepackages()[-1])
     nautilus_plugin_path = Path("/usr/share/nautilus-python/extensions")
