@@ -31,6 +31,7 @@ def _copy_or_link(src, dst):
     print(f"{action_string} {src} -> {dst}")
     if not DRY_RUN:
         try:
+            os.makedirs(dst.parent, exist_ok=True)
             if DEVELOPMENT:
                 os.symlink(src, dst)
             else:
