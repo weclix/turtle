@@ -26,6 +26,10 @@ dist = setup(
     author_email=info.AUTHOR_EMAIL,
     license=info.LICENSE,
     url=info.URL,
+    install_requires=
+    [
+        "pygit2"
+    ],
     packages=find_packages(),
     package_data=
     {
