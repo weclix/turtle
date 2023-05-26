@@ -1,0 +1,356 @@
+""" turtle plugin base
+
+This file is part of Turtle.
+
+Turtle is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Turtle is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
+"""
+import os
+import sys
+import subprocess
+import time
+from pathlib import Path
+import pygit2
+from gi.repository import GLib
+import turtlevcs
+
+class TurtlePlugin:
+    """ turtle plugin """
+
+    repo = None
+    file = None
+
+    settings = None
+    menu_item_creator = None
+    menu_creator = None
+    info_provider_update_complete_invoke = None
+
+    timers = {}
+
+    def __init__(self, menu_item_creator, menu_creator, info_provider_update_complete_invoke):
+        self.settings = turtlevcs.get_settings()
+        self.menu_item_creator = menu_item_creator
+        self.menu_creator = menu_creator
+        self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
+
+    def _open_turtle(self, module, path):
+        os.system('turtle_cli ' + module + ' ' + path + ' &')
+
+    def _menu_activate_cb(self, menu, module, path):
+        self._open_turtle(module, path)
+
+    def __create_menu_entries(self, path):
+        commit = self.menu_item_creator(name='TurtleMenuProvider::Commit',
+                                   label='Commit',
+                                   tip='',
+                                   icon='')
+        commit.connect('activate', self._menu_activate_cb, "commit", path)
+
+        sync = self.menu_item_creator(name='TurtleMenuProvider::Sync',
+                                 label='Sync',
+                                 tip='',
+                                 icon='')
+        sync.connect('activate', self._menu_activate_cb, "sync", path)
+
+        return [commit, sync]
+
+    def __create_submenu(self, path, non_repo=False):
+        turtle_menu = self.menu_item_creator(name='TurtleMenuProvider::Turtle',
+                                      label='Turtle',
+                                      tip='',
+                                      icon='')
+        submenu = self.menu_creator()
+        turtle_menu.set_submenu(submenu)
+
+        if non_repo:
+            log = self.menu_item_creator(name='TurtleMenuProvider::Clone',
+                                    label='Clone',
+                                    tip='',
+                                    icon='')
+            log.connect('activate', self._menu_activate_cb, "clone", path)
+            submenu.append_item(log)
+        else:
+            log = self.menu_item_creator(name='TurtleMenuProvider::Log',
+                                    label='Log',
+                                    tip='',
+                                    icon='')
+            log.connect('activate', self._menu_activate_cb, "log", path)
+            submenu.append_item(log)
+
+            push = self.menu_item_creator(name='TurtleMenuProvider::Push',
+                                    label='Push',
+                                    tip='',
+                                    icon='')
+            push.connect('activate', self._menu_activate_cb, "push", path)
+            submenu.append_item(push)
+
+            pull = self.menu_item_creator(name='TurtleMenuProvider::Pull',
+                                    label='Pull',
+                                    tip='',
+                                    icon='')
+            pull.connect('activate', self._menu_activate_cb, "pull", path)
+            submenu.append_item(pull)
+
+            checkout = self.menu_item_creator(name='TurtleMenuProvider::Checkout',
+                                    label='Checkout',
+                                    tip='',
+                                    icon='')
+            checkout.connect('activate', self._menu_activate_cb, "checkout", path)
+            submenu.append_item(checkout)
+
+            create_branch = self.menu_item_creator(name='TurtleMenuProvider::CreateBranch',
+                                    label='Create Branch',
+                                    tip='',
+                                    icon='')
+            create_branch.connect('activate', self._menu_activate_cb, "create_branch", path)
+            submenu.append_item(create_branch)
+
+        settings = self.menu_item_creator(name='TurtleMenuProvider::Settings',
+                                     label='Settings',
+                                     tip='',
+                                     icon='')
+        settings.connect('activate', self._menu_activate_cb, "settings", path)
+        submenu.append_item(settings)
+
+        about = self.menu_item_creator(name='TurtleMenuProvider::About',
+                                  label='About',
+                                  tip='',
+                                  icon='')
+        about.connect('activate', self._menu_activate_cb, "about", path)
+        submenu.append_item(about)
+
+        return turtle_menu
+
+    def create_menus(self, file):
+        """ create menu entries """
+        menu_items = []
+        try:
+            path = file.get_location().get_path()
+            self.repo = pygit2.Repository(path)
+            menu_entries = self.__create_menu_entries(path)
+            submenu = self.__create_submenu(path)
+            menu_items = menu_entries + [submenu]
+        except Exception:
+            if self.settings.get_boolean("enable-everywhere"):
+                submenu = self.__create_submenu(path, non_repo=True)
+                menu_items = [submenu]
+
+        return menu_items
+
+    def update_file_info_full(self, provider, handle, closure, file):
+        """ update_file_info_full from Nautilus.InfoProvider """
+        if self.settings and not self.settings.get_boolean("show-emblems"):
+            return True
+
+        try:
+            path = file.get_location().get_path()
+            self.repo = pygit2.Repository(path)
+
+            try:
+                if os.path.isfile(path):
+                    file_path = path.removeprefix(self.repo.workdir)
+                    status = self.repo.status_file(file_path)
+                    self._set_emblem_for_status(file, status)
+                    return True
+                else:
+                    # calculate folder emblem recursively in a thread
+                    self.file = file
+                    # print(f"starting process:\t{time.time()}")
+                    process = subprocess.Popen(["python", __file__, path], stdout=subprocess.PIPE)
+
+                    timer = GLib.timeout_add(
+                        20,
+                        self._check_folder_async,
+                        provider,
+                        handle,
+                        closure,
+                        process)
+
+                    # print(f"adding {timer}")
+                    self.timers[handle] = timer, process
+                    return False
+            except Exception:
+                pass
+        except Exception:
+            pass
+
+        return True
+
+    def cancel_update(self, provider, handle):
+        """ cancel_update from Nautilus.InfoProvider """
+        try:
+            if handle in self.timers:
+                timer, process = self.timers[handle]
+                # print(f"cancel {timer}")
+                GLib.source_remove(timer)
+                process.terminate()
+                del self.timers[handle]
+        except Exception:
+            pass
+
+    def _check_folder_async(self, provider, handle, closure, process):
+        result = True
+
+        try:
+            if process.poll() is None:
+                return True
+
+            # print(f"process finished:\t{time.time()}")
+            out, _ = process.communicate()
+
+            status = int(out.strip())
+
+            self._set_emblem_for_status(self.file, status)
+        except Exception:
+            pass
+
+        self.info_provider_update_complete_invoke(
+            closure,
+            provider,
+            handle,
+            result
+        )
+
+        try:
+            if handle in self.timers:
+                timer, _ = self.timers[handle]
+                # print(f"removing {timer}")
+                GLib.source_remove(timer)
+                del self.timers[handle]
+        except Exception:
+            pass
+
+        return False
+
+    def _set_emblem_for_status(self, file, status):
+        match status:
+            case pygit2.GIT_STATUS_CURRENT:
+                file.add_emblem("emblem-default")
+            case pygit2.GIT_STATUS_INDEX_NEW:
+                file.add_emblem("emblem-new")
+            case pygit2.GIT_STATUS_INDEX_MODIFIED:
+                file.add_emblem("emblem-important")
+            case pygit2.GIT_STATUS_INDEX_DELETED:
+                file.add_emblem("emblem-unreadable")
+            case pygit2.GIT_STATUS_INDEX_RENAMED:
+                file.add_emblem("emblem-symbolic-link")
+            case pygit2.GIT_STATUS_INDEX_TYPECHANGE:
+                file.add_emblem("dialog-question")
+            case pygit2.GIT_STATUS_WT_NEW:
+                file.add_emblem("dialog-question")
+            case pygit2.GIT_STATUS_WT_MODIFIED:
+                file.add_emblem("emblem-important")
+            case pygit2.GIT_STATUS_WT_DELETED:
+                file.add_emblem("dialog-question")
+            case pygit2.GIT_STATUS_WT_TYPECHANGE:
+                file.add_emblem("dialog-question")
+            case pygit2.GIT_STATUS_WT_RENAMED:
+                file.add_emblem("emblem-symbolic-link")
+            case pygit2.GIT_STATUS_WT_UNREADABLE:
+                file.add_emblem("emblem-readonly")
+            case pygit2.GIT_STATUS_IGNORED:
+                file.add_emblem("emblem-dropbox-selsync")
+            case pygit2.GIT_STATUS_CONFLICTED:
+                file.add_emblem("dialog-question")
+
+
+class TurtleStatusChecker:
+    """ turtle status checker """
+
+    path = None
+    repo = None
+
+    def __init__(self, path):
+        self.path = path
+        self.repo = pygit2.Repository(path)
+
+    def check_folder(self):
+        """ check status of folder """
+        status = pygit2.GIT_STATUS_CURRENT
+        try:
+            current_folder = self.repo.workdir
+            if Path(self.path) == Path(self.repo.workdir):
+                repo_status = self.repo.status(ignored=True)
+            else:
+                current_folder = str(Path(self.path).relative_to(self.repo.workdir)) + "/"
+                repo_status = self.repo.status(ignored=True)
+                repo_status = {k: v for k, v in repo_status.items() if k.startswith(current_folder)}
+
+            status = self.__check_specific_folder(repo_status, current_folder)
+        except Exception:
+            pass
+
+        return status
+
+    def __check_specific_folder(self, repo_status, current_folder):
+        status = pygit2.GIT_STATUS_CURRENT
+
+        if len(repo_status) > 0:
+            status_modified = [
+                pygit2.GIT_STATUS_CONFLICTED,
+                pygit2.GIT_STATUS_INDEX_TYPECHANGE,
+                pygit2.GIT_STATUS_WT_TYPECHANGE,
+                pygit2.GIT_STATUS_INDEX_MODIFIED,
+                pygit2.GIT_STATUS_WT_MODIFIED
+            ]
+
+            try:
+                if any(status in status_modified for status in repo_status.values()):
+                    status = pygit2.GIT_STATUS_INDEX_MODIFIED
+                else:
+                    wt_new_files = 0
+                    index_new_files = 0
+                    ignored_files = 0
+                    if pygit2.GIT_STATUS_WT_NEW in repo_status.values():
+                        wt_new_files = sum(i == pygit2.GIT_STATUS_WT_NEW for i in repo_status.values())
+                    if pygit2.GIT_STATUS_INDEX_NEW in repo_status.values():
+                        index_new_files = sum(i == pygit2.GIT_STATUS_INDEX_NEW for i in repo_status.values())
+                    if pygit2.GIT_STATUS_IGNORED in repo_status.values():
+                        if current_folder in repo_status:
+                            if repo_status[current_folder] == pygit2.GIT_STATUS_IGNORED:
+                                status = pygit2.GIT_STATUS_IGNORED
+                        else:
+                            ignored_files = sum(i == pygit2.GIT_STATUS_IGNORED for i in repo_status.values())
+
+                    if wt_new_files > 0 or index_new_files > 0 or ignored_files > 0:
+                        files_in_folder = []
+                        for current_path, _, files in os.walk(self.path):
+                            # do not consider ignored folders
+                            current_path_relative = str(Path(current_path).relative_to(self.repo.workdir)) + "/"
+                            if current_path_relative not in repo_status or repo_status[current_path_relative] != pygit2.GIT_STATUS_IGNORED:
+                                for file in files:
+                                    files_in_folder.append(file)
+                        # only set new / ignored status if there are no other files in the folder
+                        if wt_new_files + index_new_files + ignored_files == len(files_in_folder):
+                            if index_new_files > 0:
+                                status = pygit2.GIT_STATUS_INDEX_NEW
+                            elif wt_new_files > 0:
+                                status = pygit2.GIT_STATUS_WT_NEW
+                            else:
+                                status = pygit2.GIT_STATUS_IGNORED
+            except Exception:
+                pass
+        else:
+            content = os.listdir(current_folder)
+            if len(content) == 0:
+                status = pygit2.GIT_STATUS_INDEX_NEW
+
+        return status
+
+if __name__ == "__main__":
+    # print(f"process started:\t{time.time()}")
+    if len(sys.argv) > 1:
+        checker = TurtleStatusChecker(sys.argv[1])
+        final_status = checker.check_folder()
+
+        print(final_status)

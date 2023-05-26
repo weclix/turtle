@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<interface>
+  <requires lib="gtk" version="4.0"/>
+  <template class="SettingsWindow" parent="AdwPreferencesWindow">
+    <property name="title">Turtle Settings</property>
+    <property name="icon-name">de.philippun1.turtle</property>
+    <property name="resizable">true</property>
+
+    <child>
+      <object class="AdwPreferencesPage">
+
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">General</property>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Enable in every folder</property>
+                <property name="subtitle">Enable outside of git repository folders</property>
+                <child>
+                  <object class="GtkSwitch" id="general_enable_everywhere">
+                    <property name="valign">center</property>
+                    <!-- <signal name="state-set" handler="gitconfig_toggled_handler" /> -->
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show Emblems</property>
+                <property name="subtitle">Show Emblems in Nautilus</property>
+                <child>
+                  <object class="GtkSwitch" id="general_show_emblems">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="git_group">
+            <property name="title">Git</property>
+
+            <child>
+              <object class="AdwEntryRow" id="git_name">
+                <property name="title">Name</property>
+                <property name="sensitive">0</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwEntryRow" id="git_mail">
+                <property name="title">E-Mail</property>
+                <property name="sensitive">0</property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwEntryRow" id="git_ssh_key">
+                <property name="title">SSH private key</property>
+                <child>
+                  <object class="GtkButton">
+                    <property name="icon-name">folder-open-symbolic</property>
+                    <property name="valign">center</property>
+                    <signal name="clicked" handler="_search_ssh_key" />
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">External Tools</property>
+            <!-- TODO implement external tools -->
+            <property name="sensitive">0</property>
+
+            <child>
+              <object class="AdwEntryRow">
+                <property name="title">Diff Tool</property>
+                <property name="text">meld</property>
+                <child>
+                  <object class="GtkButton">
+                    <property name="icon-name">folder-open-symbolic</property>
+                    <property name="valign">center</property>
+                    <!-- <signal name="state-set" handler="diff_tool_open" /> -->
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwEntryRow">
+                <property name="title">Resolve Tool</property>
+                <child>
+                  <object class="GtkButton">
+                    <property name="icon-name">folder-open-symbolic</property>
+                    <property name="valign">center</property>
+                    <!-- <signal name="state-set" handler="resolve_tool_open" /> -->
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+  </template>
+</interface>

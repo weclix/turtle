@@ -1,19 +1,19 @@
 """ install script to install directly on current system
 
-This file is part of TurtleGit.
+This file is part of Turtle.
 
-TurtleGit is free software: you can redistribute it and/or modify
+Turtle is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
 (at your option) any later version.
 
-TurtleGit is distributed in the hope that it will be useful,
+Turtle is distributed in the hope that it will be useful,
 but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with TurtleGit. If not, see <https://www.gnu.org/licenses/>. 
+along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
 import site
@@ -81,14 +81,14 @@ DEVELOPMENT = arguments.dev
 
 # define paths and path elements
 data_icons_hicolor = Path("data/icons/hicolor")
-SCHEMA = "de.philippun1.turtlegit.gschema.xml"
-DESKTOP = "de.philippun1.turtlegit.desktop"
+SCHEMA = "de.philippun1.turtle.gschema.xml"
+DESKTOP = "de.philippun1.turtle.desktop"
 scalable_apps = Path("scalable/apps")
-TURTLEGIT_SVG = "de.philippun1.turtlegit.svg"
-TURTLEGIT_NAUTILUS_PY = "turtlegit_nautilus.py"
-TURTLEGIT_NAUTILUS_GTK3_PY = "turtlegit_nautilus-gtk3.py"
-TURTLEGIT = "turtlegit"
-TURTLEGIT_CLI = "turtlegit_cli"
+TURTLE_SVG = "de.philippun1.turtle.svg"
+TURTLE_NAUTILUS_PY = "turtle_nautilus.py"
+TURTLE_NAUTILUS_GTK3_PY = "turtle_nautilus-gtk3.py"
+TURTLEVCS = "turtlevcs"
+TURTLE_CLI = "turtle_cli"
 # FIXME: These should respect the xdg-spec
 if arguments.user:
     usr_bin = Path.home() / ".local/bin"
@@ -107,18 +107,18 @@ else:
 
 # install will create symbolic links
 if arguments.subparser == "install":
-    _copy_or_link(FILE_PATH / TURTLEGIT, site_packages / TURTLEGIT)
-    _copy_or_link(FILE_PATH / TURTLEGIT_CLI, usr_bin / TURTLEGIT_CLI)
+    _copy_or_link(FILE_PATH / TURTLEVCS, site_packages / TURTLEVCS)
+    _copy_or_link(FILE_PATH / TURTLE_CLI, usr_bin / TURTLE_CLI)
     _copy_or_link(FILE_PATH / "data" / DESKTOP, usr_share_applications / DESKTOP)
     if arguments.plugin == "nautilus":
-        _copy_or_link(FILE_PATH / "plugins" / TURTLEGIT_NAUTILUS_PY,
-            nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
+        _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_PY,
+            nautilus_plugin_path / TURTLE_NAUTILUS_PY)
     elif arguments.plugin == "nautilus-gtk3":
-        _copy_or_link(FILE_PATH / "plugins" / TURTLEGIT_NAUTILUS_GTK3_PY,
-            nautilus_plugin_path / TURTLEGIT_NAUTILUS_GTK3_PY)
+        _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_GTK3_PY,
+            nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
 
-    _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLEGIT_SVG,
-          usr_icons_hicolor / scalable_apps / TURTLEGIT_SVG)
+    _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLE_SVG,
+          usr_icons_hicolor / scalable_apps / TURTLE_SVG)
     if not DRY_RUN:
         subprocess.run(["gtk-update-icon-cache", usr_icons_hicolor], check=False)
 
@@ -128,12 +128,12 @@ if arguments.subparser == "install":
 
 # uninstall will unlink them
 elif arguments.subparser == "uninstall":
-    _remove(site_packages / TURTLEGIT)
-    _remove(usr_bin / TURTLEGIT_CLI)
-    _remove(usr_share_applications / TURTLEGIT_CLI)
-    _remove(nautilus_plugin_path / TURTLEGIT_NAUTILUS_PY)
-    _remove(nautilus_plugin_path / TURTLEGIT_NAUTILUS_GTK3_PY)
-    _remove(usr_icons_hicolor / scalable_apps / TURTLEGIT_SVG)
+    _remove(site_packages / TURTLEVCS)
+    _remove(usr_bin / TURTLE_CLI)
+    _remove(usr_share_applications / TURTLE_CLI)
+    _remove(nautilus_plugin_path / TURTLE_NAUTILUS_PY)
+    _remove(nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
+    _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
     _remove(schemas_path / SCHEMA)
     if not DRY_RUN:
         subprocess.run(["glib-compile-schemas", schemas_path], check=False)

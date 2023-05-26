@@ -1,6 +1,6 @@
-# TurtleGit
+# Turtle - a version control system
 
-TurtleGit is a gtk4 + libadwaita frontend for pygit2 with nautilus plugin support. The project is currently in a very early development stage.
+Turtle is a gtk4 + libadwaita frontend for pygit2 with nautilus plugin support. The project is currently in a very early development stage.
 
 Currently most of the main functionality is implemented: commit, sync (pull+push), pull, push, checkout, create branch, log, settings and about dialogs.
 ![dialogs](img/dialogs.png)
@@ -30,7 +30,7 @@ On Fedora you can run
 
 ## Setup
 
-### TurtleGit Installation
+### Turtle Installation
 You can install all the relevant files onto your system directly with the install.py script
 ```
 # python install.py install [--user]
@@ -40,7 +40,7 @@ To remove it again you can use
 # python install.py uninstall [--user]
 ```
 
-### TurtleGit Python Package
+### Turtle Python Package
 You can install the python package directly with
 ```
 # pip3 install . [--user]
@@ -51,7 +51,7 @@ You can also setup a development environment
 ```
 # python install.py install --dev [--user]
 ```
-This will create all the relevant symlinks to develop TurtleGit directly in your project folder. To remove the symlinks use the `uninstall` parameter.
+This will create all the relevant symlinks to develop Turtle directly in your project folder. To remove the symlinks use the `uninstall` parameter.
 
 If you change the nautilus plugin, you have to restart nautilus with
 ```

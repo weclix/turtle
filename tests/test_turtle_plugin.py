@@ -4,7 +4,7 @@ import time
 import pytest
 import gi
 from tests.test_base import TestBase
-from turtlegit.turtle_plugin import TurtlePlugin
+from turtlevcs.turtle_plugin import TurtlePlugin
 
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib

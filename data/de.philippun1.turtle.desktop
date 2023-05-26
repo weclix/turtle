@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Turtle Settings
+GenericName=Version Control GUI
+Exec=turtle_cli settings %f
+Terminal=false
+Type=Application
+Categories=GNOME;GTK;Development;
+StartupNotify=true
+Icon=de.philippun1.turtle
+Keywords=version control;git;pygit2;
