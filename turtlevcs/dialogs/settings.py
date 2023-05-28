@@ -13,7 +13,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
+along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
@@ -57,13 +57,16 @@ class SettingsWindow(Adw.PreferencesWindow):
         except Exception:
             self.in_repo = False
 
-        if self.in_repo:
-            self.git_name.set_text(self.repo.default_signature.name)
-            self.git_mail.set_text(self.repo.default_signature.email)
-        else:
-            text = "only available inside repo"
-            self.git_name.set_text(text)
-            self.git_mail.set_text(text)
+        try:
+            if self.in_repo:
+                self.git_name.set_text(self.repo.default_signature.name)
+                self.git_mail.set_text(self.repo.default_signature.email)
+            else:
+                text = "only available inside repo"
+                self.git_name.set_text(text)
+                self.git_mail.set_text(text)
+        except Exception:
+            pass
 
         self._init_settings()
 
