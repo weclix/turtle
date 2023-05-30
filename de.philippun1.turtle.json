@@ -1,0 +1,54 @@
+{
+  "app-id": "de.philippun1.turtle",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "44",
+  "sdk": "org.gnome.Sdk",
+  "command": "turtle_cli",
+  "finish-args" : [
+    "--share=network",
+    "--socket=fallback-x11",
+    "--socket=wayland",
+    "--filesystem=home"
+  ],
+  "modules": [
+    {
+      "name": "turtle",
+      "buildsystem": "simple",
+      "build-options": {
+        "build-args": [
+          "--share=network"
+        ]
+      },
+      "build-commands": [
+        "install -D turtle_cli /app/bin/turtle_cli",
+        "install -D de.philippun1.turtle.svg /app/share/icons/hicolor/scalable/apps/de.philippun1.turtle.svg",
+        "install -D setup.py /app/setup.py",
+        "install -D package_information.py /app/package_information.py",
+        "pip3 install --prefix=/app ."
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "path": "turtle_cli"
+        },
+        {
+          "type": "file",
+          "path": "setup.py"
+        },
+        {
+          "type": "file",
+          "path": "package_information.py"
+        },
+        {
+          "type": "file",
+          "path": "data/icons/hicolor/scalable/apps/de.philippun1.turtle.svg"
+        },
+        {
+          "type": "dir",
+          "path": "turtlevcs/",
+          "dest": "turtlevcs/"
+        }
+      ]
+    }
+  ]
+}
