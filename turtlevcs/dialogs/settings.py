@@ -19,6 +19,7 @@ import os
 import gi
 import pygit2
 import turtlevcs
+from turtlevcs.dialogs import Notification
 from turtlevcs.turtle_app import TurtleApp
 
 gi.require_version("Gtk", "4.0")
@@ -59,14 +60,16 @@ class SettingsWindow(Adw.PreferencesWindow):
 
         try:
             if self.in_repo:
-                self.git_name.set_text(self.repo.default_signature.name)
-                self.git_mail.set_text(self.repo.default_signature.email)
+                author = turtlevcs.get_author(self.repo)
+                self.git_name.set_text(author.name)
+                self.git_mail.set_text(author.email)
             else:
                 text = "only available inside repo"
                 self.git_name.set_text(text)
                 self.git_mail.set_text(text)
-        except Exception:
-            pass
+        except Exception as ex:
+            window = Notification(f"Could not get author information:\n{str(ex)}", self)
+            window.set_visible(True)
 
         self._init_settings()
 

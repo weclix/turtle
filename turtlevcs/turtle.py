@@ -98,6 +98,7 @@ class Turtle():
 
     def commit(self, message, amend, files, deleted_file):
         """ commit files """
+        error = None
         try:
             ref = self.repo.head.name
             parents = [self.repo.head.target]
@@ -130,10 +131,11 @@ class Turtle():
                 else:
                     self.repo.create_commit(
                         ref, signature, signature, message, tree, parents)
-            except Exception:
+            except Exception as ex:
                 total = -1
+                error = str(ex)
 
-        return total
+        return total, error
 
     def get_push_info(self):
         """ get relevant push info """

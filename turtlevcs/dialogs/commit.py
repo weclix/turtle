@@ -108,12 +108,14 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
                 else:
                     files.append(item.path)
 
-        total = self.turtle.commit(message, amend, files, deleted_files)
+        total, error = self.turtle.commit(message, amend, files, deleted_files)
 
         if total > 0:
             summary = f"{total} file(s) committed."
         elif total < 0:
-            summary = "Commit failed."
+            summary = "Commit failed"
+            if error and len(error) > 0:
+                summary += f":\n{error}"
         elif amend:
             summary = "Commit message updated"
         else:
