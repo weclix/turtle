@@ -202,6 +202,13 @@ class Turtle():
 
     def pull(self, branch_name, remote_name, pull_action):
         """ pull a branch from remote """
+        if not branch_name:
+            branch_name = self.repo.head.shorthand
+
+        if not remote_name:
+            branch = self.repo.branches[branch_name]
+            remote_name = branch.upstream.remote_name
+
         remote = self.repo.remotes[remote_name]
         keypair = turtlevcs.get_keypair()
         callbacks = TurtleCallbacks(credentials=keypair)
