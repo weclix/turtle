@@ -130,7 +130,7 @@ if arguments.subparser == "install":
 elif arguments.subparser == "uninstall":
     _remove(site_packages / TURTLEVCS)
     _remove(usr_bin / TURTLE_CLI)
-    _remove(usr_share_applications / TURTLE_CLI)
+    _remove(usr_share_applications / DESKTOP)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_PY)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
