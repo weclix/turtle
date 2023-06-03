@@ -403,6 +403,33 @@ class Turtle():
         """ delete a branch by name """
         self.repo.branches.delete(name)
 
+    def get_remotes(self):
+        """ get remotes """
+        remotes = self.repo.remotes
+
+        return remotes
+    
+    def get_remote_url_by_name(self, name):
+        """ get urls for remote """
+        remote = self.repo.remotes[name]
+
+        return remote.url, remote.push_url
+    
+    def update_remote(self, old_name, new_name, url, push_url):
+        """ update a remote, if old_name is empty a new remote will be added """
+        remotes = self.repo.remotes
+
+        if old_name and len(old_name) > 0:
+            remotes.rename(old_name, new_name)
+            remotes.set_url(new_name, url)
+            remotes.set_push_url(new_name, push_url)
+        else:
+            remotes.create(new_name, url, push_url)
+
+    def remove_remote(self, name):
+        """ remove remote by name """
+        self.repo.remotes.delete(name)
+
 def clone(url, path, recursive, bare, progress_callback):
     """ clone repository from url into local path """
     keypair = turtlevcs.get_keypair()

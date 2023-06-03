@@ -128,7 +128,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         if len(self.message.get_text()) == 0:
             question = Question(
                 "Empty commit message. Do you want to continue?",
-                self.__commit, self)
+                self.__commit,
+                parent=self)
             question.present()
         else:
             self.__commit()
