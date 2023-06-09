@@ -213,8 +213,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     def _delete_branch(self, widget, data):
         question = Question(
-            f"Do you really want to delete the branch {data}?",
-            self.__do_delete_branch,
+            "Delete Branch?",
+            message=f"The branch '{data}' will be deleted.",
+            callback=self.__do_delete_branch,
             data=data.get_string(),
             parent=self)
         question.present()

@@ -74,8 +74,10 @@ class DialogBase():
         self.progress.connect("response", self._on_close_by_progress)
         self.progress.set_visible(True)
 
-    def _set_progress_message(self, message):
-        self.progress.set_body(message)
+    def _set_progress_message(self, message, details=None):
+        self.progress.set_heading(message)
+        if details:
+            self.progress.set_body(details)
 
     def _on_close_by_progress(self, widget, response):
         self.close()
@@ -161,11 +163,13 @@ class PushBase():
 
     def _result_callback(self, message):
         if message:
-            summary = f"Push failed: {message}"
+            title = "Push Failed"
+            summary = message
         else:
+            title = "Push Done"
             summary = "Successfully pushed branch."
 
-        self._set_progress_message(summary)
+        self._set_progress_message(title, details=summary)
 
     def _branch_or_upstream_changed(self):
         if not self.is_updating:
@@ -190,15 +194,15 @@ class PullBase():
         self._show_progress_window("Updating branch", self._do_pull)
 
     def _do_pull(self):
-        summary = ""
-
         try:
             self.turtle.pull(self.branch_name, self.remote_name, self.pull_action)
+            title = "Update Done"
             summary = "Successfully updated branch."
         except Exception as ex:
-            summary = f"Update failed: {str(ex)}"
+            title = "Update Failed"
+            summary = f"{str(ex)}"
 
-        self._set_progress_message(summary)
+        self._set_progress_message(title, details=summary)
 
     def _branch_or_upstream_changed(self):
         if not self.is_updating:

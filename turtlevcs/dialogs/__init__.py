@@ -26,9 +26,11 @@ from gi.repository import Adw, Gtk, GLib
 class Notification(Adw.MessageDialog):
     """ notification dialog, shows a message and has an ok button """
 
-    def __init__(self, message, parent=None):
+    def __init__(self, message, title=None, parent=None):
         Adw.MessageDialog.__init__(self, transient_for=parent)
 
+        if title:
+            self.set_heading(title)
         self.set_body(message)
         self.add_response("ok", "Ok")
 
@@ -43,7 +45,7 @@ class Progress(Adw.MessageDialog, threading.Thread):
         Adw.MessageDialog.__init__(self, transient_for=parent)
         threading.Thread.__init__(self, target=self._thread_function)
 
-        self.set_body(message)
+        self.set_heading(message)
         self.progress_bar = Gtk.ProgressBar()
         self.progress_bar.pulse()
         self.set_extra_child(self.progress_bar)
@@ -83,12 +85,14 @@ class Question(Adw.MessageDialog):
     callback = None
     data = None
 
-    def __init__(self, message, callback, data=None, parent=None):
+    def __init__(self, title, callback, data=None, message=None, parent=None):
         Adw.MessageDialog.__init__(self, transient_for=parent)
         self.callback = callback
         self.data = data
 
-        self.set_body(message)
+        self.set_heading(title)
+        if message:
+            self.set_body(message)
         self.add_response("yes", "Yes")
         self.add_response("no", "No")
         self.connect("response", self._on_response)
@@ -109,7 +113,8 @@ class MultilineInput(Adw.MessageDialog):
         Adw.MessageDialog.__init__(self, transient_for=parent)
         self.callback = callback
 
-        self.set_body("Enter multiline message:")
+        self.set_heading("Message")
+        self.set_body("Enter a multiline commit message here.")
         scrolled = Gtk.ScrolledWindow()
         text_view = Gtk.TextView()
         text_view.get_buffer().set_text(message)

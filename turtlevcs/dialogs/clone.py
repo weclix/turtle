@@ -100,14 +100,15 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
                 bare=bare,
                 progress_callback=self._progress_callback)
         except Exception as ex:
-            message = ex
+            message = str(ex)
 
         if new_repo:
-            summary = "Successfully cloned branch."
+            summary = "Cloning Done"
+            message = "Successfully cloned branch."
         else:
-            summary = f"Clone failed: {message}"
+            summary = "Cloning Failed"
 
-        self._set_progress_message(summary)
+        self._set_progress_message(summary, details=message)
 
     def _progress_callback(self, message):
         pass

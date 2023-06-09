@@ -96,7 +96,7 @@ class RemotesWindow(Adw.ApplicationWindow, DialogBase):
                 push_url = dialog.entry_push.get_text()
                 self.turtle.update_remote(None, name, url, push_url)
             except Exception as ex:
-                window = Notification(f"Could not add remote:\n{str(ex)}", self)
+                window = Notification(str(ex), title="Could not add remote", parent=self)
                 window.present()
 
         self.__update()
@@ -110,7 +110,7 @@ class RemotesWindow(Adw.ApplicationWindow, DialogBase):
                 push_url = dialog.entry_push.get_text()
                 self.turtle.update_remote(old_name, name, url, push_url)
             except Exception as ex:
-                window = Notification(f"Could not edit remote:\n{str(ex)}", self)
+                window = Notification(str(ex), title="Could not edit remote", parent=self)
                 window.present()
 
         self.__update()
@@ -120,7 +120,7 @@ class RemotesWindow(Adw.ApplicationWindow, DialogBase):
             try:
                 self.turtle.remove_remote(name)
             except Exception as ex:
-                window = Notification(f"Could not delete remote:\n{str(ex)}", self)
+                window = Notification(str(ex), title="Could not delete remote", parent=self)
                 window.present()
 
         self.__update()
@@ -148,8 +148,9 @@ class RemotesWindow(Adw.ApplicationWindow, DialogBase):
         name = widget.get_name()
         
         question = Question(
-                f"Do you really want to delete {name}?",
-                self._delete_callback,
+                "Delete Remote?",
+                message=f"The remote '{name}' will be deleted.",
+                callback=self._delete_callback,
                 data=name,
                 parent=self)
         question.present()

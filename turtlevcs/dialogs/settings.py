@@ -68,7 +68,7 @@ class SettingsWindow(Adw.PreferencesWindow):
                 self.git_name.set_text(text)
                 self.git_mail.set_text(text)
         except Exception as ex:
-            window = Notification(f"Could not get author information:\n{str(ex)}", self)
+            window = Notification(str(ex), title="Could not get author information", parent=self)
             window.set_visible(True)
 
         self._init_settings()

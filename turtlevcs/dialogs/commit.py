@@ -111,24 +111,23 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         total, error = self.turtle.commit(message, amend, files, deleted_files)
 
         if total > 0:
-            summary = f"{total} file(s) committed."
+            summary = f"{total} file(s) committed"
         elif total < 0:
             summary = "Commit failed"
-            if error and len(error) > 0:
-                summary += f":\n{error}"
         elif amend:
             summary = "Commit message updated"
         else:
-            summary = "No files committed."
+            summary = "No files committed"
 
-        self._set_progress_message(summary)
+        self._set_progress_message(summary, error)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
         if len(self.message.get_text()) == 0:
             question = Question(
-                "Empty commit message. Do you want to continue?",
-                self.__commit,
+                "Commit Empty Message?",
+                message="The commit message is currently empty.",
+                callback=self.__commit,
                 parent=self)
             question.present()
         else:
