@@ -442,3 +442,7 @@ def clone(url, path, recursive, bare, progress_callback):
         turtle.init_submodules()
 
     return new_repo
+
+def init(path, bare):
+    repo = pygit2.init_repository(path, bare, pygit2.GIT_REPOSITORY_INIT_MKPATH | pygit2.GIT_REPOSITORY_INIT_NO_REINIT)
+    return repo
