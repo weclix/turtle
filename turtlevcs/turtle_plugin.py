@@ -73,12 +73,19 @@ class TurtlePlugin:
         turtle_menu.set_submenu(submenu)
 
         if non_repo:
-            log = self.menu_item_creator(name='TurtleMenuProvider::Clone',
+            init = self.menu_item_creator(name='TurtleMenuProvider::Init',
+                                    label='Init',
+                                    tip='',
+                                    icon='')
+            init.connect('activate', self._menu_activate_cb, "init", path)
+            submenu.append_item(init)
+
+            clone = self.menu_item_creator(name='TurtleMenuProvider::Clone',
                                     label='Clone',
                                     tip='',
                                     icon='')
-            log.connect('activate', self._menu_activate_cb, "clone", path)
-            submenu.append_item(log)
+            clone.connect('activate', self._menu_activate_cb, "clone", path)
+            submenu.append_item(clone)
         else:
             log = self.menu_item_creator(name='TurtleMenuProvider::Log',
                                     label='Log',
