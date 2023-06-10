@@ -82,9 +82,14 @@ class DialogBase():
     def _on_close_by_progress(self, widget, response):
         self.close()
 
-    def _set_title_repo(self):
+    def _set_title_repo(self, prefix=None):
         repo_name = self.turtle.get_repo_name()
-        self.set_title(f"repo: {repo_name}")
+        title = ""
+        if prefix is not None and len(prefix) > 0:
+            title = prefix + " - "
+
+        title = title + f"repo: {repo_name}"
+        self.set_title(title)
 
     def _set_title_branch(self):
         branch_name = self.turtle.get_current_branch_name()
@@ -244,34 +249,59 @@ class BasedOnBase():
     """ based on base class """
 
     source = CreateFrom.HEAD
+    source2 = CreateFrom.HEAD
 
-    def __init__(self):
-        pass
+    with_working_copy = False
 
-    def _based_on_changed(self):
+    def __init__(self, with_working_copy=False):
+        self.with_working_copy = with_working_copy
+
+    def _based_on_changed(self, second_source=False):
         is_head = False
-        is_branch = self.branch_button.get_active()
-        is_commit = self.commit_button.get_active()
-        self.branch_row.set_visible(is_branch)
-        self.commit_row.set_visible(is_commit)
+        if second_source:
+            is_branch = self.branch_button2.get_active()
+            is_commit = self.commit_button2.get_active()
+            self.branch_row2.set_visible(is_branch)
+            self.commit_row2.set_visible(is_commit)
+        else:
+            is_branch = self.branch_button.get_active()
+            is_commit = self.commit_button.get_active()
+            self.branch_row.set_visible(is_branch)
+            self.commit_row.set_visible(is_commit)
 
         try:
             # head option might not be available
-            is_head = self.head_button.get_active()
-            self.head_row.set_visible(is_head)
+            if second_source:
+                is_head = self.head_button2.get_active()
+                self.head_row2.set_visible(is_head)
+            else:
+                is_head = self.head_button.get_active()
+                self.head_row.set_visible(is_head)
         except Exception:
             pass
 
+        source = CreateFrom.HEAD
         if is_head:
-            self.source = CreateFrom.HEAD
+            source = CreateFrom.HEAD
         elif is_branch:
-            self.source = CreateFrom.BRANCH
+            source = CreateFrom.BRANCH
         elif is_commit:
-            self.source = CreateFrom.COMMIT
+            source = CreateFrom.COMMIT
+        elif self.with_working_copy:
+            source = CreateFrom.WORKING_COPY
 
-    def _is_based_on_valid(self):
-        commit_valid = not self.commit_button.get_active() or len(self.commit_row.get_text()) > 0
-        branch_valid = not self.branch_button.get_active() or self.branch_row.get_selected_item()
+        if second_source:
+            self.source2 = source
+        else:
+            self.source = source
+
+    def _is_based_on_valid(self, second_source=False):
+        if second_source:
+            commit_valid = not self.commit_button2.get_active() or len(self.commit_row2.get_text()) > 0
+            branch_valid = not self.branch_button2.get_active() or self.branch_row2.get_selected_item()
+        else:
+            commit_valid = not self.commit_button.get_active() or len(self.commit_row.get_text()) > 0
+            branch_valid = not self.branch_button.get_active() or self.branch_row.get_selected_item()
 
         return commit_valid and branch_valid
 
@@ -282,3 +312,22 @@ class BasedOnBase():
             return self.branch_row.get_selected_item().get_string()
         else:
             return self.commit_row.get_text()
+        
+    def _get_base_revision(self, second_source=False):
+        revision = None
+        source = self.source2 if second_source else self.source
+
+        if source is CreateFrom.HEAD:
+            hex = self.turtle.get_current_commit_hex()
+            revision = self.turtle.get_revision_by_commit(hex)
+        elif source is CreateFrom.BRANCH:
+            if second_source:
+                branch_name =  self.branch_row2.get_selected_item().get_string()
+            else:
+                branch_name =  self.branch_row.get_selected_item().get_string()
+            revision = self.turtle.get_revision_by_branch(branch_name)
+        elif source is CreateFrom.COMMIT:
+            hex = self.commit_row2.get_text() if second_source else self.commit_row.get_text()
+            revision = self.turtle.get_revision_by_commit(hex)
+
+        return revision

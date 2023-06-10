@@ -32,6 +32,7 @@ class CreateFrom(Enum):
     HEAD = 0
     BRANCH = 1
     COMMIT = 2
+    WORKING_COPY = 3
 
 class TurtleCallbacks(pygit2.RemoteCallbacks):
     """ callback class for remote actions """
@@ -439,6 +440,16 @@ class Turtle():
     def remove_remote(self, name):
         """ remove remote by name """
         self.repo.remotes.delete(name)
+
+    def get_revision_by_commit(self, hex):
+        """ get revision object by commit """
+        return self.repo.revparse_single(hex)
+    
+    def get_revision_by_branch(self, name):
+        """ get revision object by branch name """
+        branch = self.repo.branches[name]
+        hex = branch.target.hex
+        return self.repo.revparse_single(hex)
 
 def clone(url, path, recursive, bare, progress_callback):
     """ clone repository from url into local path """

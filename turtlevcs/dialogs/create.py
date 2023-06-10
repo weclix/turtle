@@ -87,7 +87,7 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     def _on_refresh_clicked(self):
         self.__update()
 
-    def _based_on_changed(self):
+    def _based_on_changed(self, second_source=False):
         if self.specific_commit:
             self.based_on_row.set_visible(False)
             self.head_row.set_visible(False)
