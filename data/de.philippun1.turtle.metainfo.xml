@@ -28,7 +28,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://gitlab.gnome.org/philippun1/turtlegit/-/issues/3">Calculate emblems for nautilus plugin in subprocess</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/3">Calculate emblems for nautilus plugin in subprocess</issue>
       </issues>
     </release>
     <release date="2023-04-19" version="0.1">
@@ -50,6 +50,6 @@
   </keywords>
   <developer_name>Philipp Unger</developer_name>
   <update_contact>philipp.unger.1988@gmail.com</update_contact>
-  <url type="homepage">https://gitlab.gnome.org/philippun1/turtlegit</url>
-  <url type="bugtracker">https://gitlab.gnome.org/philippun1/turtlegit/-/issues</url>
+  <url type="homepage">https://gitlab.gnome.org/philippun1/turtle</url>
+  <url type="bugtracker">https://gitlab.gnome.org/philippun1/turtle/-/issues</url>
 </component>

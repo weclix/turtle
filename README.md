@@ -58,6 +58,3 @@ If you change the nautilus plugin, you have to restart nautilus with
 # nautilus -q
 # nautilus --no-desktop
 ```
-
-## Packaging
-There is a separate repo for packaging https://gitlab.gnome.org/philippun1/turtlegit-packaging
