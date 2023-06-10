@@ -420,11 +420,21 @@ class Turtle():
         remotes = self.repo.remotes
 
         if old_name and len(old_name) > 0:
-            remotes.rename(old_name, new_name)
+            if old_name != new_name:
+                remotes.rename(old_name, new_name)
             remotes.set_url(new_name, url)
-            remotes.set_push_url(new_name, push_url)
+            if push_url is not None and len(push_url) > 0:
+                remotes.set_push_url(new_name, push_url)
+            else:
+                try:
+                    remotes.set_push_url(new_name, None)
+                except Exception:
+                    # we cannot unset an empty push url, ignore exception
+                    pass
         else:
-            remotes.create(new_name, url, push_url)
+            remotes.create(new_name, url)
+            if push_url is not None and len(push_url) > 0:
+                remotes.set_push_url(new_name, push_url)
 
     def remove_remote(self, name):
         """ remove remote by name """
