@@ -129,6 +129,13 @@ class TurtlePlugin:
             remotes.connect('activate', self._menu_activate_cb, "remotes", path)
             submenu.append_item(remotes)
 
+            submodules = self.menu_item_creator(name='TurtleMenuProvider::Submodules',
+                                    label='Submodules',
+                                    tip='',
+                                    icon='')
+            submodules.connect('activate', self._menu_activate_cb, "submodules", path)
+            submenu.append_item(submodules)
+
         settings = self.menu_item_creator(name='TurtleMenuProvider::Settings',
                                      label='Settings',
                                      tip='',

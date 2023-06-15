@@ -27,6 +27,7 @@ class DialogBase():
     """ dialog base class, implements key event handlers """
     turtle = None
     progress = None
+    close_by_progress = True
 
     updating_model_from_signal = False
 
@@ -80,7 +81,8 @@ class DialogBase():
             self.progress.set_body(details)
 
     def _on_close_by_progress(self, widget, response):
-        self.close()
+        if self.close_by_progress:
+            self.close()
 
     def _set_title_repo(self, prefix=None):
         repo_name = self.turtle.get_repo_name()
@@ -171,7 +173,7 @@ class PushBase():
             title = "Push Failed"
             summary = message
         else:
-            title = "Push Done"
+            title = "Pushed"
             summary = "Successfully pushed branch."
 
         self._set_progress_message(title, details=summary)
@@ -201,7 +203,7 @@ class PullBase():
     def _do_pull(self):
         try:
             self.turtle.pull(self.branch_name, self.remote_name, self.pull_action)
-            title = "Update Done"
+            title = "Updated"
             summary = "Successfully updated branch."
         except Exception as ex:
             title = "Update Failed"

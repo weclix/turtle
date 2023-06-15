@@ -213,7 +213,6 @@ class Turtle():
         remote = self.repo.remotes[remote_name]
         keypair = turtlevcs.get_keypair()
         callbacks = TurtleCallbacks(credentials=keypair)
-        callbacks.pull_result_callback = None
         remote.fetch(callbacks=callbacks)
 
         if pull_action is not PullAction.FETCH_ONLY:
@@ -409,13 +408,13 @@ class Turtle():
         remotes = self.repo.remotes
 
         return remotes
-    
+
     def get_remote_url_by_name(self, name):
         """ get urls for remote """
         remote = self.repo.remotes[name]
 
         return remote.url, remote.push_url
-    
+
     def update_remote(self, old_name, new_name, url, push_url):
         """ update a remote, if old_name is empty a new remote will be added """
         remotes = self.repo.remotes
@@ -451,6 +450,24 @@ class Turtle():
         hex = branch.target.hex
         return self.repo.revparse_single(hex)
 
+    def get_submodules(self):
+        """ get list of submodules """
+        submodules = self.repo.listall_submodules()
+        return submodules
+
+    def add_submodule(self, repo, path):
+        """ add a new submodule """
+        keypair = turtlevcs.get_keypair()
+        callbacks = TurtleCallbacks(credentials=keypair)
+        self.repo.add_submodule(repo, path, callbacks=callbacks)
+
+    def remove_path(self, path):
+        """ remove a path from the index """
+        index = self.repo.index
+        index.read()
+        index.remove(path)
+        index.write()
+
 def clone(url, path, recursive, bare, progress_callback):
     """ clone repository from url into local path """
     keypair = turtlevcs.get_keypair()
@@ -465,5 +482,9 @@ def clone(url, path, recursive, bare, progress_callback):
     return new_repo
 
 def init(path, bare):
-    repo = pygit2.init_repository(path, bare, pygit2.GIT_REPOSITORY_INIT_MKPATH | pygit2.GIT_REPOSITORY_INIT_NO_REINIT)
+    """ init a new repo """
+    repo = pygit2.init_repository(
+        path,
+        bare,
+        pygit2.GIT_REPOSITORY_INIT_MKPATH | pygit2.GIT_REPOSITORY_INIT_NO_REINIT)
     return repo
