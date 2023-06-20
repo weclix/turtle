@@ -118,7 +118,7 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
             summary = "Checkout Failed"
         else:
             checked_out = "commit" if self.checkout_commit_instead_of_branch else "branch"
-            summary = "Checkout Done"
+            summary = "Checkout"
             message = f"Successfully checked out {checked_out}."
 
         self._set_progress_message(summary, details=message)

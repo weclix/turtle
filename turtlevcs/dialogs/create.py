@@ -130,24 +130,31 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         self._show_progress_window(f"Creating {type_name}", self._do_create)
 
     def _do_create(self):
-        summary = "nothing has been created"
+        title = "Done"
+        summary = "Nothing has been created"
         if self.type is CreateType.BRANCH:
             name = self.name_entry.get_text()
             checkout = self.checkout.get_active()
-            self.turtle.create_branch(
-                name,
-                self.source,
-                self.specific_commit if self.specific_commit else self._get_base(),
-                checkout,
-                self.force.get_active())
-            summary = f"branch '{name}' created"
-            if checkout:
-                summary += " and checked out"
-            self.emit("branch-created")
+            try:
+                self.turtle.create_branch(
+                    name,
+                    self.source,
+                    self.specific_commit if self.specific_commit else self._get_base(),
+                    checkout,
+                    self.force.get_active())
+                title = "Created"
+                summary = f"Branch '{name}' has been created"
+                if checkout:
+                    summary += " and checked out"
+                self.emit("branch-created")
+            except Exception as ex:
+                title = "Error"
+                summary = str(ex)
         elif self.type is CreateType.TAG:
-            summary = "create tags not implemented yet" # TODO implement create tag
+            title = "Error"
+            summary = "Create tags not implemented yet" # TODO implement create tag
 
-        self._set_progress_message(summary)
+        self._set_progress_message(title, summary)
 
     def _commit_search_response(self, widget):
         commit = widget.get_selected_commit()

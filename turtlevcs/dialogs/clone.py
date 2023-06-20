@@ -103,7 +103,7 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
             message = str(ex)
 
         if new_repo:
-            summary = "Cloning Done"
+            summary = "Cloned"
             message = "Successfully cloned branch."
         else:
             summary = "Cloning Failed"
