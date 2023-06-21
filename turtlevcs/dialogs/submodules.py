@@ -18,6 +18,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import shutil
 import configparser
+import pathlib
 import gi
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase
@@ -68,6 +69,8 @@ class AddSubmoduleDialog(Adw.MessageDialog):
 class RemoveSubmoduleDialog(Adw.MessageDialog):
     """ remove submodule dialog """
     __gtype_name__ = "RemoveSubmoduleDialog"
+
+    complete_removal = Gtk.Template.Child()
 
     open_dialog = None
     name = None
@@ -136,21 +139,51 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
 
     def _delete_callback(self, dialog, response):
         if response == "ok":
-            # remove from .gitmodules
-            # TODO .gitmodules does not match configparser syntax
-            # config = configparser.ConfigParser()
-            # path = str(self.turtle.get_full_file_path(".gitmodules"))
-            # config.read_file(path)
+            # remove from .git/modules if selected
+            if dialog.complete_removal.get_active():
+                try:
+                    path = pathlib.Path(self.turtle.repo.path) / "modules" / dialog.name 
+                    shutil.rmtree(str(path))
+                except Exception:
+                    pass # ignore missing modules folder
 
+            # remove from .gitmodules
+            path = str(self.turtle.get_full_file_path(".gitmodules"))
+            # config.read_file(path)
+            gitmodules = open(path, "r")
+            if gitmodules is not None:
+                lines = gitmodules.readlines()
+                new_lines = []
+                is_current = False
+                for line in lines:
+                    if line.startswith("[submodule"):
+                        trimmed = line.strip()
+                        trimmed = trimmed.removeprefix("[submodule \"")
+                        trimmed = trimmed.removesuffix("\"]")
+                        is_current = trimmed == dialog.name
+                    
+                    if not is_current:
+                        new_lines.append(line)
+
+                gitmodules.close()
+            
+            gitmodules = open(path, "w")
+            if gitmodules is not None:
+                gitmodules.writelines(new_lines)
+                gitmodules.close()
+
+            # remove folder from index
             try:
-                # remove folder from index
                 self.turtle.remove_path(dialog.name)
             except Exception as ex:
                 pass # might not be added to index, so ignore exception
 
             # remove folder
-            path = self.turtle.get_full_file_path(dialog.name)
-            shutil.rmtree(str(path))
+            try:
+                path = self.turtle.get_full_file_path(dialog.name)
+                shutil.rmtree(str(path))
+            except Exception:
+                    pass # ignore missing modules folder
 
         self.__update()
 
