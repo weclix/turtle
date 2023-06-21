@@ -32,11 +32,12 @@ class About():
         self.window = Adw.AboutWindow()
 
         authors = ["Philipp Unger"]
+        artists = ["Philipp Unger"]
 
         self.window.set_application_name("Turtle")
         self.window.set_version(turtlevcs.get_full_version())
         self.window.set_developers(authors)
-        self.window.set_artists(authors)
+        self.window.set_artists(artists)
         self.window.set_application_icon("")
         self.window.set_license_type(Gtk.License.GPL_3_0)
         self.window.set_application_icon("de.philippun1.turtle")
