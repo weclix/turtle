@@ -1,4 +1,8 @@
-# Turtle - a version control system
+<img style="vertical-align: middle;" src="data/icons/hicolor/scalable/apps/de.philippun1.turtle.svg" width="120" height="120" align="left">
+
+# Turtle
+
+A version control system
 
 Turtle is a gtk4 + libadwaita frontend for pygit2 with nautilus plugin support. The project is currently in a very early development stage.
 
