@@ -32,7 +32,7 @@ class About():
         self.window = Adw.AboutWindow()
 
         authors = ["Philipp Unger"]
-        artists = ["Philipp Unger"]
+        artists = ["Brage Fuglseth"]
 
         self.window.set_application_name("Turtle")
         self.window.set_version(turtlevcs.get_full_version())
