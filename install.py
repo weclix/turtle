@@ -84,7 +84,9 @@ data_icons_hicolor = Path("data/icons/hicolor")
 SCHEMA = "de.philippun1.turtle.gschema.xml"
 DESKTOP = "de.philippun1.turtle.desktop"
 scalable_apps = Path("scalable/apps")
+symbolic_apps = Path("symbolic/apps")
 TURTLE_SVG = "de.philippun1.turtle.svg"
+TURTLE_SYMBOLIC_SVG = "de.philippun1.turtle-symbolic.svg"
 TURTLE_NAUTILUS_PY = "turtle_nautilus.py"
 TURTLE_NAUTILUS_GTK3_PY = "turtle_nautilus-gtk3.py"
 TURTLEVCS = "turtlevcs"
@@ -119,6 +121,8 @@ if arguments.subparser == "install":
 
     _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLE_SVG,
           usr_icons_hicolor / scalable_apps / TURTLE_SVG)
+    _copy_or_link(FILE_PATH / data_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG,
+          usr_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG)
     if not DRY_RUN:
         subprocess.run(["gtk-update-icon-cache", usr_icons_hicolor], check=False)
 
@@ -134,6 +138,7 @@ elif arguments.subparser == "uninstall":
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_PY)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
+    _remove(usr_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG)
     _remove(schemas_path / SCHEMA)
     if not DRY_RUN:
         subprocess.run(["glib-compile-schemas", schemas_path], check=False)
