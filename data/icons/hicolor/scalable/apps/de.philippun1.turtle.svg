@@ -1,99 +1,111 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- Created with Inkscape (http://www.inkscape.org/) -->
-
-<svg
-   width="256.0px"
-   height="256.0px"
-   viewBox="0 0 256.0 256.0"
-   version="1.1"
-   id="SVGRoot"
-   sodipodi:docname="icon.svg"
-   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg">
-  <sodipodi:namedview
-     id="namedview14"
-     pagecolor="#505050"
-     bordercolor="#eeeeee"
-     borderopacity="1"
-     inkscape:showpageshadow="0"
-     inkscape:pageopacity="0"
-     inkscape:pagecheckerboard="0"
-     inkscape:deskcolor="#505050"
-     inkscape:document-units="px"
-     showgrid="true"
-     inkscape:zoom="2.2666189"
-     inkscape:cx="135.88522"
-     inkscape:cy="126.62032"
-     inkscape:window-width="1500"
-     inkscape:window-height="937"
-     inkscape:window-x="0"
-     inkscape:window-y="0"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="layer1">
-    <inkscape:grid
-       type="xygrid"
-       id="grid20" />
-  </sodipodi:namedview>
-  <defs
-     id="defs9" />
-  <g
-     inkscape:label="Layer 1"
-     inkscape:groupmode="layer"
-     id="layer1">
-    <ellipse
-       style="fill:#008000;stroke-width:1.18308"
-       id="path426-3"
-       ry="49.510818"
-       rx="93.847839"
-       cy="173.21303"
-       cx="58.428223"
-       transform="matrix(0.92122871,-0.38902141,0.37020438,0.92895033,0,0)" />
-    <path
-       id="path681"
-       style="fill:#008000;stroke-width:0.694729"
-       d="M 210.25586 43.242188 C 200.8126 43.394474 194.42439 48.871935 191.51758 53.962891 C 180.42576 73.917464 165.10854 96.103641 171.02734 105.3125 C 176.94618 114.52133 193.53383 101.81263 215.64258 96.119141 C 230.84656 92.203757 235.03751 89.569151 239.48633 85.449219 C 245.34004 80.028276 244.96924 78.926823 242.79297 73.328125 C 241.33949 74.348264 240.69094 75.524035 239.10938 76.544922 C 231.43115 81.501113 226.27567 82.130644 225.73047 81.291016 C 225.18998 80.448421 230.97458 75.748872 238.65234 70.792969 C 240.39227 69.670318 239.64594 69.037712 239.58594 68.347656 C 238.42948 66.018142 236.46302 62.882433 235.05273 60.357422 C 230.92916 52.974482 225.77147 45.506569 214.49023 43.519531 C 213.01777 43.307291 211.6049 43.220432 210.25586 43.242188 z M 221.72852 61.699219 A 2.689122 2.8483195 0 0 1 224.41602 64.546875 A 2.689122 2.8483195 0 0 1 221.72852 67.394531 A 2.689122 2.8483195 0 0 1 219.03906 64.546875 A 2.689122 2.8483195 0 0 1 221.72852 61.699219 z " />
-    <ellipse
-       style="fill:#008000;stroke-width:1.05268"
-       id="path938"
-       cx="80.918831"
-       cy="208.99611"
-       rx="15.413066"
-       ry="31.086363"
-       transform="rotate(-0.90520614)" />
-    <ellipse
-       style="fill:#008000;stroke-width:1.05268"
-       id="path938-6"
-       cx="89.1605"
-       cy="238.50175"
-       rx="15.413066"
-       ry="31.086363"
-       transform="rotate(-29.280989)" />
-    <ellipse
-       style="fill:#008000;stroke-width:1.05268"
-       id="path938-7"
-       cx="15.925062"
-       cy="141.49471"
-       rx="15.413066"
-       ry="31.086363"
-       transform="rotate(-55.148249)" />
-    <ellipse
-       style="fill:#008000;stroke-width:1.05268"
-       id="path938-7-3"
-       cx="-135.89"
-       cy="39.548439"
-       rx="15.413066"
-       ry="31.086363"
-       transform="rotate(-88.58065)" />
-    <ellipse
-       style="display:inline;fill:#ff0000;stroke-width:1.23293"
-       id="path426"
-       ry="53.486408"
-       rx="94.346313"
-       cy="168.40135"
-       cx="58.960575"
-       transform="matrix(0.90594355,-0.4233985,0.33879157,0.94086145,0,0)" />
-  </g>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg height="128px" viewBox="0 0 128 128" width="128px" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="3.999989" x2="124.000008" y1="66.000015" y2="66.000015">
+        <stop offset="0" stop-color="#155839"/>
+        <stop offset="1" stop-color="#1f8254"/>
+    </linearGradient>
+    <clipPath id="b">
+        <path d="m 24 4 h 80 v 64 h -80 z m 0 0"/>
+    </clipPath>
+    <clipPath id="c">
+        <path d="m 124 64 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0"/>
+    </clipPath>
+    <clipPath id="d">
+        <path d="m 4 30 h 40 v 76 h -40 z m 0 0"/>
+    </clipPath>
+    <clipPath id="e">
+        <path d="m 124 64 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0"/>
+    </clipPath>
+    <clipPath id="f">
+        <path d="m 24 68 h 80 v 56 h -80 z m 0 0"/>
+    </clipPath>
+    <clipPath id="g">
+        <path d="m 124 64 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0"/>
+    </clipPath>
+    <clipPath id="h">
+        <path d="m 84 30 h 40 v 76 h -40 z m 0 0"/>
+    </clipPath>
+    <clipPath id="i">
+        <path d="m 124 64 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0"/>
+    </clipPath>
+    <clipPath id="j">
+        <path d="m 4 4 h 40 v 38 h -40 z m 0 0"/>
+    </clipPath>
+    <clipPath id="k">
+        <path d="m 124 64 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0"/>
+    </clipPath>
+    <clipPath id="l">
+        <path d="m 84 4 h 40 v 36 h -40 z m 0 0"/>
+    </clipPath>
+    <clipPath id="m">
+        <path d="m 124 64 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0"/>
+    </clipPath>
+    <clipPath id="n">
+        <path d="m 4 80 h 40 v 44 h -40 z m 0 0"/>
+    </clipPath>
+    <clipPath id="o">
+        <path d="m 124 64 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0"/>
+    </clipPath>
+    <clipPath id="p">
+        <path d="m 84 80 h 40 v 44 h -40 z m 0 0"/>
+    </clipPath>
+    <clipPath id="q">
+        <path d="m 124 64 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0"/>
+    </clipPath>
+    <linearGradient id="r" gradientUnits="userSpaceOnUse" x1="56" x2="114" y1="67.5" y2="67.5">
+        <stop offset="0" stop-color="#13583a"/>
+        <stop offset="0.135311" stop-color="#1c8154"/>
+        <stop offset="0.275862" stop-color="#13583a"/>
+        <stop offset="0.725872" stop-color="#13583a"/>
+        <stop offset="0.859038" stop-color="#19744b"/>
+        <stop offset="1" stop-color="#13583a"/>
+    </linearGradient>
+    <path d="m 124 66 c 0 33.136719 -26.863281 60 -60 60 s -60 -26.863281 -60 -60 s 26.863281 -60 60 -60 s 60 26.863281 60 60 z m 0 0" fill="url(#a)"/>
+    <g clip-path="url(#b)">
+        <g clip-path="url(#c)">
+            <path d="m 84 68 h -40 l -20 -38 l 20 -38 h 40 l 20 38 z m 0 0" fill="#57e389"/>
+        </g>
+    </g>
+    <g clip-path="url(#d)">
+        <g clip-path="url(#e)">
+            <path d="m 24 106 h -40 l -20 -38 l 20 -38 h 40 l 20 38 z m 0 0" fill="#26a269"/>
+        </g>
+    </g>
+    <g clip-path="url(#f)">
+        <g clip-path="url(#g)">
+            <path d="m 84 144 h -40 l -20 -38 l 20 -38 h 40 l 20 38 z m 0 0" fill="#33d17a"/>
+        </g>
+    </g>
+    <g clip-path="url(#h)">
+        <g clip-path="url(#i)">
+            <path d="m 144 106 h -40 l -20 -38 l 20 -38 h 40 l 20 38 z m 0 0" fill="#26a269"/>
+        </g>
+    </g>
+    <g clip-path="url(#j)">
+        <g clip-path="url(#k)">
+            <path d="m 29.800781 41.019531 l -45.800781 -11.019531 l -20 -38 l 20 -38 h 40 l 20 38 z m 0 0" fill="#2ec27e"/>
+        </g>
+    </g>
+    <g clip-path="url(#l)">
+        <g clip-path="url(#m)">
+            <path d="m 144 30 l -45.132812 9.75 l -14.867188 -47.75 l 20 -38 h 40 l 20 38 z m 0 0" fill="#2ec27e"/>
+        </g>
+    </g>
+    <g clip-path="url(#n)">
+        <g clip-path="url(#o)">
+            <path d="m 24 182 h -40 l -20 -38 l 20 -38 l 53.664062 -26 l 6.335938 64 z m 0 0" fill="#2ec27e"/>
+        </g>
+    </g>
+    <g clip-path="url(#p)">
+        <g clip-path="url(#q)">
+            <path d="m 144 182 h -40 l -20 -38 l 6.289062 -64 l 53.710938 26 l 20 38 z m 0 0" fill="#2ec27e"/>
+        </g>
+    </g>
+    <path d="m 64 34 c -4.417969 0 -8 3.582031 -8 8 s 3.582031 8 8 8 s 8 -3.582031 8 -8 s -3.582031 -8 -8 -8 z m 42 24 c -4.417969 0 -8 3.582031 -8 8 c 0.003906 0.488281 0.054688 0.976562 0.152344 1.457031 l -30.652344 23.351563 c -1.089844 -0.53125 -2.285156 -0.808594 -3.5 -0.808594 c -4.417969 0 -8 3.582031 -8 8 s 3.582031 8 8 8 s 8 -3.582031 8 -8 c 0 -0.492188 -0.046875 -0.984375 -0.136719 -1.46875 l 30.644531 -23.34375 c 1.085938 0.53125 2.28125 0.808594 3.492188 0.8125 c 4.417969 0 8 -3.582031 8 -8 s -3.582031 -8 -8 -8 z m 0 0" fill="url(#r)"/>
+    <g fill="#1c8053">
+        <path d="m 64 32 c -4.417969 0 -8 3.582031 -8 8 s 3.582031 8 8 8 s 8 -3.582031 8 -8 s -3.582031 -8 -8 -8 z m 42 24 c -4.417969 0 -8 3.582031 -8 8 c 0.003906 0.488281 0.054688 0.976562 0.152344 1.457031 l -36.152344 27.542969 l 4 6 l 36.507812 -27.8125 c 1.085938 0.53125 2.28125 0.808594 3.492188 0.8125 c 4.417969 0 8 -3.582031 8 -8 s -3.582031 -8 -8 -8 z m 0 0"/>
+        <path d="m 72 96 c 0 4.417969 -3.582031 8 -8 8 s -8 -3.582031 -8 -8 s 3.582031 -8 8 -8 s 8 3.582031 8 8 z m 0 0"/>
+        <path d="m 60 124 v -28 h 8 v 28 z m 0 0"/>
+        <path d="m 60 96 v -56 h 8 v 56 z m 0 0"/>
+    </g>
 </svg>
