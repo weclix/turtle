@@ -15,6 +15,25 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2023-06-23" version="0.3">
+      <description>
+        <ul>
+          <li>Rebrand as turtle</li>
+          <li>Rename python package to turtlevcs</li>
+          <li>Add a new icon, symbolic icon and logo</li>
+          <li>Add remotes dialog</li>
+          <li>Add init dialog</li>
+          <li>Add diff dialog draft</li>
+          <li>Add submodules dialog</li>
+          <li>Several bugfixes</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/7">emblem-dialog-question not found in the icon theme</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/8">Rename turtlegit to turtle</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/9">New icon</issue>
+      </issues>
+    </release>
     <release date="2023-05-24" version="0.2">
       <description>
         <ul>

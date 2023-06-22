@@ -52,7 +52,7 @@ delta_status_map = {
     pygit2.GIT_DELTA_UNTRACKED: "untracked",
 }
 
-VERSION = "0.2"
+VERSION = "0.3"
 SCHEMA_ID = "de.philippun1.turtle"
 
 def get_full_version():
