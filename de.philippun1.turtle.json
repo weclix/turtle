@@ -22,6 +22,7 @@
       "build-commands": [
         "install -D turtle_cli /app/bin/turtle_cli",
         "install -D de.philippun1.turtle.svg /app/share/icons/hicolor/scalable/apps/de.philippun1.turtle.svg",
+        "install -D de.philippun1.turtle-symbolic.svg /app/share/icons/hicolor/symbolic/apps/de.philippun1.turtle-symbolic.svg",
         "install -D setup.py /app/setup.py",
         "install -D package_information.py /app/package_information.py",
         "pip3 install --prefix=/app ."
@@ -42,6 +43,10 @@
         {
           "type": "file",
           "path": "data/icons/hicolor/scalable/apps/de.philippun1.turtle.svg"
+        },
+        {
+          "type": "file",
+          "path": "data/icons/hicolor/symbolic/apps/de.philippun1.turtle-symbolic.svg"
         },
         {
           "type": "dir",
