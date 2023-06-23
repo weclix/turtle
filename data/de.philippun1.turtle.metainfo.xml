@@ -56,6 +56,16 @@
       </description>
     </release>
   </releases>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Turtle dialogs</caption>
+      <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/8e6732c9d102c00ec03ef51165226a397b4e8a89/img/dialogs.png</image>
+    </screenshot>
+    <screenshot type="default">
+      <caption>Turtle emblems</caption>
+      <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/8e6732c9d102c00ec03ef51165226a397b4e8a89/img/emblems.png</image>
+    </screenshot>
+  </screenshots>
   <recommends>
     <control>keyboard</control>
     <control>pointing</control>
