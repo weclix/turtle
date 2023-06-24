@@ -89,6 +89,7 @@ TURTLE_SVG = "de.philippun1.turtle.svg"
 TURTLE_SYMBOLIC_SVG = "de.philippun1.turtle-symbolic.svg"
 TURTLE_NAUTILUS_PY = "turtle_nautilus.py"
 TURTLE_NAUTILUS_GTK3_PY = "turtle_nautilus-gtk3.py"
+TURTLE_NAUTILUS_COMPARE_PY = "turtle_nautilus_compare.py"
 TURTLEVCS = "turtlevcs"
 TURTLE_CLI = "turtle_cli"
 # FIXME: These should respect the xdg-spec
@@ -115,6 +116,8 @@ if arguments.subparser == "install":
     if arguments.plugin == "nautilus":
         _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_PY,
             nautilus_plugin_path / TURTLE_NAUTILUS_PY)
+        _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_COMPARE_PY,
+            nautilus_plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
     elif arguments.plugin == "nautilus-gtk3":
         _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_GTK3_PY,
             nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
@@ -137,6 +140,7 @@ elif arguments.subparser == "uninstall":
     _remove(usr_share_applications / DESKTOP)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_PY)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
+    _remove(nautilus_plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
     _remove(usr_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG)
     _remove(schemas_path / SCHEMA)
