@@ -49,16 +49,18 @@ class TurtleCompareMenuProvider(GObject.GObject, Nautilus.MenuProvider):
 
     def get_file_items(self, files):
         """ get_file_items from Nautilus.MenuProvider """
+        items = []
         if len(files) == 1:
             file = files[0].get_location().get_path()
-            if self.left is None:
-                item = self._create_menu_item("TurtleCompareMenuProvider::CompareLeft", "Compare later...")
-                item.connect('activate', self._menu_compare_left_cb, file)
-            else:
+            item = self._create_menu_item("TurtleCompareMenuProvider::CompareLeft", "Compare later...")
+            item.connect('activate', self._menu_compare_left_cb, file)
+            items.append(item)
+
+            if self.left is not None:
                 item = self._create_menu_item("TurtleCompareMenuProvider::CompareRight", f"Compare to {self.left}...")
                 item.connect('activate', self._menu_compare_right_cb, file)
-
-            return [item]
+                items.append(item)
+        
         elif len(files) == 2:
             file1 = files[0].get_location().get_path()
             file2 = files[1].get_location().get_path()
@@ -66,6 +68,6 @@ class TurtleCompareMenuProvider(GObject.GObject, Nautilus.MenuProvider):
             item = self._create_menu_item("TurtleCompareMenuProvider::Compare", f"Compare files...")
             item.connect('activate', self._menu_compare_cb, file1, file2)
 
-            return [item]
+            items.append(item)
         
-        return []
+        return items
