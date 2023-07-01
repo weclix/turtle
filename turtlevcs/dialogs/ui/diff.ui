@@ -41,6 +41,46 @@
                   <class name="boxed-list"/>
                 </style>
                 <child>
+                  <object class="AdwEntryRow" id="path_entry">
+                    <property name="title">Diff Path</property>
+                    <child>
+                      <object class="GtkButton" id="file_open_button">
+                        <property name="icon-name">document-open-symbolic</property>
+                        <property name="tooltip-text">Open a file</property>
+                        <property name="valign">center</property>
+                        <signal name="clicked" handler="_path_entry_button_handler" />
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkButton" id="folder_open_button">
+                        <property name="icon-name">folder-open-symbolic</property>
+                        <property name="tooltip-text">Open a folder</property>
+                        <property name="valign">center</property>
+                        <signal name="clicked" handler="_path_entry_button_handler" />
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+        <child>
+          <object class="GtkBox">
+            <property name="margin-top">12</property>
+            <property name="margin-end">12</property>
+            <property name="margin-start">12</property>
+            <property name="spacing">12</property>
+            <property name="orientation">vertical</property>
+
+            <child>
+              <object class="GtkListBox">
+                <style>
+                  <class name="boxed-list"/>
+                </style>
+                <child>
                   <object class="AdwActionRow" id="based_on_row">
                     <property name="title">Left Base</property>
                     <property name="subtitle">Based On For Left Side</property>
@@ -82,8 +122,8 @@
                 </child>
                 <child>
                   <object class="AdwActionRow" id="head_row">
-                    <property name="title">HEAD</property>
-                    <property name="subtitle">HEAD hash</property>
+                    <property name="title">Left HEAD</property>
+                    <property name="subtitle">Left HEAD hash</property>
                     <property name="selectable">0</property>
                     <child>
                       <object class="GtkLabel" id="head_label">
@@ -192,8 +232,8 @@
                 </child>
                 <child>
                   <object class="AdwActionRow" id="head_row2">
-                    <property name="title">HEAD</property>
-                    <property name="subtitle">HEAD hash</property>
+                    <property name="title">Right HEAD</property>
+                    <property name="subtitle">Right HEAD hash</property>
                     <property name="selectable">0</property>
                     <child>
                       <object class="GtkLabel" id="head_label2">

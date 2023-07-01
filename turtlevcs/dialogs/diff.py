@@ -25,7 +25,7 @@ from turtlevcs.dialogs.commit_table import CommitTable
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, GObject
+from gi.repository import Gtk, GObject, Gio
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/diff.ui")
@@ -38,6 +38,10 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     refresh_button = Gtk.Template.Child()
     scolled_window = Gtk.Template.Child()
+    
+    path_entry = Gtk.Template.Child()
+    file_open_button = Gtk.Template.Child()
+    folder_open_button = Gtk.Template.Child()
 
     # source 1
     head_button = Gtk.Template.Child()
@@ -72,10 +76,15 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     diff_table = None
 
+    open_dialog = None
+
     def __init__(self, path, commit=None):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
         BasedOnBase.__init__(self)
+
+        self.path_entry.set_text(path)
+        self.path_entry.connect("changed", self._path_changed)
 
         self._set_title_repo(prefix="Diff")
 
@@ -143,15 +152,22 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
             revision2 = self._get_base_revision(second_source=True)
             diff = revision2.tree.diff_to_tree(revision1.tree)
 
+            path = self.path_entry.get_text()
+            if len(path) > 0 and os.path.exists(path) and path.startswith(self.turtle.repo.workdir):
+                path = path.removeprefix(self.turtle.repo.workdir)
+            else:
+                path = ""
+
             diff_list = []
             if diff:
                 for patch in diff:
-                    diff_list.append((
-                        patch.delta.status,
-                        revision1.hex,
-                        revision2.hex,
-                        patch.delta.new_file.path,
-                        patch.delta.old_file.path))
+                    if patch.delta.new_file.path.startswith(path) or patch.delta.old_file.path.startswith(path):
+                        diff_list.append((
+                            patch.delta.status,
+                            revision1.hex,
+                            revision2.hex,
+                            patch.delta.new_file.path,
+                            patch.delta.old_file.path))
 
 
             self.diff_table.update_model_with_diff([diff_list])
@@ -161,6 +177,43 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
         self._on_refresh_clicked()
+
+    def _path_changed(self, widget):
+        self.__update(quickupdate=True)
+
+    @Gtk.Template.Callback()
+    def _path_entry_button_handler(self, widget):
+        path_string = self.path_entry.get_text()
+
+        if not self.open_dialog:
+            self.open_dialog = Gtk.FileChooserNative.new(
+                title="",
+                parent=self, action=Gtk.FileChooserAction.OPEN)
+            self.open_dialog.connect("response", self._open_path_callback)
+
+        if widget == self.file_open_button:
+            self.open_dialog.set_title("Select a file")
+            self.open_dialog.set_action(Gtk.FileChooserAction.OPEN)
+        else:
+            self.open_dialog.set_title("Select a directory")
+            self.open_dialog.set_action(Gtk.FileChooserAction.SELECT_FOLDER)
+
+        if len(path_string) > 0 and os.path.exists(path_string):
+            path = Gio.File.new_for_path(path_string)
+            if os.path.isfile(path_string):
+                path = path.get_parent()
+            self.open_dialog.set_current_folder(path)
+
+        self.open_dialog.show()
+
+    def _open_path_callback(self, dialog, response):
+        if response == Gtk.ResponseType.ACCEPT:
+            path = dialog.get_file().get_path()
+            if os.path.exists(path):
+                if path.startswith(self.turtle.repo.workdir):
+                    self.path_entry.set_text(path)
+                else:
+                    pass # TODO maybe show a toast
 
     @Gtk.Template.Callback()
     def _based_on_changed_handler(self, widget):
