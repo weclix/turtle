@@ -44,133 +44,118 @@ class TurtlePlugin:
         self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
 
     def _open_turtle(self, module, path):
-        os.system('turtle_cli ' + module + ' ' + path + ' &')
+        os.system("turtle_cli " + module + " " + path + " &")
 
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)
 
-    def __create_menu_entries(self, path):
-        commit = self.menu_item_creator(name='TurtleMenuProvider::Commit',
-                                   label='Commit',
-                                   tip='',
-                                   icon='')
-        commit.connect('activate', self._menu_activate_cb, "commit", path)
+    def __create_menu_entries(self, path, additional):
+        commit = self.menu_item_creator(
+            name=self.__create_menu_item_name("Commit", additional),
+            label="Commit")
+        commit.connect("activate", self._menu_activate_cb, "commit", path)
 
-        sync = self.menu_item_creator(name='TurtleMenuProvider::Sync',
-                                 label='Sync',
-                                 tip='',
-                                 icon='')
-        sync.connect('activate', self._menu_activate_cb, "sync", path)
+        sync = self.menu_item_creator(
+            name=self.__create_menu_item_name("Sync", additional),
+            label="Sync")
+        sync.connect("activate", self._menu_activate_cb, "sync", path)
 
         return [commit, sync]
 
-    def __create_submenu(self, path, non_repo=False):
-        turtle_menu = self.menu_item_creator(name='TurtleMenuProvider::Turtle',
-                                      label='Turtle',
-                                      tip='',
-                                      icon='')
+    def __create_submenu(self, path, additional, non_repo=False):
+        turtle_menu = self.menu_item_creator(
+            name=self.__create_menu_item_name("Turtle", additional),
+            label="Turtle")
         submenu = self.menu_creator()
         turtle_menu.set_submenu(submenu)
 
         if non_repo:
-            init = self.menu_item_creator(name='TurtleMenuProvider::Init',
-                                    label='Init',
-                                    tip='',
-                                    icon='')
-            init.connect('activate', self._menu_activate_cb, "init", path)
+            init = self.menu_item_creator(
+                name=self.__create_menu_item_name("Init", additional),
+                label="Init")
+            init.connect("activate", self._menu_activate_cb, "init", path)
             submenu.append_item(init)
 
-            clone = self.menu_item_creator(name='TurtleMenuProvider::Clone',
-                                    label='Clone',
-                                    tip='',
-                                    icon='')
-            clone.connect('activate', self._menu_activate_cb, "clone", path)
+            clone = self.menu_item_creator(
+                name=self.__create_menu_item_name("Clone", additional),
+                label="Clone")
+            clone.connect("activate", self._menu_activate_cb, "clone", path)
             submenu.append_item(clone)
         else:
-            diff = self.menu_item_creator(name='TurtleMenuProvider::Diff',
-                                    label='Diff',
-                                    tip='',
-                                    icon='')
-            diff.connect('activate', self._menu_activate_cb, "diff", path)
+            diff = self.menu_item_creator(
+                name=self.__create_menu_item_name("Diff", additional),
+                label="Diff")
+            diff.connect("activate", self._menu_activate_cb, "diff", path)
             submenu.append_item(diff)
 
-            log = self.menu_item_creator(name='TurtleMenuProvider::Log',
-                                    label='Log',
-                                    tip='',
-                                    icon='')
-            log.connect('activate', self._menu_activate_cb, "log", path)
+            log = self.menu_item_creator(
+                name=self.__create_menu_item_name("Log", additional),
+                label="Log")
+            log.connect("activate", self._menu_activate_cb, "log", path)
             submenu.append_item(log)
 
-            push = self.menu_item_creator(name='TurtleMenuProvider::Push',
-                                    label='Push',
-                                    tip='',
-                                    icon='')
-            push.connect('activate', self._menu_activate_cb, "push", path)
+            push = self.menu_item_creator(
+                name=self.__create_menu_item_name("Push", additional),
+                label="Push")
+            push.connect("activate", self._menu_activate_cb, "push", path)
             submenu.append_item(push)
 
-            pull = self.menu_item_creator(name='TurtleMenuProvider::Pull',
-                                    label='Pull',
-                                    tip='',
-                                    icon='')
-            pull.connect('activate', self._menu_activate_cb, "pull", path)
+            pull = self.menu_item_creator(
+                name=self.__create_menu_item_name("Pull", additional),
+                label="Pull")
+            pull.connect("activate", self._menu_activate_cb, "pull", path)
             submenu.append_item(pull)
 
-            checkout = self.menu_item_creator(name='TurtleMenuProvider::Checkout',
-                                    label='Checkout',
-                                    tip='',
-                                    icon='')
-            checkout.connect('activate', self._menu_activate_cb, "checkout", path)
+            checkout = self.menu_item_creator(
+                name=self.__create_menu_item_name("Checkout", additional),
+                label="Checkout")
+            checkout.connect("activate", self._menu_activate_cb, "checkout", path)
             submenu.append_item(checkout)
 
-            create_branch = self.menu_item_creator(name='TurtleMenuProvider::CreateBranch',
-                                    label='Create Branch',
-                                    tip='',
-                                    icon='')
-            create_branch.connect('activate', self._menu_activate_cb, "create_branch", path)
+            create_branch = self.menu_item_creator(
+                name=self.__create_menu_item_name("CreateBranch", additional),
+                label="Create Branch")
+            create_branch.connect("activate", self._menu_activate_cb, "create_branch", path)
             submenu.append_item(create_branch)
 
-            remotes = self.menu_item_creator(name='TurtleMenuProvider::Remotes',
-                                    label='Remotes',
-                                    tip='',
-                                    icon='')
-            remotes.connect('activate', self._menu_activate_cb, "remotes", path)
+            remotes = self.menu_item_creator(
+                name=self.__create_menu_item_name("Remotes", additional),
+                label="Remotes")
+            remotes.connect("activate", self._menu_activate_cb, "remotes", path)
             submenu.append_item(remotes)
 
-            submodules = self.menu_item_creator(name='TurtleMenuProvider::Submodules',
-                                    label='Submodules',
-                                    tip='',
-                                    icon='')
-            submodules.connect('activate', self._menu_activate_cb, "submodules", path)
+            submodules = self.menu_item_creator(
+                name=self.__create_menu_item_name("Submodules", additional),
+                label="Submodules")
+            submodules.connect("activate", self._menu_activate_cb, "submodules", path)
             submenu.append_item(submodules)
 
-        settings = self.menu_item_creator(name='TurtleMenuProvider::Settings',
-                                     label='Settings',
-                                     tip='',
-                                     icon='')
-        settings.connect('activate', self._menu_activate_cb, "settings", path)
+        settings = self.menu_item_creator(
+            name=self.__create_menu_item_name("Settings", additional),
+            label="Settings")
+        settings.connect("activate", self._menu_activate_cb, "settings", path)
         submenu.append_item(settings)
 
-        about = self.menu_item_creator(name='TurtleMenuProvider::About',
-                                  label='About',
-                                  tip='',
-                                  icon='')
-        about.connect('activate', self._menu_activate_cb, "about", path)
+        about = self.menu_item_creator(
+            name=self.__create_menu_item_name("About", additional),
+            label="About")
+        about.connect("activate", self._menu_activate_cb, "about", path)
         submenu.append_item(about)
 
         return turtle_menu
 
-    def create_menus(self, file):
+    def create_menus(self, file, additional):
         """ create menu entries """
         menu_items = []
         try:
             path = file.get_location().get_path()
             self.repo = pygit2.Repository(path)
-            menu_entries = self.__create_menu_entries(path)
-            submenu = self.__create_submenu(path)
+            menu_entries = self.__create_menu_entries(path, additional)
+            submenu = self.__create_submenu(path, additional)
             menu_items = menu_entries + [submenu]
         except Exception:
             if self.settings.get_boolean("enable-everywhere"):
-                submenu = self.__create_submenu(path, non_repo=True)
+                submenu = self.__create_submenu(path, additional, non_repo=True)
                 menu_items = [submenu]
 
         return menu_items
@@ -290,6 +275,15 @@ class TurtlePlugin:
                 file.add_emblem("emblem-dropbox-selsync")
             case pygit2.GIT_STATUS_CONFLICTED:
                 file.add_emblem("dialog-question")
+
+    def __create_menu_item_name(self, name, additional=""):
+        item_name = "TurtleMenuProvider::"
+        if len(additional) > 0:
+            item_name += additional + "::"
+        
+        item_name += name
+
+        return item_name
 
 
 class TurtleStatusChecker:
