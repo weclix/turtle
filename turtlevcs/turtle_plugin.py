@@ -87,6 +87,13 @@ class TurtlePlugin:
             clone.connect('activate', self._menu_activate_cb, "clone", path)
             submenu.append_item(clone)
         else:
+            diff = self.menu_item_creator(name='TurtleMenuProvider::Diff',
+                                    label='Diff',
+                                    tip='',
+                                    icon='')
+            diff.connect('activate', self._menu_activate_cb, "diff", path)
+            submenu.append_item(diff)
+
             log = self.menu_item_creator(name='TurtleMenuProvider::Log',
                                     label='Log',
                                     tip='',
