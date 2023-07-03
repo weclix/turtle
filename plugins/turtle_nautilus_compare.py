@@ -17,6 +17,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
+import turtlevcs
 gi.require_version("Gtk", "4.0")
 from gi.repository import Nautilus, GObject
 
@@ -24,6 +25,7 @@ from gi.repository import Nautilus, GObject
 class TurtleCompareMenuProvider(GObject.GObject, Nautilus.MenuProvider):
     """ compare menu provider class for nautilus """
 
+    settings = None
     left = None
 
     def _create_menu_item(self, name, label, tip="", icon=""):
@@ -34,7 +36,7 @@ class TurtleCompareMenuProvider(GObject.GObject, Nautilus.MenuProvider):
             icon=icon)
 
         return item
-    
+
     def _menu_compare_left_cb(self, menu, file):
         self.left = file
 
@@ -50,24 +52,29 @@ class TurtleCompareMenuProvider(GObject.GObject, Nautilus.MenuProvider):
     def get_file_items(self, files):
         """ get_file_items from Nautilus.MenuProvider """
         items = []
-        if len(files) == 1:
-            file = files[0].get_location().get_path()
-            item = self._create_menu_item("TurtleCompareMenuProvider::CompareLeft", "Compare later...")
-            item.connect('activate', self._menu_compare_left_cb, file)
-            items.append(item)
 
-            if self.left is not None:
-                item = self._create_menu_item("TurtleCompareMenuProvider::CompareRight", f"Compare to {self.left}...")
-                item.connect('activate', self._menu_compare_right_cb, file)
+        if self.settings is None:
+            self.settings = turtlevcs.get_settings()
+
+        if self.settings.get_boolean("show-compare"):
+            if len(files) == 1:
+                file = files[0].get_location().get_path()
+                item = self._create_menu_item("TurtleCompareMenuProvider::CompareLeft", "Compare later...")
+                item.connect('activate', self._menu_compare_left_cb, file)
                 items.append(item)
-        
-        elif len(files) == 2:
-            file1 = files[0].get_location().get_path()
-            file2 = files[1].get_location().get_path()
 
-            item = self._create_menu_item("TurtleCompareMenuProvider::Compare", f"Compare files...")
-            item.connect('activate', self._menu_compare_cb, file1, file2)
+                if self.left is not None:
+                    item = self._create_menu_item("TurtleCompareMenuProvider::CompareRight", f"Compare to {self.left}...")
+                    item.connect('activate', self._menu_compare_right_cb, file)
+                    items.append(item)
+            
+            elif len(files) == 2:
+                file1 = files[0].get_location().get_path()
+                file2 = files[1].get_location().get_path()
 
-            items.append(item)
+                item = self._create_menu_item("TurtleCompareMenuProvider::Compare", f"Compare files...")
+                item.connect('activate', self._menu_compare_cb, file1, file2)
+
+                items.append(item)
         
         return items

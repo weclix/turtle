@@ -53,7 +53,7 @@
                 <property name="title">Show Emblems</property>
                 <property name="subtitle">Show Emblems in Files</property>
                 <child>
-                  <object class="GtkSwitch" id="vc_show_emblems">
+                  <object class="GtkSwitch" id="plugins_show_emblems">
                     <property name="valign">center</property>
                   </object>
                 </child>
@@ -64,7 +64,7 @@
                 <property name="title">Enable in every folder</property>
                 <property name="subtitle">Enable outside of git repository folders</property>
                 <child>
-                  <object class="GtkSwitch" id="vc_enable_everywhere">
+                  <object class="GtkSwitch" id="plugins_enable_everywhere">
                     <property name="valign">center</property>
                   </object>
                 </child>
@@ -75,7 +75,7 @@
                 <property name="title">Show Compare</property>
                 <property name="subtitle">Show Compare Menu in Files</property>
                 <child>
-                  <object class="GtkSwitch" id="compare_diff_tool">
+                  <object class="GtkSwitch" id="plugins_show_compare">
                     <property name="valign">center</property>
                   </object>
                 </child>

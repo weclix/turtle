@@ -15,6 +15,13 @@
         Show emblems in nautilus plugin
       </description>
     </key>
+    <key name="show-compare" type="b">
+      <default>true</default>
+      <summary>Show compare</summary>
+      <description>
+        Show compare in nautilus plugin
+      </description>
+    </key>
     <key name="ssh-key" type="s">
       <default>""</default>
       <summary>SSH key</summary>

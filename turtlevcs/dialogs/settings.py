@@ -37,9 +37,9 @@ class SettingsWindow(Adw.PreferencesWindow):
     git_name = Gtk.Template.Child()
     git_mail = Gtk.Template.Child()
     git_ssh_key = Gtk.Template.Child()
-    vc_enable_everywhere = Gtk.Template.Child()
-    vc_show_emblems = Gtk.Template.Child()
-    compare_diff_tool = Gtk.Template.Child()
+    plugins_enable_everywhere = Gtk.Template.Child()
+    plugins_show_emblems = Gtk.Template.Child()
+    plugins_show_compare = Gtk.Template.Child()
 
     open_dialog = None
 
@@ -77,11 +77,15 @@ class SettingsWindow(Adw.PreferencesWindow):
     def _init_settings(self):
         if self.settings:
             self.settings.bind("enable-everywhere",
-                               self.vc_enable_everywhere,
+                               self.plugins_enable_everywhere,
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
             self.settings.bind("show-emblems",
-                               self.vc_show_emblems,
+                               self.plugins_show_emblems,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind("show-compare",
+                               self.plugins_show_compare,
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
             self.settings.bind("ssh-key",
