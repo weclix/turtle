@@ -8,37 +8,8 @@
 
     <child>
       <object class="AdwPreferencesPage">
-
-        <child>
-          <object class="AdwPreferencesGroup">
-            <property name="title">General</property>
-
-            <child>
-              <object class="AdwActionRow">
-                <property name="title">Enable in every folder</property>
-                <property name="subtitle">Enable outside of git repository folders</property>
-                <child>
-                  <object class="GtkSwitch" id="general_enable_everywhere">
-                    <property name="valign">center</property>
-                    <!-- <signal name="state-set" handler="gitconfig_toggled_handler" /> -->
-                  </object>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="AdwActionRow">
-                <property name="title">Show Emblems</property>
-                <property name="subtitle">Show Emblems in Nautilus</property>
-                <child>
-                  <object class="GtkSwitch" id="general_show_emblems">
-                    <property name="valign">center</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-
-          </object>
-        </child>
+        <property name="title">General</property>
+        <property name="icon-name">preferences-system-symbolic</property>
 
         <child>
           <object class="AdwPreferencesGroup" id="git_group">
@@ -71,6 +42,56 @@
 
           </object>
         </child>
+
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Files Plugins</property>
+
+            
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show Emblems</property>
+                <property name="subtitle">Show Emblems in Files</property>
+                <child>
+                  <object class="GtkSwitch" id="vc_show_emblems">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Enable in every folder</property>
+                <property name="subtitle">Enable outside of git repository folders</property>
+                <child>
+                  <object class="GtkSwitch" id="vc_enable_everywhere">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show Compare</property>
+                <property name="subtitle">Show Compare Menu in Files</property>
+                <child>
+                  <object class="GtkSwitch" id="compare_diff_tool">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+    <child>
+      <object class="AdwPreferencesPage">
+        <property name="title">Tools</property>
+        <property name="icon-name">preferences-other-symbolic</property>
 
         <child>
           <object class="AdwPreferencesGroup">
