@@ -90,13 +90,35 @@ class LogListModelEntry(GObject.Object):
         self.color = color
 
 
-# TODO implement GListModel directly
-class LogListModel(Gio.ListStore):
+class LogListModel(GObject.Object, Gio.ListModel):
     """ push model contains commits to push """
     maximum = 0
+    items = []
 
     def __init__(self):
-        Gio.ListStore.__init__(self)
+        GObject.Object.__init__(self)
+
+    def do_get_item(self, position):
+        """ get item in model """
+        if position < len(self.items):
+            return self.items[position]
+
+        return None
+
+    def do_get_item_type(self):
+        """ get model item type """
+        return type(LogListModelEntry)
+
+    def do_get_n_items(self):
+        """ get model item list length """
+        return len(self.items)
+
+    def set_items(self, items):
+        """ update model items """
+        old_length = len(self.items)
+        self.items = items
+        self.items_changed(0, old_length, len(self.items))
+
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/log.ui")
 class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
@@ -107,6 +129,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     }
 
     select_button = Gtk.Template.Child()
+    content_box = Gtk.Template.Child()
     all_branches_button = Gtk.Template.Child()
     listview = Gtk.Template.Child()
     selection_model = Gtk.Template.Child()
@@ -129,6 +152,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
         PopoverBase.__init__(self)
+
+        self.close_by_progress = False
 
         css_data = b"""
         columnview.graph-margin row cell:first-child {
@@ -166,6 +191,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.commit_table = CommitTable(self.turtle)
         self.commit_table.column_selected.set_visible(False)
         self.scrolled_window_commits.set_child(self.commit_table)
+
+        self.model = LogListModel()
+        self.selection_model.set_model(self.model)
 
         self.__refresh()
 
@@ -232,7 +260,20 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.__refresh()
 
     def __refresh(self):
-        # TODO refresh in thread and show Progress
+        self.content_box.set_sensitive(False)
+        self.model.set_items([])
+        self._show_progress_window("Loading", self._do_refresh)
+
+    def __finish_update(self, model_list):
+        self.model.set_items(model_list)
+
+        # trigger selection changed handler manually once
+        self._log_selection_changed_handler(self.selection_model, 0, None)
+
+        self.content_box.set_sensitive(True)
+        self.progress.close()
+
+    def _do_refresh(self):
         self.current_hex = self.turtle.get_current_commit_hex()
         self.current_branch = self.turtle.get_current_branch_name()
 
@@ -240,13 +281,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         for _ in BRANCH_COLORS:
             self.branch_colors_in_use.append(False)
 
-        self.model = LogListModel()
-        self.selection_model.set_model(self.model)
-
         status, _ = self.turtle.get_commit_info(
             show_unversioned=True,
             show_ignored=False,
             amend=False)
+
+        model_list = []
 
         if not self.select_mode:
             entry = LogListModelEntry(
@@ -264,7 +304,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                     file,
                     None))
             entry.set_diff([diff_list])
-            self.model.append(entry)
+            model_list.append(entry)
 
         all_branches = self.all_branches_button.get_active()
         commit_list = self.turtle.log(all_branches=all_branches)
@@ -361,10 +401,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             if len(entry.lines) > self.model.maximum:
                 self.model.maximum = len(entry.lines)
 
-            self.model.append(entry)
+            model_list.append(entry)
 
-        # trigger selection changed handler manually once
-        self._log_selection_changed_handler(self.selection_model, 0, None)
+        GLib.timeout_add(0, self.__finish_update, model_list)
 
     def __get_next_color(self, i, lines):
         color_found = False
@@ -399,7 +438,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     @Gtk.Template.Callback()
     def _log_selection_changed_handler(self, selection_model, position, data):
         item = self.get_selected_commit()
-        self.commit_table.update_model_with_diff(item.diff)
+        if item is not None:
+            self.commit_table.update_model_with_diff(item.diff)
 
     @Gtk.Template.Callback()
     def _select_clicked(self, widget):
