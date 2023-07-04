@@ -19,6 +19,7 @@ import os
 from datetime import datetime
 import math
 import gi
+from turtlevcs.turtle import PullAction
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
 from turtlevcs.dialogs.commit_table import CommitTable
@@ -179,6 +180,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.select_button.set_visible(select_button_visible)
         self.select_mode = select_button_visible
 
+        self._add_action("action-pull-branch", self._pull_branch_from_popover)
         self._add_action("action-checkout-branch", self._checkout_branch_from_popover)
         self._add_action("action-checkout-commit", self._checkout_commit_from_popover)
         self._add_action("action-merge-branch", self._merge_branch_from_popover)
@@ -202,6 +204,13 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         selected = self.selection_model.get_selected()
         item = self.model.get_item(selected)
         return item
+
+    def _pull_branch_from_popover(self, widget, data):
+        self.model.set_items([])
+        self._show_progress_window("Pulling", [self._do_pull, self._do_refresh])
+
+    def _do_pull(self):
+        self.turtle.pull(None, None, PullAction.FETCH_AND_MERGE)
 
     def _checkout_branch_from_popover(self, widget, data):
         name = data.get_string()
@@ -260,7 +269,6 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.__refresh()
 
     def __refresh(self):
-        self.content_box.set_sensitive(False)
         self.model.set_items([])
         self._show_progress_window("Loading", self._do_refresh)
 
@@ -270,7 +278,6 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         # trigger selection changed handler manually once
         self._log_selection_changed_handler(self.selection_model, 0, None)
 
-        self.content_box.set_sensitive(True)
         self.progress.close()
 
     def _do_refresh(self):
@@ -589,15 +596,21 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                     label = gesture.get_widget()
                     current_branch_name = label.get_text()
 
-                    self._create_popover(
-                        label,
-                        [
-                            (f"Checkout {current_branch_name}", "win.action-checkout-branch", current_branch_name),
-                            (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
-                            (f"Merge {current_branch_name}", "win.action-merge-branch", current_branch_name),
-                            (f"Rebase onto {current_branch_name}", "win.action-rebase-branch", current_branch_name),
-                            (f"Delete branch {current_branch_name}", "win.delete-branch", current_branch_name),
-                        ])
+                    entries = []
+                    if current_branch_name == self.current_branch:
+                        entries.append(
+                            (f"Pull {current_branch_name}", "win.action-pull-branch", current_branch_name))
+
+                    entries.extend(
+                    [
+                        (f"Checkout {current_branch_name}", "win.action-checkout-branch", current_branch_name),
+                        (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
+                        (f"Merge {current_branch_name}", "win.action-merge-branch", current_branch_name),
+                        (f"Rebase onto {current_branch_name}", "win.action-rebase-branch", current_branch_name),
+                        (f"Delete branch {current_branch_name}", "win.delete-branch", current_branch_name),
+                    ])
+
+                    self._create_popover(label, entries)
 
                 self._add_popover_gesture(label_branch, gesture_pressed_branch)
                 box.prepend(label_branch)
