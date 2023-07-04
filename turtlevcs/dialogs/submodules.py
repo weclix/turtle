@@ -27,7 +27,7 @@ from turtlevcs.dialogs import Notification
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio
+from gi.repository import Gtk, GLib
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/dialogs/add_submodules.ui")
@@ -135,7 +135,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
             message = str(ex)
 
         self._set_progress_message(title, message)
-        self.__update()
+        GLib.timeout_add(0, self.__update)
 
     def _delete_callback(self, dialog, response):
         if response == "ok":
@@ -253,7 +253,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
             try:
                 row.set_title(submodule.path)
                 self.submodule_selections.append((submodule.path, checkbutton))
-            except:
+            except Exception:
                 row.set_title("[invalid submodule path]")
                 valid = False
             try:
