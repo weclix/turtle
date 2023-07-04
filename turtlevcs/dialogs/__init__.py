@@ -37,11 +37,11 @@ class Notification(Adw.MessageDialog):
 
 class Progress(Adw.MessageDialog, threading.Thread):
     """ progress dialog, runs a function in a thread and shows its progress """
-    function = None
+    functions = None
     running = False
     progress_bar = None
 
-    def __init__(self, message, function, parent=None):
+    def __init__(self, message, functions, parent=None):
         Adw.MessageDialog.__init__(self, transient_for=parent)
         threading.Thread.__init__(self, target=self._thread_function)
 
@@ -52,7 +52,11 @@ class Progress(Adw.MessageDialog, threading.Thread):
         self.add_response("yes", "Ok")
         self.set_response_enabled("yes", False)
 
-        self.function = function
+        if isinstance(functions, list):
+            self.functions = functions
+        else:
+            self.functions = [functions]
+
         self.start()
 
     def run(self):
@@ -63,11 +67,13 @@ class Progress(Adw.MessageDialog, threading.Thread):
     def _thread_function(self):
         self.running = True
         GLib.timeout_add(100, self._pulse)
-        if self.function:
-            try:
-                self.function()
-            except Exception as ex:
-                self.set_body(f"error: {str(ex)}")
+
+        for function in self.functions:
+            if function and callable(function):
+                try:
+                    function()
+                except Exception as ex:
+                    self.set_body(f"error: {str(ex)}")
 
         self.running = False
 
@@ -129,7 +135,7 @@ class MultilineInput(Adw.MessageDialog):
         confirm = response == "ok"
         if self.callback:
             buffer = widget.get_extra_child().get_child().get_buffer()
-            start, end = buffer.get_bounds() 
+            start, end = buffer.get_bounds()
             new_message = buffer.get_text(start, end, False)
             self.callback(confirm, new_message)
 
