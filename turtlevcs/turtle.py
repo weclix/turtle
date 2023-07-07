@@ -203,12 +203,19 @@ class Turtle():
 
     def pull(self, branch_name, remote_name, pull_action):
         """ pull a branch from remote """
-        if not branch_name:
-            branch_name = self.repo.head.shorthand
+        if self.repo.head_is_detached:
+            if pull_action is PullAction.FETCH_ONLY and len(self.repo.remotes) == 1:
+                remote_name = self.repo.remotes[0].name
+            else:
+                raise Exception("HEAD is detached")
+        
+        else:
+            if not branch_name:
+                branch_name = self.repo.head.shorthand
 
-        if not remote_name:
-            branch = self.repo.branches[branch_name]
-            remote_name = branch.upstream.remote_name
+            if not remote_name:
+                branch = self.repo.branches[branch_name]
+                remote_name = branch.upstream.remote_name
 
         remote = self.repo.remotes[remote_name]
         keypair = turtlevcs.get_keypair()
@@ -366,7 +373,8 @@ class Turtle():
             self.repo.checkout(refname=ref, strategy=strategy)
 
         if new_branch_name:
-            self.repo.branches.create(new_branch_name, self.repo.head, override)
+            commit = self.repo.revparse_single(self.repo.head.name)
+            self.repo.branches.create(new_branch_name, commit, override)
 
     def init_submodules(self, callbacks=None, repo=None):
         """ init all submodules recursively """
