@@ -3,7 +3,7 @@ import sys
 import time
 import pytest
 import gi
-from tests.test_base import TestBase
+from test_base import TestBase
 from turtlevcs.turtle_plugin import TurtlePlugin
 
 gi.require_version("Gtk", "4.0")
