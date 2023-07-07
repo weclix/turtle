@@ -35,6 +35,7 @@ class PullWindow(Adw.ApplicationWindow, DialogBase, PullBase):
 
     pull_button = Gtk.Template.Child()
 
+    fetch_only = Gtk.Template.Child()
     fetch_and_merge = Gtk.Template.Child()
     fetch_and_rebase = Gtk.Template.Child()
 
@@ -64,7 +65,9 @@ class PullWindow(Adw.ApplicationWindow, DialogBase, PullBase):
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
-        if self.fetch_and_merge.get_active():
+        if self.fetch_only.get_active():
+            pull_action = PullAction.FETCH_ONLY
+        elif self.fetch_and_merge.get_active():
             pull_action = PullAction.FETCH_AND_MERGE
         elif self.fetch_and_rebase.get_active():
             pull_action = PullAction.FETCH_AND_REBASE

@@ -46,8 +46,14 @@
                     <property name="subtitle">Pull Action</property>
                     <property name="selectable">0</property>
                     <child>
+                      <object class="GtkCheckButton" id="fetch_only">
+                        <property name="label">Fetch Only</property>
+                      </object>
+                    </child>
+                    <child>
                       <object class="GtkCheckButton" id="fetch_and_merge">
                         <property name="label">Fetch and Merge</property>
+                        <property name="group">fetch_only</property>
                         <property name="active">1</property>
                       </object>
                     </child>
