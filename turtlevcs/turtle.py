@@ -371,6 +371,10 @@ class Turtle():
         else:
             is_remote_branch = self.repo.lookup_branch(name, pygit2.GIT_BRANCH_REMOTE)
             branch = self.repo.branches[name]
+            
+            if is_remote_branch:
+                new_branch_name = branch.shorthand.removeprefix(branch.remote_name).removeprefix("/")
+
             ref = self.repo.lookup_reference(branch.name)
             self.repo.checkout(refname=ref, strategy=strategy)
 
