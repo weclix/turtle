@@ -363,18 +363,25 @@ class Turtle():
         """ checkout a branch or commit """
 
         strategy = pygit2.GIT_CHECKOUT_FORCE if force else pygit2.GIT_CHECKOUT_SAFE
+        is_remote_branch = False
         if commit_instead_of_branch:
             commit = self.repo.revparse_single(name)
             self.repo.checkout_tree(treeish=commit, strategy=strategy)
             self.repo.set_head(commit.id)
         else:
+            is_remote_branch = self.repo.lookup_branch(name, pygit2.GIT_BRANCH_REMOTE)
             branch = self.repo.branches[name]
             ref = self.repo.lookup_reference(branch.name)
             self.repo.checkout(refname=ref, strategy=strategy)
 
         if new_branch_name:
             commit = self.repo.revparse_single(self.repo.head.name)
-            self.repo.branches.create(new_branch_name, commit, override)
+            new_branch = self.repo.branches.create(new_branch_name, commit, override)
+            if is_remote_branch:
+                new_branch.upstream = self.repo.branches[name]
+
+            new_ref = self.repo.lookup_reference(new_branch.name)
+            self.repo.checkout(refname=new_ref, strategy=strategy)
 
     def init_submodules(self, callbacks=None, repo=None):
         """ init all submodules recursively """
