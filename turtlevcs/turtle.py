@@ -54,6 +54,10 @@ class Turtle():
     def __init__(self, path):
         self.repo = pygit2.Repository(path)
 
+    def reload(self):
+        """ reload pygit2 repository """
+        self.repo = pygit2.Repository(self.repo.workdir)
+
     def get_repo_name(self):
         """ get the repository name (basically the local folder name) """
         # TODO is this the best way to find the "repository name"?
@@ -251,6 +255,8 @@ class Turtle():
                             tree,
                             [self.repo.head.target, branch.upstream.target])
                         self.repo.state_cleanup()
+                    else:
+                        pass # TODO notify about conflicts
 
             else:
                 pass # error
@@ -493,6 +499,55 @@ class Turtle():
         index.read()
         index.remove(path)
         index.write()
+
+    def get_conflicts(self, path=None):
+        conflicts = []
+
+        if self.repo.index.conflicts is not None:
+            for conflict in self.repo.index.conflicts:
+                if len(conflict) == 3:
+                    conflicts.append((conflict[0], conflict[1], conflict[2]))
+
+        return conflicts
+
+    def get_files_from_index(self, index, name):
+        """ store content of file from a commit into a tmp file and return temp file object """
+
+        temp = None
+        try:
+            file_path = index.path.split("/")[-1]
+            temp = tempfile.NamedTemporaryFile(suffix=f"__{name}_{file_path}")
+
+            blob = self.repo[index.id]
+
+            temp.write(blob.data)
+            temp.flush()
+        except Exception:
+            if temp:
+                temp.close()
+
+        return temp
+
+    def is_merge_in_progress(self):
+        """ check if a merge is currently in progress
+         if so also return the merge_head """
+        merge_path = self.repo.path + "MERGE_HEAD"
+        try:
+            merge_file = open(merge_path, "r")
+            if merge_file is not None:
+                merge_head = merge_file.readline().strip()
+                is_merge = len(merge_head) > 0
+
+                return is_merge, merge_head
+        except Exception as ex:
+            pass
+        return False, None
+
+    def stage_file(self, path):
+        """ stage a single file """
+        self.repo.index.add(path)
+        self.repo.index.write()
+
 
 def clone(url, path, recursive, bare, progress_callback):
     """ clone repository from url into local path """

@@ -31,6 +31,7 @@ from gi.repository import Gtk, Gio, GObject
 class CommitListModelEntryBase(GObject.Object):
     """ commit model entry base class, used for staged/tree headers """
 
+    selected = False
     path = None
 
     def __init__(self, path):
@@ -39,8 +40,7 @@ class CommitListModelEntryBase(GObject.Object):
         self.path = path
 
 class CommitListModelEntry(CommitListModelEntryBase):
-    """ an entry in the commit mode, which represents a single file """
-    selected = False
+    """ an entry in the commit model, which represents a single file """
     hex = None
     parent_hex = None
     status = 0

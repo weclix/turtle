@@ -118,6 +118,12 @@ class TurtlePlugin:
             create_branch.connect("activate", self._menu_activate_cb, "create_branch", path)
             submenu.append_item(create_branch)
 
+            resolve = self.menu_item_creator(
+                name=self.__create_menu_item_name("Resolve", additional),
+                label="Resolve")
+            resolve.connect("activate", self._menu_activate_cb, "resolve", path)
+            submenu.append_item(resolve)
+
             remotes = self.menu_item_creator(
                 name=self.__create_menu_item_name("Remotes", additional),
                 label="Remotes")
@@ -274,7 +280,7 @@ class TurtlePlugin:
             case pygit2.GIT_STATUS_IGNORED:
                 file.add_emblem("emblem-dropbox-selsync")
             case pygit2.GIT_STATUS_CONFLICTED:
-                file.add_emblem("dialog-question")
+                file.add_emblem("software-update-urgent")
 
     def __create_menu_item_name(self, name, additional=""):
         item_name = "TurtleMenuProvider::"

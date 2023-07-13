@@ -70,6 +70,13 @@ class DialogBase():
     def _key_release_event(self, controller, keyval, keycode, state):
         pass
 
+    def _show_new_window(self, window, close=True):
+        window.present()
+        app = self.get_application()
+        app.add_window(window)
+        if close:
+            self.close()
+
     def _show_progress_window(self, message, function):
         self.progress = Progress(message, function, self)
         self.progress.connect("response", self._on_close_by_progress)
