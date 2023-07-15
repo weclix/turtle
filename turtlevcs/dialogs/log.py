@@ -210,12 +210,18 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self._show_progress_window("Pulling", [self._do_pull, self._do_refresh])
 
     def _do_pull(self):
-        self.turtle.pull(None, None, PullAction.FETCH_AND_MERGE)
+        message, title = self.turtle.pull(None, None, PullAction.FETCH_AND_MERGE)
+        if message is not None:
+            self._set_progress_message(title, message)
 
     def _checkout_branch_from_popover(self, widget, data):
         name = data.get_string()
-        self.turtle.checkout(name=name)
-        GLib.idle_add(self.__refresh)
+        try:
+            self.turtle.checkout(name=name)
+            GLib.idle_add(self.__refresh)
+        except Exception as ex:
+            notification = Notification(str(ex), parent=self)
+            notification.set_visible(True)
 
     def _checkout_commit_from_popover(self, widget, data):
         name = data.get_string()

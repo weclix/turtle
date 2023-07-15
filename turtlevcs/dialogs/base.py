@@ -83,8 +83,9 @@ class DialogBase():
         self.progress.set_visible(True)
 
     def _set_progress_message(self, message, details=None):
-        self.progress.set_heading(message)
-        if details:
+        if message is not None:
+            self.progress.set_heading(message)
+        if details is not None:
             self.progress.set_body(details)
 
     def _on_close_by_progress(self, widget, response):
@@ -209,14 +210,17 @@ class PullBase():
 
     def _do_pull(self):
         try:
-            self.turtle.pull(self.branch_name, self.remote_name, self.pull_action)
-            title = "Updated"
-            summary = "Successfully updated branch."
+            message, title = self.turtle.pull(self.branch_name, self.remote_name, self.pull_action)
+
+            if title is None:
+                title = "Updated"
+            if message is None:
+                message = "Successfully updated branch."
         except Exception as ex:
             title = "Update Failed"
-            summary = f"{str(ex)}"
+            message = f"{str(ex)}"
 
-        self._set_progress_message(title, details=summary)
+        self._set_progress_message(title, details=message)
 
     def _branch_or_upstream_changed(self):
         if not self.is_updating:

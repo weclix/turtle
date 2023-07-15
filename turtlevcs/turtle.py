@@ -215,6 +215,8 @@ class Turtle():
 
     def pull(self, branch_name, remote_name, pull_action):
         """ pull a branch from remote """
+        title = None
+        message = None
         if self.repo.head_is_detached:
             if pull_action is PullAction.FETCH_ONLY and len(self.repo.remotes) == 1:
                 remote_name = self.repo.remotes[0].name
@@ -264,10 +266,13 @@ class Turtle():
                             [self.repo.head.target, branch.upstream.target])
                         self.repo.state_cleanup()
                     else:
-                        pass # TODO notify about conflicts
+                        title = "Conflicts"
+                        message = "Fix conflicts and then commit the result"
 
             else:
-                pass # error
+                message = "Merge failed"
+
+        return message, title
 
     def log(self, all_branches=False):
         """ get commit log of current branch """
