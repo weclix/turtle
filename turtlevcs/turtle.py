@@ -104,9 +104,14 @@ class Turtle():
     def commit(self, message, amend, files, deleted_file):
         """ commit files """
         error = None
+        is_merge = False
+        merge_head = None
         try:
             ref = self.repo.head.name
             parents = [self.repo.head.target]
+            is_merge, merge_head = self.is_merge_in_progress()
+            if is_merge:
+                parents.append(merge_head)
         except Exception:
             ref = "HEAD"
             parents = []
@@ -136,6 +141,9 @@ class Turtle():
                 else:
                     self.repo.create_commit(
                         ref, signature, signature, message, tree, parents)
+                    
+                if is_merge:
+                    self.repo.state_cleanup()
             except Exception as ex:
                 total = -1
                 error = str(ex)
@@ -527,6 +535,19 @@ class Turtle():
                 temp.close()
 
         return temp
+    
+    def is_merge_in_progress(self):
+        merge_path = self.repo.path + "MERGE_HEAD"
+        try:
+            merge_file = open(merge_path, "r")
+            if merge_file is not None:
+                merge_head = merge_file.readline().strip()
+                is_merge = len(merge_head) > 0
+
+                return is_merge, merge_head
+        except Exception as ex:
+            pass
+        return False, None
 
     def is_merge_in_progress(self):
         """ check if a merge is currently in progress

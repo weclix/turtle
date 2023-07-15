@@ -35,6 +35,14 @@
           </object>
         </child>
 
+        <child>
+          <object class="AdwBanner" id="banner">
+            <property name="title">This is a merge commit</property>
+            <property name="button-label">Ok</property>
+            <signal name="button-clicked" handler="_hide_banner" />
+          </object>
+        </child>
+
         <!-- content -->
         <child>
           <object class="GtkBox">

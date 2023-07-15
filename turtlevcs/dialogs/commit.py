@@ -35,6 +35,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     __gtype_name__ = "CommitWindow"
 
     commit_button = Gtk.Template.Child()
+    banner = Gtk.Template.Child()
     amend = Gtk.Template.Child()
     message = Gtk.Template.Child()
     show_unversioned = Gtk.Template.Child()
@@ -50,6 +51,10 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
         self.listview = CommitTable(self.turtle)
         self.scolled_window.set_child(self.listview)
+
+        is_merge, _ = self.turtle.is_merge_in_progress()
+        if is_merge:
+            self.banner.set_revealed(True)
 
         self.__update()
 
@@ -137,6 +142,10 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
         self.__update()
+
+    @Gtk.Template.Callback()
+    def _hide_banner(self, widget):
+        self.banner.set_visible(False)
 
     @Gtk.Template.Callback()
     def _message_entry_button_handler(self, widget):
