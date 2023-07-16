@@ -18,6 +18,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import subprocess
 import tempfile
+import pygit2
 import gi
 import turtlevcs
 
@@ -27,31 +28,121 @@ from gi.repository import Adw
 from gi.repository import Gtk, Gio, GObject
 
 
-class CommitListModelEntry(GObject.Object):
+class CommitListModelEntryBase(GObject.Object):
+    """ commit model entry base class, used for staged/tree headers """
+
+    path = None
+
+    def __init__(self, path):
+        GObject.Object.__init__(self)
+
+        self.path = path
+
+class CommitListModelEntry(CommitListModelEntryBase):
     """ an entry in the commit mode, which represents a single file """
     selected = False
     hex = None
     parent_hex = None
-    path = None
     status = 0
+    is_committed = 0
 
-    def __init__(self, path, status, hex=None, parent_hex=None):
-        GObject.Object.__init__(self)
-        self.path = path
+    def __init__(self, path, status, hex=None, parent_hex=None, is_committed=False):
+        CommitListModelEntryBase.__init__(self, path)
         self.status = status
         self.hex = hex
         self.parent_hex = parent_hex
+        self.is_committed = is_committed
+
+        self.selected = self.is_staged()
 
     def set_selected(self, widget):
         """ (de)select this file to be committed """
         self.selected = widget.get_active()
 
+    def is_staged(self):
+        """ check if the file is staged """
+        if self.is_committed:
+            return False
 
-class CommitListModel(Gio.ListStore):
+        is_staged = False
+        staged_status = [
+            pygit2.GIT_STATUS_INDEX_DELETED,
+            pygit2.GIT_STATUS_INDEX_MODIFIED,
+            pygit2.GIT_STATUS_INDEX_NEW,
+            pygit2.GIT_STATUS_INDEX_RENAMED,
+            pygit2.GIT_STATUS_INDEX_TYPECHANGE,
+        ]
+
+        for status in staged_status:
+            if self.status & status:
+                is_staged = True
+                break
+
+        return is_staged
+
+
+class CommitListModel(GObject.Object, Gio.ListModel):
     """ commit model, contains files to commit """
 
+    staged_items = []
+    items = []
+
     def __init__(self):
-        Gio.ListStore.__init__(self)
+        GObject.Object.__init__(self)
+
+    def do_get_item(self, position):
+        """ get item in model """
+
+        if position < len(self.staged_items):
+            return self.staged_items[position]
+
+        position = position - len(self.staged_items)
+
+        # hide Working Tree header if no staged items are availabe
+        if len(self.staged_items) == 0:
+            position = position + 1
+
+        if position < len(self.items):
+            return self.items[position]
+
+        return None
+
+    def do_get_item_type(self):
+        """ get model item type """
+        return type(CommitListModelEntryBase)
+
+    def do_get_n_items(self):
+        """ get model item list length """
+        n = len(self.staged_items) + len(self.items)
+
+        # hide Working Tree header if no staged items are availabe
+        if len(self.staged_items) == 0 and n > 0:
+            n = n - 1
+
+        return n
+
+    def add(self, item):
+        """ add an item to the model list """
+        n_old = self.do_get_n_items()
+        if item.is_staged():
+            if len(self.staged_items) == 0:
+                self.staged_items.append(CommitListModelEntryBase("Staged"))
+            self.staged_items.append(item)
+        else:
+            if len(self.items) == 0:
+                self.items.append(CommitListModelEntryBase("Working Tree"))
+            self.items.append(item)
+
+        self.items_changed(0, n_old, self.do_get_n_items())
+
+    def clear(self):
+        """ remove all items """
+        n_old = self.do_get_n_items()
+        self.items.clear()
+        self.staged_items.clear()
+
+        self.items_changed(0, n_old, 0)
+
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit_table.ui")
@@ -70,6 +161,7 @@ class CommitTable(Gtk.ColumnView):
 
         self.turtle = turtle
 
+        # TODO implement selection model to make headers non selectable
         self.selection_model.set_model(self.model)
 
     def update_model_with_status(self, status):
@@ -77,15 +169,14 @@ class CommitTable(Gtk.ColumnView):
         self.is_diff_table = False
 
         old_model = self.model
-        self.model = CommitListModel()
-        self.selection_model.set_model(self.model)
+        self.model.clear()
 
         for file in status:
             entry = CommitListModelEntry(path=file, status=status[file])
             # find_with_equal_func is currently broken
             # see https://gitlab.gnome.org/GNOME/pygobject/-/issues/493
             old = None
-            count = old_model.get_n_items()
+            count = old_model.get_n_items() if old_model is not None else 0
             i = 0
             while i < count:
                 old = old_model.get_item(i)
@@ -95,20 +186,20 @@ class CommitTable(Gtk.ColumnView):
             if i < count:
                 entry.selected = old.selected
 
-            self.model.append(entry)
+            self.model.add(entry)
 
         return self.model.get_n_items()
 
-    def update_model_with_diff(self, diff):
+    def update_model_with_diff(self, diff, is_committed):
         """ set the current commits from a diff list """
         self.is_diff_table = True
 
-        self.model.remove_all()
+        self.model.clear()
 
         if len(diff) > 0:
             for status, hex, parent_hex, new_path, old_path in diff[0]:
-                entry = CommitListModelEntry(path=new_path, status=status, hex=hex, parent_hex=parent_hex)
-                self.model.append(entry)
+                entry = CommitListModelEntry(path=new_path, status=status, hex=hex, parent_hex=parent_hex, is_committed=is_committed)
+                self.model.add(entry)
 
     @Gtk.Template.Callback()
     def _listview_activated_handler(self, widget, position):
@@ -118,23 +209,30 @@ class CommitTable(Gtk.ColumnView):
         path2 = None
         try:
             item = self.model.get_item(position)
-            if self.is_diff_table and item.hex:
-                if item.parent_hex:
-                    temp1 = self.turtle.get_file_from_commit(item.parent_hex, item.path)
-                    path1 = temp1.name
+            if isinstance(item, CommitListModelEntry):
+                if self.is_diff_table and item.hex:
+                    if item.parent_hex:
+                        temp1 = self.turtle.get_file_from_commit(item.parent_hex, item.path)
+                        path1 = temp1.name
+                    else:
+                        # TODO find a bette way to do this
+                        temp1 = tempfile.NamedTemporaryFile(suffix=f"__-_{item.path}")
+                        path1 = temp1.name
+                    temp2 = self.turtle.get_file_from_commit(item.hex, item.path)
+                    path2 = temp2.name
                 else:
-                    # TODO find a bette way to do this
-                    temp1 = tempfile.NamedTemporaryFile(suffix=f"__-_{item.path}")
-                    path1 = temp1.name
-                temp2 = self.turtle.get_file_from_commit(item.hex, item.path)
-                path2 = temp2.name
-            else:
-                temp1 = self.turtle.get_file_from_head(item.path)
-                path1 = temp1.name
-                path2 = self.turtle.get_full_file_path(item.path)
+                    if item.is_staged():
+                        temp1 = self.turtle.get_file_from_previous_commit(item.path)
+                        path1 = temp1.name
+                        temp2 = self.turtle.get_file_from_head(item.path)
+                        path2 = temp2.name
+                    else:
+                        temp1 = self.turtle.get_file_from_head(item.path)
+                        path1 = temp1.name
+                        path2 = self.turtle.get_full_file_path(item.path)
 
-            subprocess.run(["meld", path1, path2], check=False)
-        except Exception:
+                subprocess.run(["meld", path1, path2], check=False)
+        except Exception as ex:
             # TODO show dialog with error
             pass
 
@@ -154,8 +252,12 @@ class CommitTable(Gtk.ColumnView):
     def _column_selected_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         checkbox = listitem.get_child()
-        checkbox.set_active(item.selected)
-        checkbox.connect("toggled", item.set_selected)
+        if isinstance(item, CommitListModelEntry):
+            checkbox.set_active(item.selected)
+            checkbox.set_sensitive(not item.is_staged()) # TODO staging not implemented yet
+            checkbox.connect("toggled", item.set_selected)
+        else:
+            checkbox.set_visible(False)
 
     @Gtk.Template.Callback()
     def _column_path_setup_handler(self, factory, listitem):
@@ -168,6 +270,8 @@ class CommitTable(Gtk.ColumnView):
         item = listitem.get_item()
         label = listitem.get_child()
         label.set_label(item.path)
+        if not isinstance(item, CommitListModelEntry):
+            label.set_sensitive(False)
 
     @Gtk.Template.Callback()
     def _column_status_setup_handler(self, factory, listitem):
@@ -179,15 +283,16 @@ class CommitTable(Gtk.ColumnView):
         item = listitem.get_item()
         label = listitem.get_child()
 
-        status_map = turtlevcs.status_map
-        if self.is_diff_table and item.hex:
-            status_map = turtlevcs.delta_status_map
+        if isinstance(item, CommitListModelEntry):
+            status_map = turtlevcs.status_map
+            if self.is_diff_table and item.hex:
+                status_map = turtlevcs.delta_status_map
 
-        if item.status in status_map:
-            label.set_label(status_map[item.status])
-        else:
-            # if multiple status bits are set, chose the first one
-            for key, status in status_map.items():
-                if key > 0 and item.status & key:
-                    label.set_label(status)
-                    break
+            if item.status in status_map:
+                label.set_label(status_map[item.status])
+            else:
+                # if multiple status bits are set, chose the first one TODO show all
+                for key, status in status_map.items():
+                    if key > 0 and item.status & key:
+                        label.set_label(status)
+                        break

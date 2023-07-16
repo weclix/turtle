@@ -324,11 +324,18 @@ class Turtle():
 
             temp.write(blob.data)
             temp.flush()
-        except Exception:
+        except Exception as ex:
             if temp:
                 temp.close()
 
         return temp
+    
+    def get_file_from_previous_commit(self, file):
+        """ store content of file from previous commit into a tmp file and return temp file object """
+        prev_commit = self.repo.revparse_single(self.repo.head.name)
+        hex = prev_commit.hex
+
+        return self.get_file_from_commit(hex, file)
 
     def get_branch_commit_dictionary(self):
         """ get a dictionary [commit] = branch """

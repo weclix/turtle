@@ -446,7 +446,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     def _log_selection_changed_handler(self, selection_model, position, data):
         item = self.get_selected_commit()
         if item is not None:
-            self.commit_table.update_model_with_diff(item.diff)
+            self.commit_table.update_model_with_diff(item.diff, is_committed=item.hex is not None)
 
     @Gtk.Template.Callback()
     def _select_clicked(self, widget):
