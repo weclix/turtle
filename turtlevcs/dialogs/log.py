@@ -327,29 +327,36 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 author=commit.author.name,
                 date=commit.commit_time)
 
+
+            def add_diff_to_list(diff, diffs):
+                if diff is not None and diffs is not None:
+                    for patch in diff:
+                        diffs.append((
+                            patch.delta.status,
+                            commit.hex,
+                            parent_hex,
+                            patch.delta.new_file.path,
+                            patch.delta.old_file.path))
+
             # get commit and file name of diff
             diff = None
-            diff_list = []
+            list_of_diffs = []
             parent_hex = None
             if len(commit.parents) > 0:
-                # TODO get diff from all parents
-                parent = commit.parents[0]
-                parent_hex = parent.hex
-                diff = parent.tree.diff_to_tree(commit.tree)
-                diff_list = []
+                for parent in commit.parents:
+                    diffs = []
+                    parent_hex = parent.hex
+                    diff = parent.tree.diff_to_tree(commit.tree)
+                    add_diff_to_list(diff, diffs)
+                    list_of_diffs.append(diffs)
             else:
                 # this is the first commit
+                diffs = []
                 diff = commit.tree.diff_to_tree()
+                add_diff_to_list(diff, diffs)
+                list_of_diffs.append(diffs)
 
-            if diff:
-                for patch in diff:
-                    diff_list.append((
-                        patch.delta.status,
-                        commit.hex,
-                        parent_hex,
-                        patch.delta.new_file.path,
-                        patch.delta.old_file.path))
-                entry.set_diff([diff_list])
+            entry.set_diff(list_of_diffs)
 
             # calculate graph data
             parents = []

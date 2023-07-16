@@ -84,6 +84,7 @@ class CommitListModelEntry(CommitListModelEntryBase):
 class CommitListModel(GObject.Object, Gio.ListModel):
     """ commit model, contains files to commit """
 
+    is_diff_model = False
     staged_items = []
     items = []
 
@@ -92,6 +93,10 @@ class CommitListModel(GObject.Object, Gio.ListModel):
 
     def do_get_item(self, position):
         """ get item in model """
+        if self.is_diff_model:
+            if position < len(self.items):
+                return self.items[position]
+            return None
 
         if position < len(self.staged_items):
             return self.staged_items[position]
@@ -113,6 +118,9 @@ class CommitListModel(GObject.Object, Gio.ListModel):
 
     def do_get_n_items(self):
         """ get model item list length """
+        if self.is_diff_model:
+            return len(self.items)
+
         n = len(self.staged_items) + len(self.items)
 
         # hide Working Tree header if no staged items are availabe
@@ -124,14 +132,19 @@ class CommitListModel(GObject.Object, Gio.ListModel):
     def add(self, item):
         """ add an item to the model list """
         n_old = self.do_get_n_items()
-        if item.is_staged():
-            if len(self.staged_items) == 0:
-                self.staged_items.append(CommitListModelEntryBase("Staged"))
-            self.staged_items.append(item)
-        else:
-            if len(self.items) == 0:
-                self.items.append(CommitListModelEntryBase("Working Tree"))
+
+        if self.is_diff_model:
             self.items.append(item)
+            # self.items_changed(n_old, 0, 1)
+        else:
+            if item.is_staged():
+                if len(self.staged_items) == 0:
+                    self.staged_items.append(CommitListModelEntryBase("Staged"))
+                self.staged_items.append(item)
+            else:
+                if len(self.items) == 0:
+                    self.items.append(CommitListModelEntryBase("Working Tree"))
+                self.items.append(item)
 
         self.items_changed(0, n_old, self.do_get_n_items())
 
@@ -151,7 +164,6 @@ class CommitTable(Gtk.ColumnView):
     __gtype_name__ = "CommitTable"
 
     turtle = None
-    is_diff_table = False
     model = CommitListModel()
     selection_model = Gtk.Template.Child()
     column_selected = Gtk.Template.Child()
@@ -166,7 +178,7 @@ class CommitTable(Gtk.ColumnView):
 
     def update_model_with_status(self, status):
         """ set the current commits from a status list """
-        self.is_diff_table = False
+        self.model.is_diff_model = False
 
         old_model = self.model
         self.model.clear()
@@ -190,14 +202,21 @@ class CommitTable(Gtk.ColumnView):
 
         return self.model.get_n_items()
 
-    def update_model_with_diff(self, diff, is_committed):
+    def update_model_with_diff(self, diffs, is_committed):
         """ set the current commits from a diff list """
-        self.is_diff_table = True
+        self.model.is_diff_model = True
 
         self.model.clear()
 
-        if len(diff) > 0:
-            for status, hex, parent_hex, new_path, old_path in diff[0]:
+        show_headers = len(diffs) > 1
+        for diff in diffs:
+            if show_headers:
+                try:
+                    (_, _, hex, _, _) = diff[0]
+                    self.model.add(CommitListModelEntryBase(f"Diff to {hex}"))
+                except Exception as ex:
+                    pass
+            for status, hex, parent_hex, new_path, old_path in diff:
                 entry = CommitListModelEntry(path=new_path, status=status, hex=hex, parent_hex=parent_hex, is_committed=is_committed)
                 self.model.add(entry)
 
@@ -210,7 +229,7 @@ class CommitTable(Gtk.ColumnView):
         try:
             item = self.model.get_item(position)
             if isinstance(item, CommitListModelEntry):
-                if self.is_diff_table and item.hex:
+                if self.model.is_diff_model and item.hex:
                     if item.parent_hex:
                         temp1 = self.turtle.get_file_from_commit(item.parent_hex, item.path)
                         path1 = temp1.name
@@ -285,7 +304,7 @@ class CommitTable(Gtk.ColumnView):
 
         if isinstance(item, CommitListModelEntry):
             status_map = turtlevcs.status_map
-            if self.is_diff_table and item.hex:
+            if self.model.is_diff_model and item.hex:
                 status_map = turtlevcs.delta_status_map
 
             if item.status in status_map:
