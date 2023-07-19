@@ -202,7 +202,7 @@ class CommitTable(Gtk.ColumnView):
 
         return self.model.get_n_items()
 
-    def update_model_with_diff(self, diffs, is_committed):
+    def update_model_with_diff(self, diffs, is_committed=False):
         """ set the current commits from a diff list """
         self.model.is_diff_model = True
 
