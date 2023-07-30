@@ -19,6 +19,7 @@ import os
 from datetime import datetime
 import math
 import gi
+from turtlevcs import THEME_COLORS
 from turtlevcs.turtle import PullAction
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
@@ -29,22 +30,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
 from gi.repository import Gtk, Gdk, Gio, GLib, GObject
-
-
-BRANCH_COLORS = [
-    (0, 0.5, 0),
-    (0.5, 0, 0),
-    (0, 0, 0.5),
-    (0.5, 0, 0.5),
-    (0, 0.5, 0.5),
-    (0.5, 0.5, 0),
-    (0, 1, 0),
-    (1, 0, 0),
-    (0, 0, 1),
-    (1, 0, 1),
-    (0, 1, 1),
-    (1, 1, 0),
-]
 
 GRAPH_LINE_WIDTH = 18
 
@@ -60,7 +45,7 @@ class LogListModelEntry(GObject.Object):
     node = -1
     lines = []
     old_lines = []
-    color = (0, 0, 0)
+    color = -1
     controller = None
 
     def __init__(self, short_id, hex, message, author, date):
@@ -147,7 +132,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     model = None
 
     branch_colors_in_use = []
-    new_branch_colors_in_use = []
+    branch_connections = {}
 
     def __init__(self, path, select_button_visible=False):
         Adw.ApplicationWindow.__init__(self)
@@ -290,10 +275,6 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.current_hex = self.turtle.get_current_commit_hex()
         self.current_branch = self.turtle.get_current_branch_name()
 
-        self.branch_colors_in_use.clear()
-        for _ in BRANCH_COLORS:
-            self.branch_colors_in_use.append(False)
-
         status, _ = self.turtle.get_commit_info(
             show_unversioned=True,
             show_ignored=False,
@@ -383,38 +364,39 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             next_revisions[index : index + 1] = parents_to_add
 
             lines = []
-            self.new_branch_colors_in_use = []
-            for _ in BRANCH_COLORS:
-                self.new_branch_colors_in_use.append(False)
-            node_color = (255, 255, 255) # fallback color, should never be used
+            node_color_index = -2 # fallback color index, should never be used
+            self.branch_colors_in_use = []
+            for _ in THEME_COLORS:
+                self.branch_colors_in_use.append(0)
+            self.branch_connections = {}
+
+            self.__calculate_branch_connection_colors(revisions, old_lines)
 
             for i, revision in enumerate(revisions):
-                color = (0, 0, 0) # fallback color, in case of too many branches
+                color_index = -1 # fallback color index, in case of too many branches
                 if revision in next_revisions:
-                    color = self.__get_next_color(i, old_lines)
+                    color_index = self.__get_next_color_index(i)
                     if i == index:
-                        node_color = color
-                    lines.append((i, next_revisions.index(revision), color))
+                        node_color_index = color_index
+                    lines.append((i, next_revisions.index(revision), color_index))
                 elif revision == commit:
                     for parent in parents:
                         old_i = next_revisions.index(parent)
 
-                        color = self.__get_next_color(i, old_lines)
+                        color_index = self.__get_next_color_index(i)
                         if old_i == index:
-                            node_color = color
-                        elif node_color == (255, 255, 255) and i == index:
-                            node_color = color
-                        lines.append((i, old_i, color))
-
-                self.branch_colors_in_use = self.new_branch_colors_in_use
+                            node_color_index = color_index
+                        elif node_color_index == -2 and i == index:
+                            node_color_index = color_index
+                        lines.append((i, old_i, color_index))
 
             # special case for node color of very first commit
-            if node_color == (255, 255, 255):
-                for start, end, color in old_lines:
+            if node_color_index == -2:
+                for start, end, color_index in old_lines:
                     if start == index and end == index:
-                        node_color = color
+                        node_color_index = color_index
                         break
-            entry.set_line_data(index, lines, old_lines, node_color)
+            entry.set_line_data(index, lines, old_lines, node_color_index)
             revisions = next_revisions
             old_lines = lines
 
@@ -425,31 +407,33 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         GLib.timeout_add(0, self.__finish_update, model_list)
 
-    def __get_next_color(self, i, lines):
-        color_found = False
-        for _, end, old_color in lines:
-            if end == i:
-                color = old_color
-                if color in BRANCH_COLORS:
-                    used_index = BRANCH_COLORS.index(color)
-                    if self.new_branch_colors_in_use[used_index] is False:
-                        self.new_branch_colors_in_use[used_index] = True
-                        self.branch_colors_in_use[used_index] = True
-                        color_found = True
-                    break
-                elif color == (0, 0, 0):
-                    color_found = True
-                    break
-        if not color_found:
-            if False in self.branch_colors_in_use:
-                first_available_index = self.branch_colors_in_use.index(False)
-                color = BRANCH_COLORS[first_available_index]
-                self.new_branch_colors_in_use[first_available_index] = True
-                self.branch_colors_in_use[first_available_index] = True
-            else:
-                color = (0, 0, 0)
+    def __calculate_branch_connection_colors(self, revisions, old_lines):
+        for i, _ in enumerate(revisions):
+            for _, end, old_index in old_lines:
+                if end == i:
+                    if i not in self.branch_connections:
+                        self.branch_connections[i] = old_index
+                        self.branch_colors_in_use[old_index] += 1
+                        break
 
-        return color
+    def __get_next_color_index(self, i):
+        color_found = False
+        index = -1
+        if i in self.branch_connections:
+            index = self.branch_connections.pop(i)
+            color_found = True
+
+        if not color_found:
+            # colors may be used multiple times, find the (first) least used one
+            lowest_color_index = self.branch_colors_in_use[0]
+            for i in self.branch_colors_in_use:
+                if i < lowest_color_index:
+                    lowest_color_index = i
+
+            index = self.branch_colors_in_use.index(lowest_color_index)
+            self.branch_colors_in_use[index] += 1
+
+        return index
 
     @Gtk.Template.Callback()
     def _all_branches_changed_handler(self, widget):
@@ -478,17 +462,21 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     def _column_graph_bind_handler(self, factory, listitem):
         item = listitem.get_item()
         area = listitem.get_child()
-        # parent.set_css_name("cell")
-        # if item.hex:
-        #     area.set_content_height(30)
 
         def draw_me(area, context, width, height, entry):
+            def set_color_to_context_by_index(index, context):
+                (red, green, blue) = THEME_COLORS[index]
+                f_red = red / 255
+                f_green = green / 255
+                f_blue = blue / 255
+                context.set_source_rgb(f_red, f_green, f_blue)
+
             context.set_line_width(2)
             try:
                 # draw graph lines
                 i = 0
-                for start, end, (red, green, blue) in entry.old_lines:
-                    context.set_source_rgb(red, green, blue)
+                for start, end, color_index in entry.old_lines:
+                    set_color_to_context_by_index(color_index, context)
                     start_point = start * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2
                     end_point = end * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2
                     if start != end:
@@ -500,8 +488,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                     i += 1
 
                 i = 0
-                for start, end, (red, green, blue) in entry.lines:
-                    context.set_source_rgb(red, green, blue)
+                for start, end, color_index in entry.lines:
+                    set_color_to_context_by_index(color_index, context)
                     start_point = start * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2
                     end_point = end * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2
                     if start != end:
@@ -513,8 +501,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                     i += 1
 
                 # draw node circle
-                red, green, blue = entry.color
-                context.set_source_rgb(red, green, blue)
+                color_index = entry.color
+                set_color_to_context_by_index(color_index, context)
                 context.arc(
                     entry.node  * GRAPH_LINE_WIDTH + GRAPH_LINE_WIDTH / 2,
                     height / 2,

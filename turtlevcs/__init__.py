@@ -55,6 +55,18 @@ delta_status_map = {
 VERSION = "0.3"
 SCHEMA_ID = "de.philippun1.turtle"
 
+THEME_COLORS = [
+    # TODO use theme specific colors
+    # these are colors from the GNOME color palette
+    (26, 95, 180),
+    (38, 162, 105),
+    (229, 165, 10),
+    (198, 70, 0),
+    (165, 29, 45),
+    (97, 53, 131),
+    (99, 69, 44),
+]
+
 def get_full_version():
     """ get full version string of turtle """
     try:

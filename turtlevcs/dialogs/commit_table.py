@@ -214,10 +214,15 @@ class CommitTable(Gtk.ColumnView):
                 try:
                     (_, _, hex, _, _) = diff[0]
                     self.model.add(CommitListModelEntryBase(f"Diff to {hex}"))
-                except Exception as ex:
+                except Exception:
                     pass
-            for status, hex, parent_hex, new_path, old_path in diff:
-                entry = CommitListModelEntry(path=new_path, status=status, hex=hex, parent_hex=parent_hex, is_committed=is_committed)
+            for status, hex, parent_hex, new_path, __old_path in diff:
+                entry = CommitListModelEntry(
+                    path=new_path,
+                    status=status,
+                    hex=hex,
+                    parent_hex=parent_hex,
+                    is_committed=is_committed)
                 self.model.add(entry)
 
     @Gtk.Template.Callback()

@@ -325,7 +325,7 @@ class BasedOnBase():
             return self.branch_row.get_selected_item().get_string()
         else:
             return self.commit_row.get_text()
-        
+
     def _get_base_revision(self, second_source=False):
         revision = None
         source = self.source2 if second_source else self.source
