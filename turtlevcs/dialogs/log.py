@@ -16,7 +16,7 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 import math
 import gi
 from turtlevcs import THEME_COLORS
@@ -57,8 +57,8 @@ class LogListModelEntry(GObject.Object):
         self.message = self.message_full.split("\n")[0]
         self.author = author
         if date:
-            timestamp = datetime.utcfromtimestamp(date)
-            time_diff = datetime.now() - timestamp
+            timestamp = datetime.fromtimestamp(date, timezone.utc).astimezone()
+            time_diff = datetime.now(timezone.utc).astimezone() - timestamp
             if time_diff.days < 1:
                 self.date = timestamp.strftime("%H:%M")
             elif time_diff.days < 7:
