@@ -283,7 +283,7 @@ class Turtle():
             for branch in self.repo.branches:
                 id = self.repo.branches[branch].resolve().target
                 if walker is None:
-                    walker = self.repo.walk(id, pygit2.GIT_SORT_TIME)
+                    walker = self.repo.walk(id, pygit2.GIT_SORT_TOPOLOGICAL)
                     seen = [ id ]
                 else:
                     walker.push(id)
@@ -291,14 +291,31 @@ class Turtle():
                         walker.hide(s)
                     seen.append(id)
                 commit_list_temp = []
+                first_commit = None
                 for commit in walker:
+                    if first_commit is None:
+                        first_commit = commit
                     commit_list_temp.append(commit)
-                commit_list = commit_list_temp + commit_list
+
+                can_be_inserted = False
+                try:
+                    index = commit_list.index(first_commit.parents[0])
+                    new_list = commit_list[0:index]
+                    tail = commit_list[index:]
+                    new_list = new_list + commit_list_temp + tail
+                    can_be_inserted = True
+                except Exception:
+                    pass
+
+                if can_be_inserted:
+                    commit_list = new_list
+                else:
+                    commit_list = commit_list_temp + commit_list
 
         else:
             latest_commit_id = self.repo.head.target
             latest_commit = self.repo.revparse_single(latest_commit_id.hex)
-            walker = self.repo.walk(latest_commit.id)
+            walker = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TOPOLOGICAL)
             for commit in walker:
                 commit_list.append(commit)
 
@@ -343,12 +360,12 @@ class Turtle():
 
             temp.write(blob.data)
             temp.flush()
-        except Exception as ex:
+        except Exception as __ex:
             if temp:
                 temp.close()
 
         return temp
-    
+
     def get_file_from_previous_commit(self, file):
         """ store content of file from previous commit into a tmp file and return temp file object """
         prev_commit = self.repo.revparse_single(self.repo.head.name)
