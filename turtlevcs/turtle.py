@@ -279,38 +279,36 @@ class Turtle():
         commit_list = []
 
         if all_branches:
-            walker = None
-            for branch in self.repo.branches:
-                id = self.repo.branches[branch].resolve().target
-                if walker is None:
-                    walker = self.repo.walk(id, pygit2.GIT_SORT_TOPOLOGICAL)
-                    seen = [ id ]
-                else:
-                    walker.push(id)
-                    for s in seen:
-                        walker.hide(s)
-                    seen.append(id)
+            head_id = self.repo.head.target
+            walker = self.repo.walk(head_id, pygit2.GIT_SORT_TOPOLOGICAL)
+            seen = []
+
+            def add_target_to_list(target_id, commit_list):
+                walker.push(target_id)
+                for s in seen:
+                    walker.hide(s)
+                seen.append(target_id)
                 commit_list_temp = []
-                first_commit = None
+
                 for commit in walker:
-                    if first_commit is None:
-                        first_commit = commit
                     commit_list_temp.append(commit)
 
-                can_be_inserted = False
-                try:
-                    index = commit_list.index(first_commit.parents[0])
-                    new_list = commit_list[0:index]
-                    tail = commit_list[index:]
-                    new_list = new_list + commit_list_temp + tail
-                    can_be_inserted = True
-                except Exception:
-                    pass
-
-                if can_be_inserted:
-                    commit_list = new_list
-                else:
+                if len(commit_list_temp) > 0:
                     commit_list = commit_list_temp + commit_list
+
+                return commit_list
+
+            for branch in self.repo.branches:
+                branch_id = self.repo.branches[branch].resolve().target
+
+                if branch_id == head_id:
+                    continue
+
+                commit_list = add_target_to_list(branch_id, commit_list)
+
+            # try to add the head last, so it appears on top
+            # will not be possible if head is part of a branch
+            commit_list = add_target_to_list(head_id, commit_list)
 
         else:
             latest_commit_id = self.repo.head.target
