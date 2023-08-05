@@ -280,11 +280,10 @@ class Turtle():
 
         if all_branches:
             head_id = self.repo.head.target
-            walker = self.repo.walk(head_id, pygit2.GIT_SORT_TOPOLOGICAL)
             seen = []
 
             def add_target_to_list(target_id, commit_list):
-                walker.push(target_id)
+                walker = self.repo.walk(target_id, pygit2.GIT_SORT_TOPOLOGICAL)
                 for s in seen:
                     walker.hide(s)
                 seen.append(target_id)
