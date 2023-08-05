@@ -240,7 +240,7 @@ class Turtle():
             branch = self.repo.branches[branch_name]
             merge_result, _ = self.repo.merge_analysis(branch.upstream.target)
             if merge_result & pygit2.GIT_MERGE_ANALYSIS_UP_TO_DATE:
-                return
+                pass # do nothing
 
             elif merge_result & pygit2.GIT_MERGE_ANALYSIS_FASTFORWARD:
                 self.repo.checkout_tree(self.repo.get(branch.upstream.target))
