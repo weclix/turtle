@@ -19,7 +19,7 @@ import os
 from datetime import datetime, timezone
 import math
 import gi
-from turtlevcs import THEME_COLORS
+from turtlevcs import THEME_COLORS, get_theme_color_by_index
 from turtlevcs.turtle import PullAction
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
@@ -588,7 +588,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         if item.hex in self.branch_dict:
             for branch in self.branch_dict[item.hex]:
-                color = "green" if branch == self.current_branch else "red"
+                color = get_theme_color_by_index(3 if branch == self.current_branch else 0)
                 branch_text = f"<span background=\"{color}\">{branch}</span>"
                 label_branch = Gtk.Label()
                 label_branch.set_markup(branch_text)

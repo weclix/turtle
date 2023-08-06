@@ -67,6 +67,15 @@ THEME_COLORS = [
     (99, 69, 44),
 ]
 
+def get_theme_color_by_index(index):
+    """ get color hex string of a theme color defined in THEME_COLORS """
+    if index < len(THEME_COLORS):
+        (red, green, blue) = THEME_COLORS[index]
+        color = "#%02x%02x%02x" % (red, green, blue)
+        return color
+
+    return "blue"
+
 def get_full_version():
     """ get full version string of turtle """
     try:
