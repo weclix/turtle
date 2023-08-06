@@ -134,6 +134,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     branch_colors_in_use = []
     branch_connections = {}
 
+    selected_commit_hex = None
+    last_selected_commit = 0
+
     def __init__(self, path, select_button_visible=False):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
@@ -260,6 +263,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.__refresh()
 
     def __refresh(self):
+        self.last_selected_commit = 0
+        try:
+            commit = self.model.get_item(self.selection_model.get_selected())
+            self.selected_commit_hex = commit.hex
+        except Exception as __ex:
+            self.selected_commit_hex = None
         self.model.set_items([])
         self._show_progress_window("Loading", self._do_refresh)
 
@@ -267,7 +276,17 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.model.set_items(model_list)
 
         # trigger selection changed handler manually once
-        self._log_selection_changed_handler(self.selection_model, 0, None)
+        if self.last_selected_commit == self.selection_model.get_selected():
+            self._log_selection_changed_handler(
+                self.selection_model,
+                self.last_selected_commit,
+                None)
+        else:
+            self.selection_model.set_selected(self.last_selected_commit)
+            try:
+                self.model.scroll_to(self.last_selected_commit)
+            except Exception as _ex:
+                pass # scroll_to only available in gtk 4.12
 
         self.progress.close()
 
@@ -404,6 +423,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 self.model.maximum = len(entry.lines)
 
             model_list.append(entry)
+
+            if commit.hex == self.selected_commit_hex and len(model_list) > 0:
+                self.last_selected_commit = len(model_list) - 1
 
         GLib.timeout_add(0, self.__finish_update, model_list)
 
