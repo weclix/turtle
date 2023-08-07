@@ -16,28 +16,31 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import gi
-from turtlevcs.turtle import Turtle, PullAction, CreateFrom
+from turtlevcs.turtle import TurtleBase, PullAction, CreateFrom
 from turtlevcs.dialogs.push_table import PushTable
 from turtlevcs.dialogs import Progress
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gdk, Gio, GLib
 
 
-class DialogBase():
+class DialogBase(TurtleBase):
     """ dialog base class, implements key event handlers """
-    turtle = None
+    app = None
     progress = None
     close_by_progress = True
 
     updating_model_from_signal = False
 
     def __init__(self, path, no_turtle=False):
-        if no_turtle is False:
-            self.turtle = Turtle(path)
-        keycontroller = Gtk.EventControllerKey()
-        keycontroller.connect("key-pressed", self._key_press_event)
-        keycontroller.connect("key-released", self._key_release_event)
-        self.add_controller(keycontroller)
+        TurtleBase.__init__(self, path, no_turtle)
+
+        self.connect("show", self._on_show)
+
+        if isinstance(self, Gtk.ApplicationWindow):
+            keycontroller = Gtk.EventControllerKey()
+            keycontroller.connect("key-pressed", self._key_press_event)
+            keycontroller.connect("key-released", self._key_release_event)
+            self.add_controller(keycontroller)
 
     def _ok_clicked(self, widget):
         pass
@@ -47,6 +50,11 @@ class DialogBase():
 
     def _refresh_clicked(self, widget):
         pass
+
+    def _on_show(self, _widget):
+        # save the current application here
+        # get_application might return None (i.e. in response callback of message dilaog)
+        self.app = self.get_application()
 
     def _key_press_event(self, controller, keyval, keycode, state):
         if keyval == Gdk.KEY_Escape:
@@ -72,8 +80,10 @@ class DialogBase():
 
     def _show_new_window(self, window, close=True):
         window.present()
-        app = self.get_application()
-        app.add_window(window)
+
+        if self.app is not None:
+            self.app.add_window(window)
+
         if close:
             self.close()
 

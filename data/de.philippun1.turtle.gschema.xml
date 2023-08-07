@@ -29,5 +29,12 @@
         SSH key to use for remote operations
       </description>
     </key>
+    <key name="show-stage-info" type="b">
+      <default>true</default>
+      <summary>Show stage info</summary>
+      <description>
+        Show info dialog before staging file
+      </description>
+    </key>
   </schema>
 </schemalist>

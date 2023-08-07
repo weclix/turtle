@@ -18,10 +18,12 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import gi
 import pygit2
+from turtlevcs import get_settings
 from turtlevcs.turtle_app import TurtleApp
-from turtlevcs.dialogs import Question, MultilineInput
+from turtlevcs.dialogs import Question, MultilineInput, Notification
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs.commit_table import CommitTable
+from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -52,10 +54,17 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         self.listview = CommitTable(self.turtle)
         self.scolled_window.set_child(self.listview)
 
+        self._add_action("action-revert-file", self._revert_file_from_popover)
+        self._add_action("action-stage-file", self._stage_file_from_popover)
+
         is_merge, _ = self.turtle.is_merge_in_progress()
         if is_merge:
             self.banner.set_revealed(True)
 
+        self.__update()
+
+    def update(self):
+        """ public update function to be called from stage dialog """
         self.__update()
 
     def _on_cancel_clicked(self):
@@ -126,6 +135,25 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             summary = "No files committed"
 
         self._set_progress_message(summary, error)
+
+    def _revert_file_from_popover(self, _widget, data):
+        # TODO implement revert from commit
+        _name = data.get_string()
+        notification = Notification("revert from commit not implemented yet", parent=self)
+        notification.set_visible(True)
+
+    def _stage_file_from_popover(self, _widget, data):
+        try:
+            file = data.get_string()
+            settings = get_settings()
+            show_stage_info = settings.get_boolean("show-stage-info")
+
+            path = str(self.turtle.get_full_file_path(file))
+            dialog = StageDialog(path, parent=self) if show_stage_info else StageConfirmDialog(path, parent=self)
+            self._show_new_window(dialog, close=False)
+        except Exception as ex:
+            notification = Notification(str(ex), title="Failed Stage", parent=self)
+            notification.set_visible(True)
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):

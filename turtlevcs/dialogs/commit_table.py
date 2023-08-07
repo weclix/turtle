@@ -21,6 +21,8 @@ import tempfile
 import pygit2
 import gi
 import turtlevcs
+from turtlevcs.dialogs.base import PopoverBase
+from turtlevcs.dialogs.stage import can_be_staged
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -53,6 +55,7 @@ class CommitListModelEntry(CommitListModelEntryBase):
     parent_hex = None
     status = 0
     is_committed = 0
+    controller = None
 
     def __init__(self, path, status, hex=None, parent_hex=None, is_committed=False):
         CommitListModelEntryBase.__init__(self, path)
@@ -160,7 +163,7 @@ class CommitListModel(GObject.Object, Gio.ListModel):
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit_table.ui")
-class CommitTable(Gtk.ColumnView):
+class CommitTable(Gtk.ColumnView, PopoverBase):
     """ commit dialog """
     __gtype_name__ = "CommitTable"
 
@@ -171,6 +174,7 @@ class CommitTable(Gtk.ColumnView):
 
     def __init__(self, turtle):
         Gtk.ColumnView.__init__(self)
+        PopoverBase.__init__(self)
 
         self.turtle = turtle
 
@@ -260,7 +264,7 @@ class CommitTable(Gtk.ColumnView):
                         path2 = self.turtle.get_full_file_path(item.path)
 
                 subprocess.run(["meld", path1, path2], check=False)
-        except Exception as ex:
+        except Exception as _ex:
             # TODO show dialog with error
             pass
 
@@ -289,16 +293,51 @@ class CommitTable(Gtk.ColumnView):
 
     @Gtk.Template.Callback()
     def _column_path_setup_handler(self, factory, listitem):
+        box = Gtk.Box()
+        box.set_orientation(Gtk.Orientation.HORIZONTAL)
         label = Gtk.Label()
         label.set_halign(Gtk.Align.START)
-        listitem.set_child(label)
+        label.set_hexpand(True)
+        box.append(label)
+        listitem.set_child(box)
 
     @Gtk.Template.Callback()
-    def _column_path_bind_handler(self, factory, listitem):
+    def _column_path_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
-        label = listitem.get_child()
+        box = listitem.get_child()
+        label = box.get_first_child()
         label.set_label(item.path)
-        if not isinstance(item, CommitListModelEntry):
+        if isinstance(item, CommitListModelEntry):
+            if not self.model.is_diff_model and not item.is_staged():
+                if item.controller is not None:
+                    box.remove_controller(item.controller)
+                    item.controller = None
+
+                def gesture_pressed_row(gesture, _n_press, _x, _y):
+                    box = gesture.get_widget()
+
+                    popover = None
+                    child = box.get_first_child()
+                    while child:
+                        if isinstance(child, Gtk.PopoverMenu):
+                            popover = child
+                            break
+                        child = child.get_next_sibling()
+
+                    entries = [("Revert", "win.action-revert-file", item.path)]
+
+                    path = str(self.turtle.get_full_file_path(item.path))
+
+                    try:
+                        can_be_staged(self.turtle, path)
+                        entries.append(("Stage", "win.action-stage-file", item.path))
+                    except Exception as _ex:
+                        pass
+
+                    self._create_popover(box, entries, popover)
+
+                item.controller = self._add_popover_gesture(box, gesture_pressed_row)
+        else:
             label.set_sensitive(False)
 
     @Gtk.Template.Callback()

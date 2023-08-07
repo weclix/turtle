@@ -175,7 +175,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
             # remove folder from index
             try:
                 self.turtle.remove_path(dialog.name)
-            except Exception as ex:
+            except Exception as _ex:
                 pass # might not be added to index, so ignore exception
 
             # remove folder

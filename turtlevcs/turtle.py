@@ -47,6 +47,16 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
         return super().transfer_progress(stats)
 
 
+class TurtleBase():
+    """ a base class which creates and contains a turtle object """
+    path = None
+    turtle = None
+
+    def __init__(self, path, no_turtle=False):
+        self.path = path
+        if no_turtle is False:
+            self.turtle = Turtle(path)
+
 class Turtle():
     """ turtle who takes care of the git stuff """
     repo = None
@@ -84,7 +94,7 @@ class Turtle():
             branch_name = "-"
         return branch_name
 
-    def get_commit_info(self, show_unversioned, show_ignored, amend):
+    def get_commit_info(self, show_unversioned, show_ignored, amend=False):
         """ get relevant commit info """
         message = None
 
@@ -558,8 +568,18 @@ class Turtle():
 
         return conflicts
 
+    def get_file_from_current_index(self, path, name):
+        """ store content of file from current index into a tmp file and return temp file object """
+        try:
+            index = self.repo.index[path]
+            return self.get_files_from_index(index, name)
+        except Exception as _ex:
+            pass
+
+        return None
+
     def get_files_from_index(self, index, name):
-        """ store content of file from a commit into a tmp file and return temp file object """
+        """ store content of file from an index into a tmp file and return temp file object """
 
         temp = None
         try:
@@ -575,19 +595,6 @@ class Turtle():
                 temp.close()
 
         return temp
-    
-    def is_merge_in_progress(self):
-        merge_path = self.repo.path + "MERGE_HEAD"
-        try:
-            merge_file = open(merge_path, "r")
-            if merge_file is not None:
-                merge_head = merge_file.readline().strip()
-                is_merge = len(merge_head) > 0
-
-                return is_merge, merge_head
-        except Exception as ex:
-            pass
-        return False, None
 
     def is_merge_in_progress(self):
         """ check if a merge is currently in progress
@@ -600,7 +607,7 @@ class Turtle():
                 is_merge = len(merge_head) > 0
 
                 return is_merge, merge_head
-        except Exception as ex:
+        except Exception as _ex:
             pass
         return False, None
 
@@ -608,6 +615,15 @@ class Turtle():
         """ stage a single file """
         self.repo.index.add(path)
         self.repo.index.write()
+
+    def stage_file_as_index(self, file_path, index_path):
+        """ stage contents of a given file as a specific index, i.e. for staging hunks """
+        with open(file_path, "r") as file:
+            file_contents = file.read()
+            new_id = self.repo.write(pygit2.GIT_OBJ_BLOB, file_contents)
+            index = pygit2.IndexEntry(index_path, new_id, pygit2.GIT_FILEMODE_BLOB)
+            self.repo.index.add(index)
+            self.repo.index.write()
 
 
 def clone(url, path, recursive, bare, progress_callback):
