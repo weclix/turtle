@@ -201,26 +201,23 @@ class Turtle():
 
         commit_list = []
 
-        upstream_name = None
-        if remote_name is not None and branch_name is not None:
-            upstream_name = remote_name + "/" + branch_name
-
         try:
             branch = self.repo.branches.get(branch_name)
 
             latest_commit_id = branch.target
             latest_commit = self.repo.revparse_single(latest_commit_id.hex)
 
-            if upstream_name:
+            if remote_name is not None:
                 commit_list = self.repo.walk(
                     latest_commit.id, pygit2.GIT_SORT_TIME)
-                upstream = self.repo.branches.remote.get(upstream_name)
-                if upstream:
-                    first_commit_id = upstream.target
-                    first_commit = self.repo.revparse_single(first_commit_id.hex)
 
-                    commit_list.hide(first_commit.id)
-        except Exception:
+                # hide all commits existing on target remote from list
+                for remote_branch_name in self.repo.branches.remote:
+                    remote_branch = self.repo.branches[remote_branch_name]
+                    if remote_branch.remote_name == remote_name:
+                        first_commit = self.repo.revparse_single(remote_branch.name)
+                        commit_list.hide(first_commit.id)
+        except Exception as _ex:
             pass
 
         return commit_list
