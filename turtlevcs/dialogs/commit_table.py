@@ -28,6 +28,14 @@ from gi.repository import Adw
 from gi.repository import Gtk, Gio, GObject
 
 
+STAGED_STATUS = [
+    pygit2.GIT_STATUS_INDEX_DELETED,
+    pygit2.GIT_STATUS_INDEX_MODIFIED,
+    pygit2.GIT_STATUS_INDEX_NEW,
+    pygit2.GIT_STATUS_INDEX_RENAMED,
+    pygit2.GIT_STATUS_INDEX_TYPECHANGE,
+]
+
 class CommitListModelEntryBase(GObject.Object):
     """ commit model entry base class, used for staged/tree headers """
 
@@ -65,15 +73,8 @@ class CommitListModelEntry(CommitListModelEntryBase):
             return False
 
         is_staged = False
-        staged_status = [
-            pygit2.GIT_STATUS_INDEX_DELETED,
-            pygit2.GIT_STATUS_INDEX_MODIFIED,
-            pygit2.GIT_STATUS_INDEX_NEW,
-            pygit2.GIT_STATUS_INDEX_RENAMED,
-            pygit2.GIT_STATUS_INDEX_TYPECHANGE,
-        ]
 
-        for status in staged_status:
+        for status in STAGED_STATUS:
             if self.status & status:
                 is_staged = True
                 break
@@ -176,7 +177,7 @@ class CommitTable(Gtk.ColumnView):
         # TODO implement selection model to make headers non selectable
         self.selection_model.set_model(self.model)
 
-    def update_model_with_status(self, status):
+    def update_model_with_status(self, status, hide_staged=False):
         """ set the current commits from a status list """
         self.model.is_diff_model = False
 
@@ -184,6 +185,9 @@ class CommitTable(Gtk.ColumnView):
         self.model.clear()
 
         for file in status:
+            if hide_staged and status[file] in STAGED_STATUS:
+                continue
+
             entry = CommitListModelEntry(path=file, status=status[file])
             # find_with_equal_func is currently broken
             # see https://gitlab.gnome.org/GNOME/pygobject/-/issues/493

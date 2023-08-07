@@ -101,7 +101,24 @@ class Turtle():
 
         return status, message
 
-    def commit(self, message, amend, files, deleted_file):
+    def add(self, files, deleted_files):
+        """ add files """
+
+        index = self.repo.index
+        total = len(files)
+        for file in files:
+            index.add(file)
+
+        total_deleted = len(deleted_files)
+        for file in deleted_files:
+            index.remove(file)
+
+        if total > 0 or total_deleted > 0:
+            index.write()
+
+        return total + total_deleted
+
+    def commit(self, message, amend, files, deleted_files):
         """ commit files """
         error = None
         is_merge = False
@@ -122,8 +139,8 @@ class Turtle():
         for file in files:
             index.add(file)
 
-        total_deleted = len(deleted_file)
-        for file in deleted_file:
+        total_deleted = len(deleted_files)
+        for file in deleted_files:
             index.remove(file)
 
         if total > 0 or total_deleted > 0 or amend:
@@ -141,14 +158,14 @@ class Turtle():
                 else:
                     self.repo.create_commit(
                         ref, signature, signature, message, tree, parents)
-                    
+
                 if is_merge:
                     self.repo.state_cleanup()
             except Exception as ex:
                 total = -1
                 error = str(ex)
 
-        return total, error
+        return total + total_deleted, error
 
     def get_push_info(self):
         """ get relevant push info """
@@ -321,6 +338,10 @@ class Turtle():
     def get_full_file_path(self, file):
         """ get the full file path for a file in the repo """
         return pathlib.Path(self.repo.workdir) / file
+
+    def get_relative_file_path(self, file):
+        """ get the full file path for a file in the repo """
+        return file.removeprefix(self.repo.workdir)
 
     def get_file_from_head(self, file):
         """ store content of file from head into a tmp file and return temp file object """

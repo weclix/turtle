@@ -21,7 +21,7 @@ import subprocess
 import time
 from pathlib import Path
 import pygit2
-from gi.repository import GLib
+from gi.repository import GLib, Gio
 import turtlevcs
 
 class TurtlePlugin:
@@ -62,7 +62,7 @@ class TurtlePlugin:
 
         return [commit, sync]
 
-    def __create_submenu(self, path, additional, non_repo=False):
+    def __create_submenu(self, path, additional, is_file=False, non_repo=False):
         turtle_menu = self.menu_item_creator(
             name=self.__create_menu_item_name("Turtle", additional),
             label="Turtle")
@@ -93,6 +93,19 @@ class TurtlePlugin:
                 label="Log")
             log.connect("activate", self._menu_activate_cb, "log", path)
             submenu.append_item(log)
+
+            add = self.menu_item_creator(
+                name=self.__create_menu_item_name("Add", additional),
+                label="Add")
+            add.connect("activate", self._menu_activate_cb, "add", path)
+            submenu.append_item(add)
+
+            if is_file:
+                stage = self.menu_item_creator(
+                    name=self.__create_menu_item_name("Stage", additional),
+                    label="Stage")
+                stage.connect("activate", self._menu_activate_cb, "stage", path)
+                submenu.append_item(stage)
 
             push = self.menu_item_creator(
                 name=self.__create_menu_item_name("Push", additional),
@@ -155,9 +168,10 @@ class TurtlePlugin:
         menu_items = []
         try:
             path = file.get_location().get_path()
+            is_file = file.get_file_type() == Gio.FileType.REGULAR
             self.repo = pygit2.Repository(path)
             menu_entries = self.__create_menu_entries(path, additional)
-            submenu = self.__create_submenu(path, additional)
+            submenu = self.__create_submenu(path, additional, is_file)
             menu_items = menu_entries + [submenu]
         except Exception:
             if self.settings.get_boolean("enable-everywhere"):
