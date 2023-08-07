@@ -72,7 +72,7 @@ class StageDialog(Notification, DialogBase):
     def _on_response(self, _dialog, _response):
         parent = self.get_parent()
         confirm = StageConfirmDialog(self.path, parent=parent)
-        self._show_new_window(confirm)
+        self.show_new_window(confirm)
 
 class StageConfirmDialog(Question, DialogBase):
     """ add file dialog """
@@ -105,7 +105,7 @@ class StageConfirmDialog(Question, DialogBase):
                 message = str(ex)
 
             notification = Notification(message, title=title, parent=self.get_transient_for())
-            self._show_new_window(notification)
+            self.show_new_window(notification)
 
         try:
             parent = self.get_transient_for()

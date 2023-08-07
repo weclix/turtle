@@ -21,8 +21,9 @@ import tempfile
 import pygit2
 import gi
 import turtlevcs
+from turtlevcs.dialogs import Notification
 from turtlevcs.dialogs.base import PopoverBase
-from turtlevcs.dialogs.stage import can_be_staged
+from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog, can_be_staged
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -168,15 +169,21 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
     __gtype_name__ = "CommitTable"
 
     turtle = None
+    parent_window = None
     model = CommitListModel()
     selection_model = Gtk.Template.Child()
     column_selected = Gtk.Template.Child()
 
-    def __init__(self, turtle):
+    def __init__(self, turtle, parent_window=None):
         Gtk.ColumnView.__init__(self)
         PopoverBase.__init__(self)
 
         self.turtle = turtle
+
+        if parent_window is not None:
+            self.parent_window = parent_window
+            parent_window._add_action("action-revert-file", self._revert_file_from_popover)
+            parent_window._add_action("action-stage-file", self._stage_file_from_popover)
 
         # TODO implement selection model to make headers non selectable
         self.selection_model.set_model(self.model)
@@ -232,6 +239,25 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     parent_hex=parent_hex,
                     is_committed=is_committed)
                 self.model.add(entry)
+
+    def _revert_file_from_popover(self, _widget, data):
+        # TODO implement revert from commit
+        _name = data.get_string()
+        notification = Notification("revert from commit not implemented yet", parent=self.parent_window)
+        notification.set_visible(True)
+
+    def _stage_file_from_popover(self, _widget, data):
+        try:
+            file = data.get_string()
+            settings = turtlevcs.get_settings()
+            show_stage_info = settings.get_boolean("show-stage-info")
+
+            path = str(self.turtle.get_full_file_path(file))
+            dialog = StageDialog(path, parent=self.parent_window) if show_stage_info else StageConfirmDialog(path, parent=self.parent_window)
+            self.parent_window.show_new_window(dialog, close=False)
+        except Exception as ex:
+            notification = Notification(str(ex), title="Failed Stage", parent=self.parent_window)
+            notification.set_visible(True)
 
     @Gtk.Template.Callback()
     def _listview_activated_handler(self, widget, position):

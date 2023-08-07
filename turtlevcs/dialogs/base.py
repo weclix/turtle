@@ -78,7 +78,8 @@ class DialogBase(TurtleBase):
     def _key_release_event(self, controller, keyval, keycode, state):
         pass
 
-    def _show_new_window(self, window, close=True):
+    def show_new_window(self, window, close=True):
+        """ show a new window and optionally close this one """
         window.present()
 
         if self.app is not None:

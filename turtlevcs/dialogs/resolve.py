@@ -222,7 +222,7 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _merge_button_handler(self, __widget):
         commit_window = CommitWindow(self.turtle.repo.workdir)
-        self._show_new_window(commit_window)
+        self.show_new_window(commit_window)
 
     @Gtk.Template.Callback()
     def _listview_activated_handler(self, __widget, position):

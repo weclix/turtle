@@ -57,11 +57,15 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
 
-        self.listview = CommitTable(self.turtle)
+        self.listview = CommitTable(self.turtle, parent_window=self)
         self.scolled_window.set_child(self.listview)
 
         self._set_title_repo()
 
+        self.__update()
+
+    def update(self):
+        """ public update function to be called from stage dialog """
         self.__update()
 
     def _on_cancel_clicked(self):
