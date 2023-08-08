@@ -12,7 +12,7 @@
     </style>
 
     <child>
-      <object class="GtkColumnViewColumn">
+      <object class="GtkColumnViewColumn" id="column_date">
         <property name="title">Date</property>
         <property name="factory">
           <object class="GtkSignalListItemFactory">
@@ -23,7 +23,7 @@
       </object>
     </child>
     <child>
-      <object class="GtkColumnViewColumn">
+      <object class="GtkColumnViewColumn" id="column_hash">
         <property name="title">Hash</property>
         <property name="factory">
           <object class="GtkSignalListItemFactory">

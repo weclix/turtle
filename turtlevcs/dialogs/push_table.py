@@ -32,16 +32,21 @@ class PushListModelEntry(GObject.Object):
 
     def __init__(self, date, short_id, message):
         GObject.Object.__init__(self)
-        timestamp = datetime.fromtimestamp(date, timezone.utc).astimezone()
-        time_diff = datetime.now(timezone.utc).astimezone() - timestamp
 
-        if time_diff.days < 1:
-            self.date = timestamp.strftime("%H:%M")
-        elif time_diff.days < 7:
-            self.date = timestamp.strftime("%a, %H:%M")
+        if date is not None:
+            timestamp = datetime.fromtimestamp(date, timezone.utc).astimezone()
+            time_diff = datetime.now(timezone.utc).astimezone() - timestamp
+
+            if time_diff.days < 1:
+                self.date = timestamp.strftime("%H:%M")
+            elif time_diff.days < 7:
+                self.date = timestamp.strftime("%a, %H:%M")
+            else:
+                self.date = timestamp.strftime("%Y-%m-%d")
         else:
-            self.date = timestamp.strftime("%Y-%m-%d")
-        self.short_id = short_id
+            self.date = ""
+
+        self.short_id = short_id if short_id is not None else ""
         # strip potential newlines from message
         self.message = message.strip()
         self.message = self.message.split("\n")[0]
@@ -60,6 +65,8 @@ class PushTable(Gtk.ColumnView):
     __gtype_name__ = "PushTable"
 
     selection_model = Gtk.Template.Child()
+    column_date = Gtk.Template.Child()
+    column_hash = Gtk.Template.Child()
 
     model = None
     is_updating = False
@@ -78,14 +85,25 @@ class PushTable(Gtk.ColumnView):
         self.model = PushListModel()
         self.selection_model.set_model(self.model)
 
-        commit_list = self.turtle.get_commits_for_push(
+        commit_list, branch_on_remote = self.turtle.get_commits_for_push(
             branch_name=branch_name, remote_name=remote_name)
 
         for commit in commit_list:
             self.model.append(PushListModelEntry(
                 date=commit.commit_time, short_id=commit.short_id, message=commit.message))
 
-        return branch_name and remote_name and self.model.get_n_items() > 0
+        if self.model.get_n_items() < 1 and not branch_on_remote:
+            self.column_date.set_visible(False)
+            self.column_hash.set_visible(False)
+            self.model.append(PushListModelEntry(
+                date=None,
+                short_id=None,
+                message="all commits are on remote already, but branch is not available yet"))
+        else:
+            self.column_date.set_visible(True)
+            self.column_hash.set_visible(True)
+
+        return branch_name and remote_name and self.model.get_n_items()
 
     @Gtk.Template.Callback()
     def _column_date_setup_handler(self, factory, listitem):
@@ -120,3 +138,4 @@ class PushTable(Gtk.ColumnView):
         item = listitem.get_item()
         label = listitem.get_child()
         label.set_label(item.message)
+        label.set_sensitive(len(item.date) > 0)

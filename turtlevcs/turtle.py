@@ -201,6 +201,7 @@ class Turtle():
         """ get commits to be pushed """
 
         commit_list = []
+        branch_on_remote = False
 
         try:
             branch = self.repo.branches.get(branch_name)
@@ -209,6 +210,13 @@ class Turtle():
             latest_commit = self.repo.revparse_single(latest_commit_id.hex)
 
             if remote_name is not None:
+                try:
+                    remote_branch = self.repo.branches.remote[remote_name + "/" + branch_name]
+                    if remote_branch is not None:
+                        branch_on_remote = True
+                except Exception as _ex:
+                    pass
+
                 commit_list = self.repo.walk(
                     latest_commit.id, pygit2.GIT_SORT_TIME)
 
@@ -221,7 +229,7 @@ class Turtle():
         except Exception as _ex:
             pass
 
-        return commit_list
+        return commit_list, branch_on_remote
 
     def push(self, branch_name, remote_name, result_callback):
         """ push branch to remote """
