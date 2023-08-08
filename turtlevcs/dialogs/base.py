@@ -253,6 +253,9 @@ class PopoverBase():
         return gesture
 
     def _create_popover(self, parent, entries, popover=None):
+        if len(entries) < 1:
+            return
+
         if not popover:
             popover = Gtk.PopoverMenu()
             popover.set_parent(parent)

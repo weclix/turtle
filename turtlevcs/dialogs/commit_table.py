@@ -20,7 +20,7 @@ import subprocess
 import tempfile
 import gi
 import turtlevcs
-from turtlevcs.dialogs import Notification
+from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import PopoverBase
 from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog
 
@@ -153,7 +153,6 @@ class CommitListModel(GObject.Object, Gio.ListModel):
         self.items_changed(0, n_old, 0)
 
 
-
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit_table.ui")
 class CommitTable(Gtk.ColumnView, PopoverBase):
     """ commit dialog """
@@ -173,6 +172,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
 
         if parent_window is not None:
             self.parent_window = parent_window
+            parent_window._add_action("action-unstage-file", self._unstage_file_from_popover)
             parent_window._add_action("action-revert-file", self._revert_file_from_popover)
             parent_window._add_action("action-stage-file", self._stage_file_from_popover)
 
@@ -236,11 +236,37 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     is_committed=is_committed)
                 self.model.add(entry)
 
+    def _unstage_file_from_popover(self, _widget, data):
+        name = data.get_string()
+        question = Question(
+            "Unstage",
+            message=f"Do you want to unstage '{name}'?",
+            callback=self._unstage_file_from_popover_callback,
+            data=name,
+            parent=self.parent_window)
+        question.present()
+
+    def _unstage_file_from_popover_callback(self, response, path):
+        if response:
+            self.turtle.unstage(path)
+
+        self.parent_window.update()
+
     def _revert_file_from_popover(self, _widget, data):
-        # TODO implement revert from commit
-        _name = data.get_string()
-        notification = Notification("revert from commit not implemented yet", parent=self.parent_window)
-        notification.set_visible(True)
+        name = data.get_string()
+        question = Question(
+            "Revert",
+            message=f"Do you want to revert '{name}'?",
+            callback=self._revert_file_from_popover_callback,
+            data=name,
+            parent=self.parent_window)
+        question.present()
+
+    def _revert_file_from_popover_callback(self, response, path):
+        if response:
+            self.turtle.revert(path)
+
+        self.parent_window.update()
 
     def _stage_file_from_popover(self, _widget, data):
         try:
@@ -330,7 +356,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         label = box.get_first_child()
         label.set_label(item.path)
         if isinstance(item, CommitListModelEntry):
-            if not self.model.is_diff_model and not item.is_staged:
+            if not self.model.is_diff_model:
                 if item.controller is not None:
                     box.remove_controller(item.controller)
                     item.controller = None
@@ -346,15 +372,23 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                             break
                         child = child.get_next_sibling()
 
-                    entries = [("Revert", "win.action-revert-file", item.path)]
+                    entries = []
 
-                    path = str(self.turtle.get_full_file_path(item.path))
+                    if item.is_staged:
+                        entries.append(("Unstage",
+                                        "win.action-unstage-file",
+                                        item.path))
+                    else:
+                        can_revert = self.turtle.can_be_reverted(item.path)
+                        path = str(self.turtle.get_full_file_path(item.path))
+                        can_stage = self.turtle.can_be_staged(path)
 
-                    try:
-                        self.turtle.can_be_staged(path)
-                        entries.append(("Stage", "win.action-stage-file", item.path))
-                    except Exception as _ex:
-                        pass
+                        entries.append(("Revert",
+                                        "win.action-revert-file" if can_revert else "dummy",
+                                        item.path))
+                        entries.append(("Stage",
+                                        "win.action-stage-file" if can_stage else "dummy",
+                                        item.path))
 
                     self._create_popover(box, entries, popover)
 

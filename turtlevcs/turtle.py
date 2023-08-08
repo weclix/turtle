@@ -658,6 +658,24 @@ class Turtle():
             with open(self.repo.workdir + "/" + file_path, "wb") as file:
                 file.write(blob.data)
 
+    def can_be_unstaged(self, file_path):
+        """ check if a file can actually be reverted """
+        status, _ = self.get_commit_info(False, False)
+
+        if file_path in status:
+            if status[file_path] & turtlevcs.STATUS_INDEX_BITMAP > 0:
+                return True
+
+        return False
+
+    def unstage(self, file_path):
+        """ remove file from index """
+        if self.can_be_unstaged(file_path):
+            self.repo.index.remove(file_path)
+            obj = self.repo.revparse_single('HEAD').tree[file_path]
+            self.repo.index.add(pygit2.IndexEntry(file_path, obj.id, obj.filemode))
+            self.repo.index.write()
+
 
 def clone(url, path, recursive, bare, progress_callback):
     """ clone repository from url into local path """
