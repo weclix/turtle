@@ -36,10 +36,14 @@ class AddFileDialog(Notification, DialogBase):
         Notification.__init__(self, "", title="Added")
         DialogBase.__init__(self, path)
 
-        file = self.turtle.get_relative_file_path(path)
-        self.turtle.add([file], [])
+        try:
+            file = self.turtle.get_relative_file_path(path)
+            self.turtle.add([file], [])
 
-        self.set_body(f"File '{file}' added")
+            self.set_body(f"File '{file}' added")
+        except Exception as ex:
+            self.set_title("Add Failed")
+            self.set_body(f"Adding of file '{file}' has failed: {str(ex)}")
 
 
 
@@ -52,10 +56,16 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
     scolled_window = Gtk.Template.Child()
 
     listview = None
+    revert_instead_of_add = False
 
-    def __init__(self, path):
+    def __init__(self, path, revert_instead_of_add=False):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
+
+        self.revert_instead_of_add = revert_instead_of_add
+
+        if self.revert_instead_of_add:
+            self.add_button.set_label("Revert")
 
         self.listview = CommitTable(self.turtle, parent_window=self)
         self.scolled_window.set_child(self.listview)
@@ -77,7 +87,10 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
     def __update(self):
         self.add_button.set_sensitive(False)
 
-        status, _ = self.turtle.get_commit_info(True, False, False)
+        status, _ = self.turtle.get_commit_info(
+            False if self.revert_instead_of_add else True,
+            False,
+            False)
 
         can_add = self.listview.update_model_with_status(status, hide_staged=True)
 
@@ -85,7 +98,8 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
 
     def __add(self, response=True):
         if response:
-            self._show_progress_window("Adding", self._do_add)
+            self._show_progress_window(
+                "Reverting" if self.revert_instead_of_add else "Adding", self._do_add)
 
     def _do_add(self):
         total = 0
@@ -99,20 +113,27 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
             item = self.listview.model.get_item(i)
             i += 1
             if item.selected:
-                if item.status == pygit2.GIT_STATUS_INDEX_DELETED or item.status == pygit2.GIT_STATUS_WT_DELETED:
-                    deleted_files.append(item.path)
+                if self.revert_instead_of_add:
+                    if self.turtle.can_be_reverted(item.path):
+                        self.turtle.revert(item.path)
+                        total += 1
                 else:
-                    files.append(item.path)
+                    if (item.status == pygit2.GIT_STATUS_INDEX_DELETED or
+                        item.status == pygit2.GIT_STATUS_WT_DELETED):
+                        deleted_files.append(item.path)
+                    else:
+                        files.append(item.path)
 
-        total = self.turtle.add(files, deleted_files)
+        if not self.revert_instead_of_add:
+            total = self.turtle.add(files, deleted_files)
 
         if total > 0:
-            summary = "Added"
-            error = f"{total} file(s) added"
+            summary = "Reverted" if self.revert_instead_of_add else "Added"
+            error = f"{total} file(s) {'reverted' if self.revert_instead_of_add else 'added'}"
         elif total < 0:
-            summary = "Add failed"
+            summary = f"{'Revert' if self.revert_instead_of_add else 'Add'} failed"
         else:
-            summary = "No files added"
+            summary = f"No files {'reverted' if self.revert_instead_of_add else 'added'}"
 
         self._set_progress_message(summary, error)
 

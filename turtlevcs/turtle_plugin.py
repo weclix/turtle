@@ -100,6 +100,12 @@ class TurtlePlugin:
             add.connect("activate", self._menu_activate_cb, "add", path)
             submenu.append_item(add)
 
+            revert = self.menu_item_creator(
+                name=self.__create_menu_item_name("Revert", additional),
+                label="Revert")
+            revert.connect("activate", self._menu_activate_cb, "revert", path)
+            submenu.append_item(revert)
+
             if is_file:
                 stage = self.menu_item_creator(
                     name=self.__create_menu_item_name("Stage", additional),

@@ -246,7 +246,7 @@ class Turtle():
                 remote_name = self.repo.remotes[0].name
             else:
                 raise Exception("HEAD is detached")
-        
+
         else:
             if not branch_name:
                 branch_name = self.repo.head.shorthand
@@ -439,7 +439,7 @@ class Turtle():
         else:
             is_remote_branch = self.repo.lookup_branch(name, pygit2.GIT_BRANCH_REMOTE)
             branch = self.repo.branches[name]
-            
+
             if is_remote_branch:
                 new_branch_name = branch.shorthand.removeprefix(branch.remote_name).removeprefix("/")
 
@@ -530,7 +530,7 @@ class Turtle():
     def get_revision_by_commit(self, hex):
         """ get revision object by commit """
         return self.repo.revparse_single(hex)
-    
+
     def get_revision_by_branch(self, name):
         """ get revision object by branch name """
         branch = self.repo.branches[name]
@@ -621,6 +621,25 @@ class Turtle():
             index = pygit2.IndexEntry(index_path, new_id, pygit2.GIT_FILEMODE_BLOB)
             self.repo.index.add(index)
             self.repo.index.write()
+
+    def can_be_reverted(self, file_path):
+        """ check if a file can actually be reverted """
+        status, _ = self.get_commit_info(False, False)
+
+        if file_path in status:
+            return True
+
+        return False
+
+    def revert(self, file_path):
+        """ revert worktree changes for a given file """
+        if self.can_be_reverted(file_path):
+            index = self.repo.index
+            file_id = index[file_path].id
+            blob = self.repo[file_id]
+
+            with open(self.repo.workdir + "/" + file_path, "wb") as file:
+                file.write(blob.data)
 
 
 def clone(url, path, recursive, bare, progress_callback):
