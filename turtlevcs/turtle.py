@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
+import os
 import tempfile
 import pathlib
 from enum import Enum
@@ -607,6 +608,22 @@ class Turtle():
         except Exception as _ex:
             pass
         return False, None
+
+    def can_be_staged(self, path, raise_ex=False):
+        """ check if a file can actually be staged, raises exception if not """
+        if os.path.exists(path):
+            status, _ = self.get_commit_info(False, False)
+
+            file = self.get_relative_file_path(path)
+
+            if file in status:
+                if status[file] == pygit2.GIT_STATUS_WT_MODIFIED:
+                    return True
+
+        if raise_ex:
+            raise Exception(f"The file '{file}' cannot be staged.")
+
+        return False
 
     def stage_file(self, path):
         """ stage a single file """

@@ -31,19 +31,6 @@ from gi.repository import Gtk, Gio
 
 SETTINGS = None
 
-def can_be_staged(turtle, path):
-    """ checks if a file can actually be staged """
-
-    if os.path.exists(path):
-        status, _ = turtle.get_commit_info(False, False)
-
-        file = turtle.get_relative_file_path(path)
-
-        if file in status:
-            if status[file] == pygit2.GIT_STATUS_WT_MODIFIED:
-                return
-
-    raise Exception(f"The file '{file}' cannot be staged.")
 
 class StageDialog(Notification, DialogBase):
     """ add file dialog """
@@ -53,7 +40,7 @@ class StageDialog(Notification, DialogBase):
         Notification.__init__(self, "", title="Stage", parent=parent)
         DialogBase.__init__(self, path)
 
-        can_be_staged(self.turtle, path)
+        self.turtle.can_be_staged(path, raise_ex=True)
 
         checkbox = Gtk.CheckButton()
         checkbox.set_label("Show this dialog next time")
@@ -82,7 +69,7 @@ class StageConfirmDialog(Question, DialogBase):
         Question.__init__(self, "Stage", callback=self._on_response, parent=parent)
         DialogBase.__init__(self, path)
 
-        can_be_staged(self.turtle, path)
+        self.turtle.can_be_staged(path, raise_ex=True)
 
         file = self.turtle.get_relative_file_path(path)
         self.file_path = self.turtle.get_file_from_current_index(file, "STAGED")

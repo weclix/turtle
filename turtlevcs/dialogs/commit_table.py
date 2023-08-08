@@ -22,7 +22,7 @@ import gi
 import turtlevcs
 from turtlevcs.dialogs import Notification
 from turtlevcs.dialogs.base import PopoverBase
-from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog, can_be_staged
+from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -351,7 +351,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     path = str(self.turtle.get_full_file_path(item.path))
 
                     try:
-                        can_be_staged(self.turtle, path)
+                        self.turtle.can_be_staged(path)
                         entries.append(("Stage", "win.action-stage-file", item.path))
                     except Exception as _ex:
                         pass
