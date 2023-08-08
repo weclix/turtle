@@ -67,6 +67,29 @@ THEME_COLORS = [
     (99, 69, 44),
 ]
 
+STATUS_WT_BITMAP = (pygit2.GIT_STATUS_WT_DELETED +
+                    pygit2.GIT_STATUS_WT_MODIFIED +
+                    pygit2.GIT_STATUS_WT_NEW +
+                    pygit2.GIT_STATUS_WT_RENAMED +
+                    pygit2.GIT_STATUS_WT_TYPECHANGE +
+                    pygit2.GIT_STATUS_WT_UNREADABLE)
+
+STATUS_INDEX_BITMAP = (pygit2.GIT_STATUS_INDEX_DELETED +
+                       pygit2.GIT_STATUS_INDEX_MODIFIED +
+                       pygit2.GIT_STATUS_INDEX_NEW +
+                       pygit2.GIT_STATUS_INDEX_RENAMED +
+                       pygit2.GIT_STATUS_INDEX_TYPECHANGE)
+
+def has_index_status(status):
+    """ check if a status contains an index status """
+    index_status = status & STATUS_INDEX_BITMAP
+    return index_status > 0, index_status
+
+def has_worktree_status(status):
+    """ check if a status contains an index status """
+    wt_status = status & STATUS_WT_BITMAP
+    return wt_status > 0, wt_status
+
 def get_theme_color_by_index(index):
     """ get color hex string of a theme color defined in THEME_COLORS """
     if index < len(THEME_COLORS):

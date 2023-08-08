@@ -18,7 +18,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import subprocess
 import tempfile
-import pygit2
 import gi
 import turtlevcs
 from turtlevcs.dialogs import Notification
@@ -30,14 +29,6 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw
 from gi.repository import Gtk, Gio, GObject
 
-
-STAGED_STATUS = [
-    pygit2.GIT_STATUS_INDEX_DELETED,
-    pygit2.GIT_STATUS_INDEX_MODIFIED,
-    pygit2.GIT_STATUS_INDEX_NEW,
-    pygit2.GIT_STATUS_INDEX_RENAMED,
-    pygit2.GIT_STATUS_INDEX_TYPECHANGE,
-]
 
 class CommitListModelEntryBase(GObject.Object):
     """ commit model entry base class, used for staged/tree headers """
@@ -56,6 +47,7 @@ class CommitListModelEntry(CommitListModelEntryBase):
     parent_hex = None
     status = 0
     is_committed = 0
+    is_staged = False
     controller = None
 
     def __init__(self, path, status, hex=None, parent_hex=None, is_committed=False):
@@ -65,25 +57,13 @@ class CommitListModelEntry(CommitListModelEntryBase):
         self.parent_hex = parent_hex
         self.is_committed = is_committed
 
-        self.selected = self.is_staged()
+        is_staged, _ = turtlevcs.has_index_status(self.status)
+        self.is_staged = not self.is_committed and is_staged
+        self.selected = self.is_staged
 
     def set_selected(self, widget):
         """ (de)select this file to be committed """
         self.selected = widget.get_active()
-
-    def is_staged(self):
-        """ check if the file is staged """
-        if self.is_committed:
-            return False
-
-        is_staged = False
-
-        for status in STAGED_STATUS:
-            if self.status & status:
-                is_staged = True
-                break
-
-        return is_staged
 
 
 class CommitListModel(GObject.Object, Gio.ListModel):
@@ -134,6 +114,17 @@ class CommitListModel(GObject.Object, Gio.ListModel):
 
         return n
 
+    def get_n_worktree_items(self):
+        """ get number of worktree / non staged items """
+        return len(self.items)
+
+    def get_worktree_item(self, position):
+        """ get worktree / non staged item ad index """
+        if position < len(self.items):
+            return self.items[position]
+
+        return None
+
     def add(self, item):
         """ add an item to the model list """
         n_old = self.do_get_n_items()
@@ -142,7 +133,7 @@ class CommitListModel(GObject.Object, Gio.ListModel):
             self.items.append(item)
             # self.items_changed(n_old, 0, 1)
         else:
-            if item.is_staged():
+            if item.is_staged:
                 if len(self.staged_items) == 0:
                     self.staged_items.append(CommitListModelEntryBase("Staged"))
                 self.staged_items.append(item)
@@ -196,24 +187,29 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         self.model.clear()
 
         for file in status:
-            if hide_staged and status[file] in STAGED_STATUS:
-                continue
+            file_status = status[file]
+            is_staged, index_status = turtlevcs.has_index_status(file_status)
+            if is_staged and not hide_staged:
+                entry = CommitListModelEntry(path=file, status=index_status)
+                self.model.add(entry)
 
-            entry = CommitListModelEntry(path=file, status=status[file])
-            # find_with_equal_func is currently broken
-            # see https://gitlab.gnome.org/GNOME/pygobject/-/issues/493
-            old = None
-            count = old_model.get_n_items() if old_model is not None else 0
-            i = 0
-            while i < count:
-                old = old_model.get_item(i)
-                if old.path == entry.path:
-                    break
-                i += 1
-            if i < count:
-                entry.selected = old.selected
+            is_wt, wt_status = turtlevcs.has_worktree_status(file_status)
+            if is_wt:
+                entry = CommitListModelEntry(path=file, status=wt_status)
+                # find_with_equal_func is currently broken
+                # see https://gitlab.gnome.org/GNOME/pygobject/-/issues/493
+                old = None
+                count = old_model.get_n_worktree_items() if old_model is not None else 0
+                i = 0
+                while i < count:
+                    old = old_model.get_worktree_item(i)
+                    if old.path == entry.path:
+                        break
+                    i += 1
+                if i < count:
+                    entry.selected = old.selected
 
-            self.model.add(entry)
+                self.model.add(entry)
 
         return self.model.get_n_items()
 
@@ -279,7 +275,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     temp2 = self.turtle.get_file_from_commit(item.hex, item.path)
                     path2 = temp2.name
                 else:
-                    if item.is_staged():
+                    if item.is_staged:
                         temp1 = self.turtle.get_file_from_previous_commit(item.path)
                         path1 = temp1.name
                         temp2 = self.turtle.get_file_from_head(item.path)
@@ -312,7 +308,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         checkbox = listitem.get_child()
         if isinstance(item, CommitListModelEntry):
             checkbox.set_active(item.selected)
-            checkbox.set_sensitive(not item.is_staged()) # TODO staging not implemented yet
+            checkbox.set_sensitive(not item.is_staged)
             checkbox.connect("toggled", item.set_selected)
         else:
             checkbox.set_visible(False)
@@ -334,7 +330,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         label = box.get_first_child()
         label.set_label(item.path)
         if isinstance(item, CommitListModelEntry):
-            if not self.model.is_diff_model and not item.is_staged():
+            if not self.model.is_diff_model and not item.is_staged:
                 if item.controller is not None:
                     box.remove_controller(item.controller)
                     item.controller = None

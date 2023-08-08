@@ -106,13 +106,13 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         files = []
         deleted_files = []
 
-        count = self.listview.model.get_n_items()
+        count = self.listview.model.get_n_worktree_items()
         i = 0
         while i < count:
-            item = self.listview.model.get_item(i)
+            item = self.listview.model.get_worktree_item(i)
             i += 1
             if item.selected:
-                if item.status == pygit2.GIT_STATUS_INDEX_DELETED or item.status == pygit2.GIT_STATUS_WT_DELETED:
+                if item.status == pygit2.GIT_STATUS_WT_DELETED:
                     deleted_files.append(item.path)
                 else:
                     files.append(item.path)
