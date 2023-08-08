@@ -17,6 +17,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import sys
 import threading
+import subprocess
 import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -39,16 +40,20 @@ class Progress(Adw.MessageDialog, threading.Thread):
     """ progress dialog, runs a function in a thread and shows its progress """
     functions = None
     running = False
+    box = None
     progress_bar = None
 
-    def __init__(self, message, functions, parent=None):
+    def __init__(self, message, functions, parent=None, start_automatically=True):
         Adw.MessageDialog.__init__(self, transient_for=parent)
         threading.Thread.__init__(self, target=self._thread_function)
 
         self.set_heading(message)
+        self.box = Gtk.Box()
+        self.box.set_orientation(Gtk.Orientation.VERTICAL)
         self.progress_bar = Gtk.ProgressBar()
         self.progress_bar.pulse()
-        self.set_extra_child(self.progress_bar)
+        self.box.append(self.progress_bar)
+        self.set_extra_child(self.box)
         self.add_response("yes", "Ok")
         self.set_response_enabled("yes", False)
 
@@ -57,7 +62,8 @@ class Progress(Adw.MessageDialog, threading.Thread):
         else:
             self.functions = [functions]
 
-        self.start()
+        if start_automatically:
+            self.start()
 
     def run(self):
         threading.Thread.run(self)
@@ -139,6 +145,36 @@ class MultilineInput(Adw.MessageDialog):
             new_message = buffer.get_text(start, end, False)
             self.callback(confirm, new_message)
 
+class Subprocess(Progress):
+    """ subprocess dialog, shows a message while waiting for a subprocess to close """
+
+    process_args = []
+    # temp file objects needed for meld
+    temp_file1 = None
+    temp_file2 = None
+
+    def __init__(self, process_args, parent=None):
+        Progress.__init__(self, "", None, parent=parent, start_automatically=False)
+
+        self.process_args = process_args
+
+        self.set_heading("Waiting")
+        self.set_body(f"Subprocess '{process_args[0]}' still running, waiting for it to close.")
+
+        self.functions = [self._run_subprocess, self.close]
+
+        self.start()
+
+    def _run_subprocess(self):
+        try:
+            subprocess.run(self.process_args, check=False)
+        except Exception as _ex:
+            pass
+
+        if self.temp_file1 is not None:
+            self.temp_file1.close()
+        if self.temp_file2 is not None:
+            self.temp_file2.close()
 
 def _on_activate(app):
     args = sys.argv

@@ -16,11 +16,10 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-import subprocess
 import shutil
 import gi
 from turtlevcs.turtle_app import TurtleApp
-from turtlevcs.dialogs import Question
+from turtlevcs.dialogs import Question, Subprocess
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs.commit import CommitWindow
 
@@ -98,7 +97,11 @@ class ResolveMethodDialog(Adw.MessageDialog):
             filename = file.name
 
         if filename is not None:
-            subprocess.run(["gnome-text-editor", filename], check=False)
+            subprocess = Subprocess(["gnome-text-editor", filename], self)
+            # store temp file objects in dialog to keep them alive
+            subprocess.temp_file1 = file
+
+            subprocess.present()
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/resolve.ui")
 class ResolveWindow(Adw.ApplicationWindow, DialogBase):
@@ -160,8 +163,7 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
         file_ours = self.turtle.get_files_from_index(item.ours, "ours")
         file_theirs = self.turtle.get_files_from_index(item.theirs, "theirs")
 
-        subprocess.run(
-            [
+        subprocess = Subprocess([
                 "meld",
                 file_ours.name,
                 self.turtle.repo.workdir + item.base.path,
@@ -169,8 +171,17 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
                 "--output",
                 self.turtle.repo.workdir + item.base.path
             ],
-            check=False)
+            self)
+        # store temp file objects in dialog to keep them alive
+        subprocess.temp_file1 = file_ours
+        subprocess.temp_file2 = file_theirs
+        subprocess.item = item
 
+        subprocess.connect("response", self._open_resolve_editor_callback)
+        subprocess.present()
+
+    def _open_resolve_editor_callback(self, dialog, _response):
+        item = dialog.item
         question = Question(
             "Resolve",
             message=f"Mark '{item.base.path}' as resolved?",

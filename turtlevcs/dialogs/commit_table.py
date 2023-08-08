@@ -16,11 +16,10 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-import subprocess
 import tempfile
 import gi
 import turtlevcs
-from turtlevcs.dialogs import Notification, Question
+from turtlevcs.dialogs import Notification, Question, Subprocess
 from turtlevcs.dialogs.base import PopoverBase
 from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog
 
@@ -311,15 +310,14 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                         path1 = temp1.name
                         path2 = self.turtle.get_full_file_path(item.path)
 
-                subprocess.run(["meld", path1, path2], check=False)
+                subprocess = Subprocess(["meld", path1, path2], self.parent_window)
+                # store temp file objects in dialog to keep them alive
+                subprocess.temp_file1 = temp1
+                subprocess.temp_file2 = temp2
+                subprocess.present()
         except Exception as _ex:
             # TODO show dialog with error
             pass
-
-        if temp1:
-            temp1.close()
-        if temp2:
-            temp2.close()
 
     @Gtk.Template.Callback()
     def _column_selected_setup_handler(self, factory, listitem):
