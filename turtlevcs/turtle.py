@@ -146,15 +146,17 @@ class Turtle():
             amend = False
 
         index = self.repo.index
-        total = len(files)
+
         for file in files:
             index.add(file)
 
-        total_deleted = len(deleted_files)
         for file in deleted_files:
             index.remove(file)
 
-        if total > 0 or total_deleted > 0 or amend:
+        diff = self.repo.diff("HEAD", cached=True)
+        total = diff.stats.files_changed
+
+        if total > 0 or amend:
             index.write()
 
             try:
@@ -176,7 +178,7 @@ class Turtle():
                 total = -1
                 error = str(ex)
 
-        return total + total_deleted, error
+        return total, error
 
     def get_push_info(self):
         """ get relevant push info """
