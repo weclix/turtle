@@ -19,7 +19,7 @@ import os
 import subprocess
 import pygit2
 import gi
-from turtlevcs import get_settings
+import turtlevcs
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import DialogBase
@@ -28,8 +28,6 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
 from gi.repository import Gtk, Gio
-
-SETTINGS = None
 
 
 class StageDialog(Notification, DialogBase):
@@ -44,7 +42,8 @@ class StageDialog(Notification, DialogBase):
 
         checkbox = Gtk.CheckButton()
         checkbox.set_label("Show this dialog next time")
-        SETTINGS.bind("show-stage-info",
+        settings = turtlevcs.get_settings()
+        settings.bind("show-stage-info",
                            checkbox,
                            "active",
                            Gio.SettingsBindFlags.DEFAULT)
@@ -101,7 +100,7 @@ class StageConfirmDialog(Question, DialogBase):
             pass
 
 if __name__ == "__main__":
-    SETTINGS = get_settings()
+    SETTINGS = turtlevcs.get_settings()
     show_stage_info = SETTINGS.get_boolean("show-stage-info")
 
     TurtleApp(StageDialog if show_stage_info else StageConfirmDialog).run()
