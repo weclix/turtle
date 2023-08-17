@@ -94,10 +94,11 @@ class DialogBase(TurtleBase):
         self.progress.set_visible(True)
 
     def _set_progress_message(self, message, details=None):
-        if message is not None:
-            self.progress.set_heading(message)
-        if details is not None:
-            self.progress.set_body(details)
+        if self.progress is not None:
+            if message is not None:
+                self.progress.set_heading(message)
+            if details is not None:
+                self.progress.set_body(details)
 
     def _on_close_by_progress(self, widget, response):
         if self.close_by_progress:

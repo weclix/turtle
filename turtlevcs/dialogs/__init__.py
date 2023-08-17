@@ -63,7 +63,12 @@ class Progress(Adw.MessageDialog, threading.Thread):
             self.functions = [functions]
 
         if start_automatically:
-            self.start()
+            self.connect("show", self._on_show)
+
+    def _on_show(self, _widget):
+        # start the thread once the progress window is shown
+        # so DialogBase._set_progress_message works properly
+        self.start()
 
     def run(self):
         threading.Thread.run(self)
