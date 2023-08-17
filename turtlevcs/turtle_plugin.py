@@ -301,12 +301,16 @@ class TurtlePlugin:
                 file.add_emblem("emblem-dropbox-selsync")
             case pygit2.GIT_STATUS_CONFLICTED:
                 file.add_emblem("software-update-urgent")
+            case _:
+                # special case if file has WT and INDEX status
+                if status != pygit2.GIT_STATUS_CURRENT:
+                    file.add_emblem("emblem-important")
 
     def __create_menu_item_name(self, name, additional=""):
         item_name = "TurtleMenuProvider::"
         if len(additional) > 0:
             item_name += additional + "::"
-        
+
         item_name += name
 
         return item_name
@@ -354,6 +358,9 @@ class TurtleStatusChecker:
 
             try:
                 if any(status in status_modified for status in repo_status.values()):
+                    status = pygit2.GIT_STATUS_INDEX_MODIFIED
+                # special case if file has WT and INDEX status
+                elif turtlevcs.has_index_status(status) and turtlevcs.has_worktree_status(status):
                     status = pygit2.GIT_STATUS_INDEX_MODIFIED
                 else:
                     wt_new_files = 0
