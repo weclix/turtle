@@ -68,7 +68,7 @@ class CommitListModelEntry(CommitListModelEntryBase):
 class CommitListModel(GObject.Object, Gio.ListModel):
     """ commit model, contains files to commit """
 
-    is_diff_model = False
+    is_diff_model = False # False: commit, True: log, diff
     staged_items = []
     items = []
 
@@ -303,10 +303,10 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     if item.is_staged:
                         temp1 = self.turtle.get_file_from_previous_commit(item.path)
                         path1 = temp1.name
-                        temp2 = self.turtle.get_file_from_head(item.path)
+                        temp2 = self.turtle.get_file_from_index(item.path)
                         path2 = temp2.name
                     else:
-                        temp1 = self.turtle.get_file_from_head(item.path)
+                        temp1 = self.turtle.get_file_from_index(item.path)
                         path1 = temp1.name
                         path2 = self.turtle.get_full_file_path(item.path)
 

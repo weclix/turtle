@@ -361,10 +361,10 @@ class Turtle():
         """ get the full file path for a file in the repo """
         return file.removeprefix(self.repo.workdir)
 
-    def get_file_from_head(self, file):
-        """ store content of file from head into a tmp file and return temp file object """
+    def get_file_from_index(self, file):
+        """ store content of file from index into a tmp file and return temp file object """
         file_path = file.split("/")[-1]
-        temp = tempfile.NamedTemporaryFile(suffix=f"__HEAD_{file_path}")
+        temp = tempfile.NamedTemporaryFile(suffix=f"__INDEX_{file_path}")
 
         index = self.repo.index
         index.read()
@@ -396,7 +396,7 @@ class Turtle():
 
             temp.write(blob.data)
             temp.flush()
-        except Exception as __ex:
+        except Exception as _ex:
             if temp:
                 temp.close()
 
@@ -567,6 +567,7 @@ class Turtle():
         index.write()
 
     def get_conflicts(self, path=None):
+        """ get list of conflicts """
         conflicts = []
 
         if self.repo.index.conflicts is not None:
