@@ -278,13 +278,13 @@ class TurtlePlugin:
             case pygit2.GIT_STATUS_INDEX_NEW:
                 file.add_emblem("emblem-new")
             case pygit2.GIT_STATUS_INDEX_MODIFIED:
-                file.add_emblem("emblem-important")
+                file.add_emblem("emblem-new")
             case pygit2.GIT_STATUS_INDEX_DELETED:
-                file.add_emblem("emblem-unreadable")
+                file.add_emblem("emblem-new")
             case pygit2.GIT_STATUS_INDEX_RENAMED:
-                file.add_emblem("emblem-symbolic-link")
+                file.add_emblem("emblem-new")
             case pygit2.GIT_STATUS_INDEX_TYPECHANGE:
-                file.add_emblem("dialog-question")
+                file.add_emblem("emblem-new")
             case pygit2.GIT_STATUS_WT_NEW:
                 file.add_emblem("dialog-question")
             case pygit2.GIT_STATUS_WT_MODIFIED:
