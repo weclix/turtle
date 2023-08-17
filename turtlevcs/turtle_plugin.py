@@ -100,18 +100,40 @@ class TurtlePlugin:
             add.connect("activate", self._menu_activate_cb, "add", path)
             submenu.append_item(add)
 
-            revert = self.menu_item_creator(
-                name=self.__create_menu_item_name("Revert", additional),
-                label="Revert")
-            revert.connect("activate", self._menu_activate_cb, "revert", path)
-            submenu.append_item(revert)
-
             if is_file:
-                stage = self.menu_item_creator(
-                    name=self.__create_menu_item_name("Stage", additional),
-                    label="Stage")
-                stage.connect("activate", self._menu_activate_cb, "stage", path)
-                submenu.append_item(stage)
+                # for files we check if we can actually revert of (un)stage
+                status = self.repo.status()
+                file = path.removeprefix(self.repo.workdir)
+                if file in status:
+                    has_wt_status, _ = turtlevcs.has_worktree_status(status[file])
+                    has_index_status, _ = turtlevcs.has_index_status(status[file])
+
+                    if has_wt_status:
+                        revert = self.menu_item_creator(
+                            name=self.__create_menu_item_name("Revert", additional),
+                            label="Revert")
+                        revert.connect("activate", self._menu_activate_cb, "revert", path)
+                        submenu.append_item(revert)
+
+                        stage = self.menu_item_creator(
+                            name=self.__create_menu_item_name("Stage", additional),
+                            label="Stage")
+                        stage.connect("activate", self._menu_activate_cb, "stage", path)
+                        submenu.append_item(stage)
+
+                    if has_index_status:
+                        unstage = self.menu_item_creator(
+                            name=self.__create_menu_item_name("Unstage", additional),
+                            label="Unstage")
+                        unstage.connect("activate", self._menu_activate_cb, "unstage", path)
+                        submenu.append_item(unstage)
+            else:
+                # always show revert for non files
+                revert = self.menu_item_creator(
+                    name=self.__create_menu_item_name("Revert", additional),
+                    label="Revert")
+                revert.connect("activate", self._menu_activate_cb, "revert", path)
+                submenu.append_item(revert)
 
             push = self.menu_item_creator(
                 name=self.__create_menu_item_name("Push", additional),
