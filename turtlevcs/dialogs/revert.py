@@ -20,7 +20,7 @@ import sys
 import gi
 import pygit2
 from turtlevcs.turtle_app import TurtleApp
-from turtlevcs.dialogs import Notification
+from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs.add import AddWindow
 
@@ -31,27 +31,30 @@ from gi.repository import Gtk
 
 
 
-class RevertFileDialog(Notification, DialogBase):
+class RevertFileDialog(Question, DialogBase):
     """ revert file dialog """
     def __init__(self, path):
-        Notification.__init__(self, "", title="Reverted")
+        Question.__init__(self, "Revert", self._on_response)
         DialogBase.__init__(self, path)
 
         file = self.turtle.get_relative_file_path(path)
 
-        if self.turtle.can_be_reverted(file):
-            try:
-                file = self.turtle.get_relative_file_path(path)
-                self.turtle.revert(file)
+        _, wt_new = self.turtle.can_be_reverted(file, raise_ex=True)
+        self.set_body(f"Do you want to {'delete' if wt_new else 'revert'} '{file}'?")
 
-                self.set_body(f"File '{file}' reverted")
-            except Exception as ex:
-                self.set_title("Revert Failed")
-                self.set_body(f"Revert of file '{file}' has failed: {str(ex)}")
+    def _on_response(self, _widget, response):
+        try:
+            file = self.turtle.get_relative_file_path(path)
+            self.turtle.revert(file)
 
-        else:
-            self.set_title("Revert Failed")
-            self.set_body(f"Cannot revert file '{file}'")
+            title = "Reverted"
+            message = f"File '{file}' reverted"
+        except Exception as ex:
+            title = "Revert Failed"
+            message = f"Revert of file '{file}' has failed: {str(ex)}"
+
+        notification = Notification(message, title)
+        self.show_new_window(notification)
 
 
 if __name__ == "__main__":

@@ -623,18 +623,19 @@ class Turtle():
     def can_be_staged(self, path, raise_ex=False):
         """ check if a file can actually be staged, raises exception if not """
         if os.path.exists(path):
-            status, _ = self.get_commit_info(False, False)
+            status, _ = self.get_commit_info(True, False)
 
             file = self.get_relative_file_path(path)
 
             if file in status:
-                if status[file] == pygit2.GIT_STATUS_WT_MODIFIED:
-                    return True
+                has_wt_status, file_status = turtlevcs.has_worktree_status(status[file])
+                if has_wt_status and file_status in [pygit2.GIT_STATUS_WT_MODIFIED, pygit2.GIT_STATUS_WT_NEW]:
+                    return True, file_status == pygit2.GIT_STATUS_WT_NEW
 
         if raise_ex:
             raise Exception(f"The file '{file}' cannot be staged.")
 
-        return False
+        return False, False
 
     def stage_file(self, path):
         """ stage a single file """
@@ -650,41 +651,60 @@ class Turtle():
             self.repo.index.add(index)
             self.repo.index.write()
 
-    def can_be_reverted(self, file_path):
+    def can_be_reverted(self, file_path, raise_ex=False):
         """ check if a file can actually be reverted """
-        status, _ = self.get_commit_info(False, False)
+        status, _ = self.get_commit_info(True, False)
 
         if file_path in status:
-            return True
+            _, wt_status = turtlevcs.has_worktree_status(status[file_path])
+            return wt_status, wt_status == pygit2.GIT_STATUS_WT_NEW
 
-        return False
+        if raise_ex:
+            raise Exception(f"The file '{file}' cannot be staged.")
+
+        return False, False
 
     def revert(self, file_path):
         """ revert worktree changes for a given file """
-        if self.can_be_reverted(file_path):
-            index = self.repo.index
-            file_id = index[file_path].id
-            blob = self.repo[file_id]
+        can_be_converted, wt_new = self.can_be_reverted(file_path)
+        if can_be_converted:
+            file = str(self.get_full_file_path(file_path))
+            if wt_new:
+                os.remove(file)
+            else:
+                index = self.repo.index
+                file_id = index[file_path].id
+                blob = self.repo[file_id]
 
-            with open(self.repo.workdir + "/" + file_path, "wb") as file:
-                file.write(blob.data)
+                with open(file, "wb") as file:
+                    file.write(blob.data)
 
-    def can_be_unstaged(self, file_path):
-        """ check if a file can actually be reverted """
-        status, _ = self.get_commit_info(False, False)
+    def can_be_unstaged(self, file_path, raise_ex=False):
+        """ check if a file can actually be unstaged """
+        if os.path.exists(file_path):
+            status, _ = self.get_commit_info(False, False)
 
-        if file_path in status:
-            if status[file_path] & turtlevcs.STATUS_INDEX_BITMAP > 0:
-                return True
+            file = self.get_relative_file_path(file_path)
+
+            if file in status:
+                if turtlevcs.has_index_status(status[file]):
+                    return True
+
+        if raise_ex:
+            raise Exception(f"The file '{file}' cannot be unstaged.")
 
         return False
 
     def unstage(self, file_path):
         """ remove file from index """
-        if self.can_be_unstaged(file_path):
-            self.repo.index.remove(file_path)
+        self.repo.index.read()
+        self.repo.index.remove(file_path)
+        try:
             obj = self.repo.revparse_single('HEAD').tree[file_path]
             self.repo.index.add(pygit2.IndexEntry(file_path, obj.id, obj.filemode))
+        except Exception as _ex:
+            pass # file might not have been in the last commit
+        finally:
             self.repo.index.write()
 
 

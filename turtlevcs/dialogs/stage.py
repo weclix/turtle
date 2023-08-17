@@ -31,12 +31,15 @@ from gi.repository import Gtk, Gio
 
 
 class StageDialog(Notification, DialogBase):
-    """ add file dialog """
+    """ stage file dialog """
     app = None
+    show_confirmation = True
 
-    def __init__(self, path, parent=None):
+    def __init__(self, path, parent=None, show_confirmation=True):
         Notification.__init__(self, "", title="Stage", parent=parent)
         DialogBase.__init__(self, path)
+
+        self.show_confirmation = show_confirmation
 
         self.turtle.can_be_staged(path, raise_ex=True)
 
@@ -57,27 +60,35 @@ class StageDialog(Notification, DialogBase):
 
     def _on_response(self, _dialog, _response):
         parent = self.get_parent()
-        confirm = StageConfirmDialog(self.path, parent=parent)
+        confirm = StageConfirmDialog(self.path, parent=parent, show_confirmation=self.show_confirmation)
         self.show_new_window(confirm)
 
 class StageConfirmDialog(Question, DialogBase):
-    """ add file dialog """
+    """ confirm stage file dialog """
     file_path = None
+    show_confirmation = True
 
-    def __init__(self, path, parent=None):
+    def __init__(self, path, parent=None, show_confirmation=True):
         Question.__init__(self, "Stage", callback=self._on_response, parent=parent)
         DialogBase.__init__(self, path)
 
-        self.turtle.can_be_staged(path, raise_ex=True)
+        self.show_confirmation = show_confirmation
+        if isinstance(parent, StageDialog):
+            self.show_confirmation = parent.show_confirmation
 
+        _, is_new_file = self.turtle.can_be_staged(path, raise_ex=True)
         file = self.turtle.get_relative_file_path(path)
-        self.file_path = self.turtle.get_file_from_current_index(file, "STAGED")
 
-        if self.file_path is not None:
-            subprocess.run(["meld", path, self.file_path.name], check=False)
-            self.set_body(f"Do you want to stage '{file}' as saved?")
+        if is_new_file:
+            self.set_body(f"Do you want to stage '{file}'?")
         else:
-            raise Exception("Index not valid")
+            self.file_path = self.turtle.get_file_from_current_index(file, "STAGED")
+
+            if self.file_path is not None:
+                subprocess.run(["meld", path, self.file_path.name], check=False)
+                self.set_body(f"Do you want to stage '{file}' as saved?")
+            else:
+                raise Exception("Index not valid")
 
     def _on_response(self, _dialog, response):
         if response == "yes":
@@ -85,13 +96,16 @@ class StageConfirmDialog(Question, DialogBase):
             message = "File has been staged."
             try:
                 file = self.turtle.get_relative_file_path(self.path)
-                self.turtle.stage_file_as_index(self.file_path.name, file)
+                self.turtle.stage_file_as_index(
+                    self.file_path.name if self.file_path is not None else self.path,
+                    file)
             except Exception as ex:
                 title = "Failed"
                 message = str(ex)
 
-            notification = Notification(message, title=title, parent=self.get_transient_for())
-            self.show_new_window(notification)
+            if self.show_confirmation:
+                notification = Notification(message, title=title, parent=self.get_transient_for())
+                self.show_new_window(notification)
 
         try:
             parent = self.get_transient_for()

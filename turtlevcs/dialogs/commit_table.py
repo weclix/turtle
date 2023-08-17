@@ -253,9 +253,10 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
 
     def _revert_file_from_popover(self, _widget, data):
         name = data.get_string()
+        _, wt_new = self.turtle.can_be_reverted(name)
         question = Question(
             "Revert",
-            message=f"Do you want to revert '{name}'?",
+            message=f"Do you want to {'delete' if wt_new else 'revert'} '{name}'?",
             callback=self._revert_file_from_popover_callback,
             data=name,
             parent=self.parent_window)
@@ -274,7 +275,13 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             show_stage_info = settings.get_boolean("show-stage-info")
 
             path = str(self.turtle.get_full_file_path(file))
-            dialog = StageDialog(path, parent=self.parent_window) if show_stage_info else StageConfirmDialog(path, parent=self.parent_window)
+            if show_stage_info:
+                dialog = StageDialog(
+                    path, parent=self.parent_window, show_confirmation=False)
+            else:
+                dialog = StageConfirmDialog(
+                    path, parent=self.parent_window, show_confirmation=False)
+
             self.parent_window.show_new_window(dialog, close=False)
         except Exception as ex:
             notification = Notification(str(ex), title="Failed Stage", parent=self.parent_window)
