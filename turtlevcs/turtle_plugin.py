@@ -44,7 +44,7 @@ class TurtlePlugin:
         self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
 
     def _open_turtle(self, module, path):
-        os.system("turtle_cli " + module + " " + path + " &")
+        os.system("turtle_cli '" + module + "' '" + path + "' &")
 
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)
@@ -179,7 +179,7 @@ class TurtlePlugin:
             menu_entries = self.__create_menu_entries(path, additional)
             submenu = self.__create_submenu(path, additional, is_file)
             menu_items = menu_entries + [submenu]
-        except Exception:
+        except Exception as _ex:
             if self.settings.get_boolean("enable-everywhere"):
                 submenu = self.__create_submenu(path, additional, non_repo=True)
                 menu_items = [submenu]
