@@ -291,6 +291,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.progress.close()
 
     def _do_refresh(self):
+        self._set_progress_message("Loading")
         self.current_hex = self.turtle.get_current_commit_hex()
         self.current_branch = self.turtle.get_current_branch_name()
 
