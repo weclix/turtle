@@ -11,11 +11,11 @@ from gi.repository import Gio, GLib
 
 MAIN_LOOP = None
 
-def create_menu_item(name, label, tip, icon):
-    return None
+def create_menu_item(name, label, tip="", icon=""):
+    return MenuItemMock(name, label, tip, icon)
 
 def create_menu():
-    return None
+    return MenuMock()
 
 def info_provider_update_complete_invoke(closure, provider, handle, result):
     global MAIN_LOOP
@@ -32,8 +32,42 @@ class FileInfoMock():
     def get_location(self):
         return self.path
 
+    def get_file_type(self):
+        return self.path.query_file_type(Gio.FileQueryInfoFlags.NONE, None)
+
     def add_emblem(self, emblem):
         self.emblems.append(emblem)
+
+class MenuMock():
+    """ MenuMock """
+    items = []
+
+    def __init__(self):
+        pass
+
+    def append_item(self, item):
+        self.items.append(item)
+
+class MenuItemMock():
+    """ MenuItemMock """
+    name = None
+    label = None
+    tip = None
+    icon = None
+
+    submenu = None
+
+    def __init__(self, name, label, tip, icon):
+        self.name = name
+        self.label = label
+        self.tip = tip
+        self.icon = icon
+
+    def set_submenu(self, submenu):
+        self.submenu = submenu
+
+    def connect(self, name, callback, *data):
+        pass
 
 @pytest.mark.usefixtures("path")
 class TestTurtlePlugin(TestBase):
@@ -62,6 +96,33 @@ class TestTurtlePlugin(TestBase):
 
         emblems = nautilus_file.emblems
         print(f"emblems: {emblems}")
+
+    def test_create_menus(self, path):
+        """ test creating menus i.e. for nautilus """
+        plugin = TurtlePlugin(
+            create_menu_item,
+            create_menu,
+            info_provider_update_complete_invoke)
+
+        nautilus_file = FileInfoMock(path)
+
+        start = time.time()
+
+        items = plugin.create_menus(nautilus_file, "test_create_menus")
+
+        end = time.time()
+        duration = end - start
+        print(f"duration: {duration * 1000}ms")
+
+        print("menu items:")
+
+        def print_items(items, indentation=""):
+            for item in items:
+                print(f"{indentation}{item.label}")
+                if item.submenu is not None:
+                    print_items(item.submenu.items, indentation=indentation+"  ")
+
+        print_items(items)
 
 if __name__ == "__main__":
     pytest.main(sys.argv)
