@@ -15,6 +15,27 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2023-08-17" version="0.4">
+      <description>
+        <ul>
+          <li>Distinguish between worktree and index changes in commit dialog</li>
+          <li>Use gnome palette colors for log graph and support unlimited parallel colors</li>
+          <li>Make log graph column resizable for huge repo trees</li>
+          <li>Refresh log in a separate thread to not freeze the dialog</li>
+          <li>Add add dialog to add files directly to the index</li>
+          <li>Add stage dialog to stage hunks</li>
+          <li>Add revert dialog</li>
+          <li>Start subprocesses like meld in a separate thread to not freeze the dialog</li>
+          <li>Add context menu actions to commit dialog: revert, stage, unstage and stage hunks depending on the file status</li>
+          <li>Fix emblems for items with index changes and items with changes in both worktree and index</li>
+          <li>Add a nautilus compare plugin to compare files or folders from context menu</li>
+          <li>A lot of bug fixes and minor tweaks</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/10">Improve graph colors</issue>
+      </issues>
+    </release>
     <release date="2023-06-23" version="0.3">
       <description>
         <ul>
