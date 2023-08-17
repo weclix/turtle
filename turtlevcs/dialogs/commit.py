@@ -94,7 +94,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
         can_commit = self.listview.update_model_with_status(status)
 
-        self.commit_button.set_sensitive(can_commit)
+        self.commit_button.set_sensitive(can_commit or amend)
 
     def __commit(self, response=True):
         if response:
