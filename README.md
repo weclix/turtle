@@ -2,23 +2,41 @@
 
 # Turtle
 
-Turtle is a gtk4 + libadwaita frontend for pygit2 with nautilus plugin support. The project is currently in a very early development stage.
+Turtle is a gtk4 + libadwaita frontend for pygit2 with nautilus plugin support.
 
-Currently most of the main functionality is implemented: commit, sync (pull+push), pull, push, checkout, create branch, init, clone, remotes, log, settings and about dialogs.
+Currently these dialogs are implemented:
+- commit, add, stage, unstage, revert, resolve
+- sync (pull+push), pull, push
+- checkout, create branch
+- init, clone
+- remotes, submodules
+- log, diff
+- settings and about
+
 ![dialogs](img/dialogs.png)
 
-The Nautilus plugin provides emblems for git repositories and menu entries for the context menu. The emblems will use the icons from your selected theme.
-![emblems](img/emblems.png)
+There is also the possibility to perform operations from context menu of table entries in the log and commit window:
+- pull, checkout, create branch from log entries
+- revert, (un)stage from commit entries
+
+Staging hunks directly is also possible, both from the nautilus plugin and the commit window.
 
 Currently only ssh login is possible for remote operations.
 
+## Nautilus plugin
+The Nautilus plugin provides emblems for git repositories and menu entries for the context menu. The emblems will use the icons from your selected theme.
+
+![emblems](img/emblems.png)
+
+There is also a plugin to compare files and folders directly from the nautilus context menu.
+
 ## System Requirements
-* gtk4
-* libadwaita        >= 1.2
-* python3-pygit2
+- gtk4
+- libadwaita        >= 1.2
+- python3-pygit2
 
 Nautilus plugin
-* nautilus-python   >= 4.0
+- nautilus-python   >= 4.0
 
 On Ubuntu/Debian you can run
 ```
