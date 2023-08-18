@@ -40,12 +40,12 @@ Nautilus plugin
 
 On Ubuntu/Debian you can run
 ```
-# sudo apt install python3-pygit2 python3-nautilus meld
+sudo apt install python3-pygit2 python3-nautilus meld
 ```
 
 On Fedora you can run
 ```
-# sudo dnf install python-pygit2 python-nautilus meld
+sudo dnf install python-pygit2 nautilus-python meld
 ```
 
 ## Setup
