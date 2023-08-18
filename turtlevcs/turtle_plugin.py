@@ -372,18 +372,19 @@ class TurtleStatusChecker:
         if len(repo_status) > 0:
             status_modified = [
                 pygit2.GIT_STATUS_CONFLICTED,
-                pygit2.GIT_STATUS_INDEX_TYPECHANGE,
                 pygit2.GIT_STATUS_WT_TYPECHANGE,
+                pygit2.GIT_STATUS_WT_MODIFIED,
+                # we treat index changed status as regular wt changed status inside a folder
+                pygit2.GIT_STATUS_INDEX_TYPECHANGE,
                 pygit2.GIT_STATUS_INDEX_MODIFIED,
-                pygit2.GIT_STATUS_WT_MODIFIED
             ]
 
             try:
                 if any(status in status_modified for status in repo_status.values()):
-                    status = pygit2.GIT_STATUS_INDEX_MODIFIED
+                    status = pygit2.GIT_STATUS_WT_MODIFIED
                 # special case if file has WT and INDEX status
                 elif turtlevcs.has_index_status(status) and turtlevcs.has_worktree_status(status):
-                    status = pygit2.GIT_STATUS_INDEX_MODIFIED
+                    status = pygit2.GIT_STATUS_WT_MODIFIED
                 else:
                     wt_new_files = 0
                     index_new_files = 0
