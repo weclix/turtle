@@ -358,18 +358,35 @@ class TurtleStatusChecker:
             else:
                 current_folder = str(Path(self.path).relative_to(self.repo.workdir)) + "/"
                 repo_status = self.repo.status(ignored=True)
-                repo_status = {k: v for k, v in repo_status.items() if k.startswith(current_folder)}
 
-            status = self.__check_specific_folder(repo_status, current_folder)
+                new_repo_status = {}
+                ignored_folders = []
+                for key, value in repo_status.items():
+                    if value == pygit2.GIT_STATUS_IGNORED:
+                        if current_folder.startswith(key):
+                            # folder is ignored so we can return value already
+                            return pygit2.GIT_STATUS_IGNORED
+                        else:
+                            ignored_folders.append(key)
+                    elif key.startswith(current_folder):
+                        # item is in current folder
+                        new_repo_status[key] = value
+
+            status = self.__check_specific_folder(new_repo_status, current_folder, ignored_folders)
         except Exception:
             pass
 
         return status
 
-    def __check_specific_folder(self, repo_status, current_folder):
+    def __check_specific_folder(self, repo_status, current_folder, ignored_folders):
         status = pygit2.GIT_STATUS_CURRENT
 
         if len(repo_status) > 0:
+            if current_folder in repo_status:
+                if repo_status[current_folder] == pygit2.GIT_STATUS_IGNORED:
+                    # folder is ignored, we can return at once
+                    return pygit2.GIT_STATUS_IGNORED
+
             status_modified = [
                 pygit2.GIT_STATUS_CONFLICTED,
                 pygit2.GIT_STATUS_WT_TYPECHANGE,
@@ -380,43 +397,43 @@ class TurtleStatusChecker:
             ]
 
             try:
-                if any(status in status_modified for status in repo_status.values()):
-                    status = pygit2.GIT_STATUS_WT_MODIFIED
-                # special case if file has WT and INDEX status
-                elif turtlevcs.has_index_status(status) and turtlevcs.has_worktree_status(status):
+                values = repo_status.values()
+                if any(status in status_modified for status in values):
                     status = pygit2.GIT_STATUS_WT_MODIFIED
                 else:
                     wt_new_files = 0
                     index_new_files = 0
-                    ignored_files = 0
-                    if pygit2.GIT_STATUS_WT_NEW in repo_status.values():
-                        wt_new_files = sum(i == pygit2.GIT_STATUS_WT_NEW for i in repo_status.values())
-                    if pygit2.GIT_STATUS_INDEX_NEW in repo_status.values():
-                        index_new_files = sum(i == pygit2.GIT_STATUS_INDEX_NEW for i in repo_status.values())
-                    if pygit2.GIT_STATUS_IGNORED in repo_status.values():
-                        if current_folder in repo_status:
-                            if repo_status[current_folder] == pygit2.GIT_STATUS_IGNORED:
-                                status = pygit2.GIT_STATUS_IGNORED
-                        else:
-                            ignored_files = sum(i == pygit2.GIT_STATUS_IGNORED for i in repo_status.values())
+                    has_ignored_files = False
+                    if pygit2.GIT_STATUS_WT_NEW in values:
+                        wt_new_files = sum(i == pygit2.GIT_STATUS_WT_NEW for i in values)
+                    if pygit2.GIT_STATUS_INDEX_NEW in values:
+                        index_new_files = sum(i == pygit2.GIT_STATUS_INDEX_NEW for i in values)
 
-                    if wt_new_files > 0 or index_new_files > 0 or ignored_files > 0:
+                    if wt_new_files > 0 or index_new_files > 0 or len(ignored_folders) > 0:
                         files_in_folder = []
-                        for current_path, _, files in os.walk(self.path):
+                        for current_path, subdirs, files in os.walk(self.path):
                             # do not consider ignored folders
-                            current_path_relative = str(Path(current_path).relative_to(self.repo.workdir)) + "/"
-                            if current_path_relative not in repo_status or repo_status[current_path_relative] != pygit2.GIT_STATUS_IGNORED:
+                            current_path_relative = str(Path(current_path)
+                                                        .relative_to(self.repo.workdir)) + "/"
+                            if current_path_relative not in ignored_folders and not any(
+                                current_path_relative
+                                .endswith(ignored_folder) for ignored_folder in ignored_folders):
                                 for file in files:
-                                    files_in_folder.append(file)
+                                    files_in_folder.append(current_path_relative + file)
+                            else:
+                                # ignore all subdirectories if current_path is ignored
+                                subdirs.clear()
+                                has_ignored_files = True
+
                         # only set new / ignored status if there are no other files in the folder
-                        if wt_new_files + index_new_files + ignored_files == len(files_in_folder):
+                        if wt_new_files + index_new_files == len(files_in_folder):
                             if index_new_files > 0:
                                 status = pygit2.GIT_STATUS_INDEX_NEW
                             elif wt_new_files > 0:
                                 status = pygit2.GIT_STATUS_WT_NEW
-                            else:
+                            elif has_ignored_files:
                                 status = pygit2.GIT_STATUS_IGNORED
-            except Exception:
+            except Exception as _ex:
                 pass
         else:
             content = os.listdir(current_folder)
