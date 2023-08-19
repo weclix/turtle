@@ -22,7 +22,7 @@ from turtlevcs.turtle_plugin import TurtlePlugin
 
 
 class TurtleMenuProvider(GObject.GObject, Thunarx.MenuProvider):
-    """ menu provider class for nautilus """
+    """ menu provider class for thunar """
 
     def __init__(self):
         self.turtle = TurtlePlugin(
@@ -43,14 +43,12 @@ class TurtleMenuProvider(GObject.GObject, Thunarx.MenuProvider):
         return Thunarx.Menu()
 
     def get_file_menu_items(self, window, files):
-        """ get_file_items from Nautilus.MenuProvider """
         if len(files) == 1:
             items = self.turtle.create_menus(files[0], "file")
 
             return items
 
     def get_folder_menu_items(self, window, file):
-        """ get_background_items from Nautilus.MenuProvider """
         items = self.turtle.create_menus(file, "background")
 
         return items
