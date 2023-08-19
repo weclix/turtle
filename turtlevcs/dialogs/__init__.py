@@ -42,6 +42,7 @@ class Progress(Adw.MessageDialog, threading.Thread):
     running = False
     box = None
     progress_bar = None
+    close_on_finish = False
 
     def __init__(self, message, functions, parent=None, start_automatically=True):
         Adw.MessageDialog.__init__(self, transient_for=parent)
@@ -93,6 +94,8 @@ class Progress(Adw.MessageDialog, threading.Thread):
             self.progress_bar.pulse()
         else:
             self.progress_bar.set_fraction(1.0)
+            if self.close_on_finish:
+                self.close()
 
         return self.running
 
@@ -166,7 +169,8 @@ class Subprocess(Progress):
         self.set_heading("Waiting")
         self.set_body(f"Subprocess '{process_args[0]}' still running, waiting for it to close.")
 
-        self.functions = [self._run_subprocess, self.close]
+        self.functions = [self._run_subprocess]
+        self.close_on_finish = True
 
         self.start()
 
