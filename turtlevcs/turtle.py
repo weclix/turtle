@@ -134,6 +134,8 @@ class Turtle():
         error = None
         is_merge = False
         merge_head = None
+        total = 0
+
         try:
             ref = self.repo.head.name
             parents = [self.repo.head.target]
@@ -153,10 +155,13 @@ class Turtle():
         for file in deleted_files:
             index.remove(file)
 
-        diff = self.repo.diff("HEAD", cached=True)
-        total = diff.stats.files_changed
+        if self.repo.head_is_unborn:
+            total = -1
+        else:
+            diff = self.repo.diff("HEAD", cached=True)
+            total = diff.stats.files_changed
 
-        if total > 0 or amend:
+        if total > 0 or amend or self.repo.head_is_unborn:
             index.write()
 
             try:

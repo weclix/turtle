@@ -123,7 +123,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             summary = "Commited"
             error = f"{total} file(s) committed"
         elif total < 0:
-            summary = "Commit failed"
+            summary = "Committed"
+            error = "Initial commit"
         elif amend:
             summary = "Commit message updated"
         else:
