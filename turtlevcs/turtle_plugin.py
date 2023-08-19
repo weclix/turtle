@@ -67,7 +67,11 @@ class TurtlePlugin:
             name=self.__create_menu_item_name("Turtle", additional),
             label="Turtle")
         submenu = self.menu_creator()
-        turtle_menu.set_submenu(submenu)
+        try:
+            turtle_menu.set_submenu(submenu)
+        except Exception as _ex:
+            # fallback to set_menu mode for thunar
+            turtle_menu.set_menu(submenu)
 
         if non_repo:
             init = self.menu_item_creator(
@@ -196,7 +200,11 @@ class TurtlePlugin:
         menu_items = []
         try:
             path = file.get_location().get_path()
-            is_file = file.get_file_type() == Gio.FileType.REGULAR
+            try:
+                is_file = file.get_file_type() == Gio.FileType.REGULAR
+            except Exception as _ex:
+                # TODO fallback for thunar
+                is_file = not file.is_directory()
             self.repo = pygit2.Repository(path)
             menu_entries = self.__create_menu_entries(path, additional)
             submenu = self.__create_submenu(path, additional, is_file)
