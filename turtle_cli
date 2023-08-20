@@ -16,13 +16,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
+import os
 import sys
 import turtlevcs
 
 args = sys.argv
 
-usage = """Usage: turtle <module> [path1]"""
+USAGE = f"""Usage: {os.path.basename(args[0])} <module> [path1]"""
 if len(args) < 2 or args[1] == "-h":
-    raise SystemExit(usage)
+    raise SystemExit(USAGE)
 
 turtlevcs.launch_dialog(args[1], args[2:])

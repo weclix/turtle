@@ -30,6 +30,19 @@ The Nautilus plugin provides emblems for git repositories and menu entries for t
 
 There is also a plugin to compare files and folders directly from the nautilus context menu.
 
+## Plugins for other file managers
+There are also plugins for Caja, Nemo and Thunar.
+
+## Run from command line
+You can also run the turtle dialogs directly from a terminal:
+```
+turtle_cli <module> [path]
+```
+Available modules would be every python file in the `turtlevcs/dialogs` folder. To start the log you could use:
+```
+turtle_cli log ~/Projects/turtle
+```
+
 ## System Requirements
 - gtk4
 - libadwaita        >= 1.2
