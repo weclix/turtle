@@ -36,7 +36,11 @@ class SettingsWindow(Adw.PreferencesWindow):
     git_group = Gtk.Template.Child()
     git_name = Gtk.Template.Child()
     git_mail = Gtk.Template.Child()
+    git_selected_credentials = Gtk.Template.Child()
+    git_credential_ssh = Gtk.Template.Child()
+    git_credential_agent = Gtk.Template.Child()
     git_ssh_key = Gtk.Template.Child()
+    git_agent = Gtk.Template.Child()
     plugins_enable_everywhere = Gtk.Template.Child()
     plugins_show_emblems = Gtk.Template.Child()
     plugins_show_compare = Gtk.Template.Child()
@@ -86,6 +90,18 @@ class SettingsWindow(Adw.PreferencesWindow):
                                self.git_ssh_key,
                                "text",
                                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind("ssh-instead-agent",
+                               self.git_credential_ssh,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind("agent",
+                               self.git_agent,
+                               "text",
+                               Gio.SettingsBindFlags.DEFAULT)
+
+            self.git_credential_agent.set_active(not self.settings.get_boolean("ssh-instead-agent"))
+            self._credential_type_changed_handler(self.git_credential_ssh)
+
             # plugins
             self.settings.bind("enable-everywhere",
                                self.plugins_enable_everywhere,
@@ -130,6 +146,15 @@ class SettingsWindow(Adw.PreferencesWindow):
     def _on_dialogs_commit_selection_changed(self, widget, property):
         default_commit_selection = self.dialogs_commit_selection.get_selected()
         self.settings.set_enum("default-commit-selection", default_commit_selection)
+
+
+    @Gtk.Template.Callback()
+    def _credential_type_changed_handler(self, widget):
+        is_ssh = self.git_credential_ssh.get_active()
+        self.git_ssh_key.set_sensitive(is_ssh)
+        self.git_agent.set_sensitive(not is_ssh)
+
+        self.git_selected_credentials.set_subtitle("Selected credentials: " + ("ssh" if is_ssh else "user agent"))
 
     @Gtk.Template.Callback()
     def _search_ssh_key(self, widget):

@@ -160,11 +160,16 @@ def get_keypair():
     """ get the ssh keypair """
     settings = get_settings()
     if settings:
-        key = settings.get_string("ssh-key")
-        if len(key) > 0 and os.path.exists(key):
-            return pygit2.Keypair("git", f"{key}.pub", key, "")
+        if settings.get_boolean("ssh-instead-agent"):
+            key = settings.get_string("ssh-key")
+            if len(key) > 0 and os.path.exists(key):
+                return pygit2.Keypair("git", f"{key}.pub", key, "")
+        else:
+            agent = settings.get_string("agent")
+            if len(agent) > 0:
+                return pygit2.KeypairFromAgent(agent)
 
-    raise UserWarning("no ssh key specified")
+    raise UserWarning("no credentials available")
 
 def get_settings():
     """ get the gio settings object """

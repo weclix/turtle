@@ -28,13 +28,42 @@
               </object>
             </child>
             <child>
-              <object class="AdwEntryRow" id="git_ssh_key">
-                <property name="title">SSH private key</property>
+              <object class="AdwExpanderRow" id="git_selected_credentials">
+                <property name="title">Credentials</property>
                 <child>
-                  <object class="GtkButton">
-                    <property name="icon-name">folder-open-symbolic</property>
-                    <property name="valign">center</property>
-                    <signal name="clicked" handler="_search_ssh_key" />
+                  <object class="AdwActionRow">
+                    <property name="title">Credential Type</property>
+                    <property name="subtitle">Choose Credential Type</property>
+                    <child>
+                      <object class="GtkCheckButton" id="git_credential_ssh">
+                        <property name="label">SSH Key</property>
+                        <property name="active">1</property>
+                        <signal name="toggled" handler="_credential_type_changed_handler" />
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkCheckButton" id="git_credential_agent">
+                        <property name="label">User Agent</property>
+                        <property name="group">git_credential_ssh</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwEntryRow" id="git_ssh_key">
+                    <property name="title">SSH private key</property>
+                    <child>
+                      <object class="GtkButton">
+                        <property name="icon-name">folder-open-symbolic</property>
+                        <property name="valign">center</property>
+                        <signal name="clicked" handler="_search_ssh_key" />
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwEntryRow" id="git_agent">
+                    <property name="title">User Agent Name</property>
                   </object>
                 </child>
               </object>

@@ -33,6 +33,20 @@
 
 
     <!-- git -->
+    <key name="ssh-instead-agent" type="b">
+      <default>true</default>
+      <summary>Git credentials type</summary>
+      <description>
+        Git credentials type remote operations, ssh or agent
+      </description>
+    </key>
+    <key name="agent" type="s">
+      <default>"git"</default>
+      <summary>Agent</summary>
+      <description>
+        Agent to use for remote operations
+      </description>
+    </key>
     <key name="ssh-key" type="s">
       <default>""</default>
       <summary>SSH key</summary>
