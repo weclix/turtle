@@ -49,10 +49,12 @@ class TurtlePlugin:
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)
 
-    def __create_menu_entries(self, path, additional):
+    def __create_menu_entries(self, path, additional, file_list=[]):
         commit = self.menu_item_creator(
             name=self.__create_menu_item_name("Commit", additional),
             label="Commit")
+        if len(file_list) > 0:
+            path = ",".join(f.get_location().get_path() for f in file_list)
         commit.connect("activate", self._menu_activate_cb, "commit", path)
 
         sync = self.menu_item_creator(
@@ -195,9 +197,10 @@ class TurtlePlugin:
 
         return turtle_menu
 
-    def create_menus(self, file, additional):
+    def create_menus(self, files, additional):
         """ create menu entries """
         menu_items = []
+        file = files[0]
         try:
             path = file.get_location().get_path()
             try:
@@ -206,7 +209,7 @@ class TurtlePlugin:
                 # TODO fallback for thunar
                 is_file = not file.is_directory()
             self.repo = pygit2.Repository(path)
-            menu_entries = self.__create_menu_entries(path, additional)
+            menu_entries = self.__create_menu_entries(path, additional, files)
             submenu = self.__create_submenu(path, additional, is_file)
             menu_items = menu_entries + [submenu]
         except Exception as _ex:

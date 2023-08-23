@@ -57,6 +57,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             self.banner.set_revealed(True)
 
         self.__update()
+        self.file_list = None # reset preselection file_list
         self.set_focus(self.message)
 
     def update(self):
@@ -93,7 +94,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             else:
                 self.message.set_text(self.original_message)
 
-        can_commit = self.listview.update_model_with_status(status)
+        can_commit = self.listview.update_model_with_status(status, preselection_list=self.file_list)
 
         self.commit_button.set_sensitive(can_commit or amend)
 

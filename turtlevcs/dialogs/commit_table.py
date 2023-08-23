@@ -175,10 +175,10 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             parent_window._add_action("action-revert-file", self._revert_file_from_popover)
             parent_window._add_action("action-stage-file", self._stage_file_from_popover)
 
-        # TODO implement selection model to make headers non selectable
+        # TODO implement selection model to make headers non selectable, or use header-factory introduced in Gtk 4.12
         self.selection_model.set_model(self.model)
 
-    def update_model_with_status(self, status, hide_staged=False):
+    def update_model_with_status(self, status, hide_staged=False, preselection_list=None):
         """ set the current commits from a status list """
         self.model.is_diff_model = False
 
@@ -198,15 +198,22 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                 # find_with_equal_func is currently broken
                 # see https://gitlab.gnome.org/GNOME/pygobject/-/issues/493
                 old = None
-                count = old_model.get_n_worktree_items() if old_model is not None else 0
-                i = 0
-                while i < count:
-                    old = old_model.get_worktree_item(i)
-                    if old.path == entry.path:
-                        break
-                    i += 1
-                if i < count:
-                    entry.selected = old.selected
+
+                if preselection_list is not None:
+                    # get selection state from preselection list
+                    if any(file.startswith(p) for p in preselection_list):
+                        entry.selected = True
+                else:
+                    # get selection state from old model
+                    count = old_model.get_n_worktree_items() if old_model is not None else 0
+                    i = 0
+                    while i < count:
+                        old = old_model.get_worktree_item(i)
+                        if old.path == entry.path:
+                            break
+                        i += 1
+                    if i < count:
+                        entry.selected = old.selected
 
                 self.model.add(entry)
 

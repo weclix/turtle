@@ -44,14 +44,14 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
 
     def get_file_items(self, files):
         """ get_file_items from Nautilus.MenuProvider """
-        if len(files) == 1:
-            items = self.turtle.create_menus(files[0], "file")
+        if len(files) > 0:
+            items = self.turtle.create_menus(files, "file")
 
             return items
 
     def get_background_items(self, file):
         """ get_background_items from Nautilus.MenuProvider """
-        items = self.turtle.create_menus(file, "background")
+        items = self.turtle.create_menus([file], "background")
 
         return items
 

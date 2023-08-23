@@ -29,10 +29,20 @@ class DialogBase(TurtleBase):
     progress = None
     close_by_progress = True
 
+    file_list = None # file list as parameter, currently used for commit window
+
     updating_model_from_signal = False
 
     def __init__(self, path, no_turtle=False):
+        # path can be list of paths to preselect files to commit
+        if "," in path:
+            self.file_list = path.split(",")
+            path = self.file_list[0]
+
         TurtleBase.__init__(self, path, no_turtle)
+
+        if self.file_list is not None:
+                self.file_list = [self.turtle.get_relative_file_path(f) for f in self.file_list]
 
         self.connect("show", self._on_show)
 
