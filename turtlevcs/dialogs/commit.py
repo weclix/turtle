@@ -57,6 +57,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             self.banner.set_revealed(True)
 
         self.__update()
+        self.set_focus(self.message)
 
     def update(self):
         """ public update function to be called from stage dialog """
