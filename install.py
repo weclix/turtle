@@ -92,6 +92,16 @@ TURTLE_NAUTILUS_GTK3_PY = "turtle_nautilus-gtk3.py"
 TURTLE_NAUTILUS_COMPARE_PY = "turtle_nautilus_compare.py"
 TURTLEVCS = "turtlevcs"
 TURTLE_CLI = "turtle_cli"
+
+if not arguments.user:
+    # check for immutable filesystems, i.e. OSTree
+    is_root = os.getuid() == 0
+    can_write_to_usr_bin = os.access("/usr/bin", os.W_OK)
+    if is_root and not can_write_to_usr_bin:
+        print("Readonly filesystem detected.")
+        print("Please run with parameter --user.")
+        exit()
+
 # FIXME: These should respect the xdg-spec
 if arguments.user:
     usr_bin = Path.home() / ".local/bin"
