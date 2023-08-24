@@ -40,6 +40,10 @@ class SettingsWindow(Adw.PreferencesWindow):
     plugins_enable_everywhere = Gtk.Template.Child()
     plugins_show_emblems = Gtk.Template.Child()
     plugins_show_compare = Gtk.Template.Child()
+    dialogs_commit_selection = Gtk.Template.Child()
+    dialogs_commit_unversioned = Gtk.Template.Child()
+    dialogs_commit_ignored = Gtk.Template.Child()
+    dialogs_stage_information = Gtk.Template.Child()
 
     open_dialog = None
 
@@ -76,6 +80,12 @@ class SettingsWindow(Adw.PreferencesWindow):
 
     def _init_settings(self):
         if self.settings:
+            # git
+            self.settings.bind("ssh-key",
+                               self.git_ssh_key,
+                               "text",
+                               Gio.SettingsBindFlags.DEFAULT)
+            # plugins
             self.settings.bind("enable-everywhere",
                                self.plugins_enable_everywhere,
                                "active",
@@ -88,10 +98,29 @@ class SettingsWindow(Adw.PreferencesWindow):
                                self.plugins_show_compare,
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("ssh-key",
-                               self.git_ssh_key,
-                               "text",
+            # defaults
+            # commit
+            self.settings.bind("commit-show-unversioned",
+                               self.dialogs_commit_unversioned,
+                               "active",
                                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind("commit-show-ignored",
+                               self.dialogs_commit_ignored,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
+            # cannot bind enum to AdwComboRow, sync it manually
+            default_commit_selection = self.settings.get_enum("default-commit-selection")
+            self.dialogs_commit_selection.set_selected(default_commit_selection)
+            self.dialogs_commit_selection.connect("notify::selected", self._on_dialogs_commit_selection_changed)
+            # stage
+            self.settings.bind("stage-show-information",
+                               self.dialogs_stage_information,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
+
+    def _on_dialogs_commit_selection_changed(self, widget, property):
+        default_commit_selection = self.dialogs_commit_selection.get_selected()
+        self.settings.set_enum("default-commit-selection", default_commit_selection)
 
     @Gtk.Template.Callback()
     def _search_ssh_key(self, widget):

@@ -90,6 +90,80 @@
 
     <child>
       <object class="AdwPreferencesPage">
+        <property name="title">Defaults</property>
+        <property name="icon-name">window-restore-symbolic</property>
+
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Commit</property>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show Unversioned</property>
+                <property name="subtitle">Show Unversioned Files</property>
+                <child>
+                  <object class="GtkSwitch" id="dialogs_commit_unversioned">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show Ignored</property>
+                <property name="subtitle">Show Ignored Files</property>
+                <child>
+                  <object class="GtkSwitch" id="dialogs_commit_ignored">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <child>
+              <object class="AdwComboRow" id="dialogs_commit_selection">
+                <property name="title">Commit Selection</property>
+                <property name="subtitle">Files to Commit by Default</property>
+                <property name="model">
+                  <object class="GtkStringList">
+                    <items>
+                      <item translatable="yes">None</item>
+                      <item translatable="yes">Selected</item>
+                      <item translatable="yes">All</item>
+                    </items>
+                  </object>
+                </property>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Stage</property>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show Information</property>
+                <property name="subtitle">Show Information Dialog</property>
+                <child>
+                  <object class="GtkSwitch" id="dialogs_stage_information">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+      </object>
+    </child>
+
+    <child>
+      <object class="AdwPreferencesPage">
         <property name="title">Tools</property>
         <property name="icon-name">preferences-other-symbolic</property>
 

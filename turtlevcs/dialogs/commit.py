@@ -18,10 +18,11 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import gi
 import pygit2
+import turtlevcs
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Question, MultilineInput
 from turtlevcs.dialogs.base import DialogBase
-from turtlevcs.dialogs.commit_table import CommitTable
+from turtlevcs.dialogs.commit_table import CommitTable, CommitSelection
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -56,7 +57,11 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         if is_merge:
             self.banner.set_revealed(True)
 
-        self.__update()
+        settings = turtlevcs.get_settings()
+        self.show_unversioned.set_active(settings.get_boolean("commit-show-unversioned"))
+        self.show_ignored.set_active(settings.get_boolean("commit-show-ignored"))
+        default_selection = CommitSelection(settings.get_enum("default-commit-selection"))
+        self.__update(preselection=default_selection)
         self.file_list = None # reset preselection file_list
         self.set_focus(self.message)
 
@@ -74,7 +79,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         if response:
             self.message.set_text(new_message)
 
-    def __update(self, amend_changed=False):
+    def __update(self, amend_changed=False, preselection=CommitSelection.NONE):
         self.commit_button.set_sensitive(False)
 
         amend = self.amend.get_active()
@@ -94,7 +99,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             else:
                 self.message.set_text(self.original_message)
 
-        can_commit = self.listview.update_model_with_status(status, preselection_list=self.file_list)
+        can_commit = self.listview.update_model_with_status(status, preselection=preselection, preselection_list=self.file_list)
 
         self.commit_button.set_sensitive(can_commit or amend)
 

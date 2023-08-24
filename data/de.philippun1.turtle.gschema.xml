@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist gettext-domain="turtle">
+  <enum id="de.philippun1.turtle.commit_selection">
+    <value nick="None" value="0"/>
+    <value nick="Selected" value="1"/>
+    <value nick="All" value="2"/>
+  </enum>
   <schema id="de.philippun1.turtle" path="/de/philippun1/turtle/">
+
+
+    <!-- plugins -->
     <key name="enable-everywhere" type="b">
       <default>true</default>
       <summary>Enable everywhere</summary>
@@ -22,6 +30,9 @@
         Show compare in nautilus plugin
       </description>
     </key>
+
+
+    <!-- git -->
     <key name="ssh-key" type="s">
       <default>""</default>
       <summary>SSH key</summary>
@@ -29,12 +40,38 @@
         SSH key to use for remote operations
       </description>
     </key>
-    <key name="show-stage-info" type="b">
+
+
+    <!-- defaults -->
+    <key name="commit-show-unversioned" type="b">
       <default>true</default>
-      <summary>Show stage info</summary>
+      <summary>Show unversioned files</summary>
       <description>
-        Show info dialog before staging file
+        Show unversioned files in commit dialog
       </description>
     </key>
+    <key name="commit-show-ignored" type="b">
+      <default>false</default>
+      <summary>Show ignored files</summary>
+      <description>
+        Show ignored files in commit dialog
+      </description>
+    </key>
+    <key name="default-commit-selection" enum="de.philippun1.turtle.commit_selection">
+      <default>"Selected"</default>
+      <summary>Default commit selection</summary>
+      <description>
+        Default commit selection for commit dialog
+      </description>
+    </key>
+    <key name="stage-show-information" type="b">
+      <default>false</default>
+      <summary>Show stage information</summary>
+      <description>
+        Show information dialog before staging file
+      </description>
+    </key>
+
+
   </schema>
 </schemalist>

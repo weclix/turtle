@@ -46,7 +46,7 @@ class StageDialog(Notification, DialogBase):
         checkbox = Gtk.CheckButton()
         checkbox.set_label("Show this dialog next time")
         settings = turtlevcs.get_settings()
-        settings.bind("show-stage-info",
+        settings.bind("stage-show-information",
                            checkbox,
                            "active",
                            Gio.SettingsBindFlags.DEFAULT)
@@ -60,6 +60,8 @@ class StageDialog(Notification, DialogBase):
 
     def _on_response(self, _dialog, _response):
         parent = self.get_parent()
+        if parent is None:
+            parent = self
         confirm = StageConfirmDialog(self.path, parent=parent, show_confirmation=self.show_confirmation)
         self.show_new_window(confirm)
 
@@ -84,11 +86,20 @@ class StageConfirmDialog(Question, DialogBase):
         else:
             self.file_path = self.turtle.get_file_from_current_index(file, "STAGED")
 
-            if self.file_path is not None:
-                subprocess.run(["meld", path, self.file_path.name], check=False)
-                self.set_body(f"Do you want to stage '{file}' as saved?")
-            else:
-                raise Exception("Index not valid")
+            try:
+                if self.file_path is not None:
+                    completed = subprocess.run(["meld", path, self.file_path.name], check=False)
+                    if completed.returncode != 0:
+                        raise Exception(f"failed to run process {completed.args[0]}")
+                    self.set_body(f"Do you want to stage '{file}' as saved?")
+                else:
+                    raise Exception("Index not valid")
+            except Exception as ex:
+                notification = Notification(str(ex), title="Error", parent=self.get_transient_for())
+                app = parent.app
+                app.add_window(notification)
+                self.show_new_window(notification)
+                raise ex
 
     def _on_response(self, _dialog, response):
         if response == "yes":
@@ -115,6 +126,6 @@ class StageConfirmDialog(Question, DialogBase):
 
 if __name__ == "__main__":
     SETTINGS = turtlevcs.get_settings()
-    show_stage_info = SETTINGS.get_boolean("show-stage-info")
+    show_stage_info = SETTINGS.get_boolean("stage-show-information")
 
     TurtleApp(StageDialog if show_stage_info else StageConfirmDialog).run()

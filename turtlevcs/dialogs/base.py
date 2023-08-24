@@ -38,6 +38,8 @@ class DialogBase(TurtleBase):
         if "," in path:
             self.file_list = path.split(",")
             path = self.file_list[0]
+        else:
+            self.file_list = [path]
 
         TurtleBase.__init__(self, path, no_turtle)
 

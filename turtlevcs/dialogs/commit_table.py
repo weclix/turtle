@@ -18,6 +18,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import tempfile
 import gi
+from enum import Enum
 import turtlevcs
 from turtlevcs.dialogs import Notification, Question, Subprocess
 from turtlevcs.dialogs.base import PopoverBase
@@ -27,6 +28,12 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
 from gi.repository import Gtk, Gio, GObject
+
+class CommitSelection(Enum):
+    """ enum type for commit selection """
+    NONE = 0
+    SELECTED = 1
+    ALL = 2
 
 
 class CommitListModelEntryBase(GObject.Object):
@@ -178,7 +185,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         # TODO implement selection model to make headers non selectable, or use header-factory introduced in Gtk 4.12
         self.selection_model.set_model(self.model)
 
-    def update_model_with_status(self, status, hide_staged=False, preselection_list=None):
+    def update_model_with_status(self, status, hide_staged=False, preselection=CommitSelection.NONE, preselection_list=None):
         """ set the current commits from a status list """
         self.model.is_diff_model = False
 
@@ -199,9 +206,12 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                 # see https://gitlab.gnome.org/GNOME/pygobject/-/issues/493
                 old = None
 
-                if preselection_list is not None:
-                    # get selection state from preselection list
-                    if any(file.startswith(p) for p in preselection_list):
+                if preselection != CommitSelection.NONE:
+                    if preselection == CommitSelection.SELECTED:
+                        # get selection state from preselection list
+                        if preselection_list is not None and any(file.startswith(p) for p in preselection_list):
+                            entry.selected = True
+                    else:
                         entry.selected = True
                 else:
                     # get selection state from old model
@@ -279,7 +289,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         try:
             file = data.get_string()
             settings = turtlevcs.get_settings()
-            show_stage_info = settings.get_boolean("show-stage-info")
+            show_stage_info = settings.get_boolean("stage-show-information")
 
             path = str(self.turtle.get_full_file_path(file))
             if show_stage_info:
