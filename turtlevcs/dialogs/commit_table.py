@@ -158,6 +158,17 @@ class CommitListModel(GObject.Object, Gio.ListModel):
 
         self.items_changed(0, n_old, 0)
 
+    def select_all(self, select):
+        for item in self.items:
+            item.selected = select
+
+    def all_selected(self):
+        for item in self.items:
+            if isinstance(item, CommitListModelEntry) and not item.selected:
+                return False
+
+        return len(self.items) > 0
+
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit_table.ui")
 class CommitTable(Gtk.ColumnView, PopoverBase):
@@ -167,6 +178,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
     turtle = None
     parent_window = None
     model = CommitListModel()
+    select_all_checkbox = None
     selection_model = Gtk.Template.Child()
     column_selected = Gtk.Template.Child()
 
@@ -185,11 +197,34 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         # TODO implement selection model to make headers non selectable, or use header-factory introduced in Gtk 4.12
         self.selection_model.set_model(self.model)
 
+        # TODO find a better way to do this
+        try:
+            child = self.get_first_child()
+            while child is not None:
+                name = child.__class__.__name__
+                if name == "GtkColumnViewRowWidget":
+                    row_title = child.get_first_child()
+                    box = row_title.get_first_child()
+                    label = box.get_first_child()
+                    if label is not None:
+                        title = label.get_text()
+                        if title == "":
+                            box.remove(label)
+                            self.select_all_checkbox = Gtk.CheckButton()
+                            box.append(self.select_all_checkbox)
+                            gesture = Gtk.GestureClick()
+                            gesture.connect("pressed", self._select_all)
+                            row_title.add_controller(gesture)
+                            break
+                child = child.get_next_sibling()
+        except Exception as _ex:
+            pass
+
     def update_model_with_status(self, status, hide_staged=False, preselection=CommitSelection.NONE, preselection_list=None):
         """ set the current commits from a status list """
         self.model.is_diff_model = False
 
-        old_model = self.model
+        old_items = self.model.items.copy()
         self.model.clear()
 
         for file in status:
@@ -215,10 +250,10 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                         entry.selected = True
                 else:
                     # get selection state from old model
-                    count = old_model.get_n_worktree_items() if old_model is not None else 0
+                    count = len(old_items)
                     i = 0
                     while i < count:
-                        old = old_model.get_worktree_item(i)
+                        old = old_items[i]
                         if old.path == entry.path:
                             break
                         i += 1
@@ -226,6 +261,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                         entry.selected = old.selected
 
                 self.model.add(entry)
+
+        self._update_all_selected()
 
         return self.model.get_n_items()
 
@@ -251,6 +288,14 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     parent_hex=parent_hex,
                     is_committed=is_committed)
                 self.model.add(entry)
+
+    def _select_all(self, gesture, _n_press, _x, _y):
+        self.select_all_checkbox.activate()
+        self.model.select_all(self.select_all_checkbox.get_active())
+        self.parent_window.update()
+
+    def _update_all_selected(self, _widget=None):
+        self.select_all_checkbox.set_active(self.model.all_selected())
 
     def _unstage_file_from_popover(self, _widget, data):
         name = data.get_string()
@@ -358,6 +403,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             checkbox.set_active(item.selected)
             checkbox.set_sensitive(not item.is_staged)
             checkbox.connect("toggled", item.set_selected)
+            checkbox.connect("toggled", self._update_all_selected)
         else:
             checkbox.set_visible(False)
 
