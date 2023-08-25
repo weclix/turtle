@@ -284,7 +284,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         else:
             self.selection_model.set_selected(self.last_selected_commit)
             try:
-                self.model.scroll_to(self.last_selected_commit)
+                self.listview.scroll_to(self.last_selected_commit, None, Gtk.ListScrollFlags.NONE, None)
             except Exception as _ex:
                 pass # scroll_to only available in gtk 4.12
 
