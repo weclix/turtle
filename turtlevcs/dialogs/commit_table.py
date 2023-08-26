@@ -199,10 +199,13 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
 
         # TODO find a better way to do this
         try:
+            self.select_all_checkbox = Gtk.CheckButton()
             child = self.get_first_child()
             while child is not None:
                 name = child.__class__.__name__
-                if name == "GtkColumnViewRowWidget":
+                header_name = (
+                    "GtkColumnViewRowWidget" if Gtk.get_minor_version() == 11 else "GtkListItemWidget")
+                if name ==  header_name:
                     row_title = child.get_first_child()
                     box = row_title.get_first_child()
                     label = box.get_first_child()
@@ -210,7 +213,6 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                         title = label.get_text()
                         if title == "":
                             box.remove(label)
-                            self.select_all_checkbox = Gtk.CheckButton()
                             box.append(self.select_all_checkbox)
                             gesture = Gtk.GestureClick()
                             gesture.connect("pressed", self._select_all)
