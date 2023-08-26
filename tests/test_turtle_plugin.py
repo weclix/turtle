@@ -108,7 +108,7 @@ class TestTurtlePlugin(TestBase):
 
         start = time.time()
 
-        items = plugin.create_menus(nautilus_file, "test_create_menus")
+        items = plugin.create_menus([nautilus_file], "test_create_menus")
 
         end = time.time()
         duration = end - start
