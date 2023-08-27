@@ -314,7 +314,7 @@ class Turtle():
 
         return message, title
 
-    def log(self, all_branches=False):
+    def log(self, all_branches=False, ignored_remotes=[], hide_local=False):
         """ get commit log of current branch """
         commit_list = []
 
@@ -322,7 +322,16 @@ class Turtle():
             head_id = self.repo.head.target
             seen = []
 
-            def add_target_to_list(target_id, commit_list):
+            def add_target_to_list(branch, skip_head=True):
+                nonlocal commit_list
+                try:
+                    target_id = branch.resolve().target
+                except Exception as _ex:
+                    target_id = head_id
+
+                if skip_head and not hide_local and target_id == head_id:
+                    return
+
                 walker = self.repo.walk(target_id, pygit2.GIT_SORT_TOPOLOGICAL)
                 for s in seen:
                     walker.hide(s)
@@ -335,19 +344,26 @@ class Turtle():
                 if len(commit_list_temp) > 0:
                     commit_list = commit_list_temp + commit_list
 
-                return commit_list
 
-            for branch in self.repo.branches:
-                branch_id = self.repo.branches[branch].resolve().target
+            # add local branches
+            if not hide_local:
+                for branch_name in self.repo.branches.local:
+                    branch = self.repo.branches[branch_name]
+                    add_target_to_list(branch)
 
-                if branch_id == head_id:
+            # add remote branches
+            for branch_name in self.repo.branches.remote:
+                branch = self.repo.branches[branch_name]
+
+                if branch.remote_name in ignored_remotes:
                     continue
 
-                commit_list = add_target_to_list(branch_id, commit_list)
+                add_target_to_list(branch)
 
-            # try to add the head last, so it appears on top
-            # will not be possible if head is part of a branch
-            commit_list = add_target_to_list(head_id, commit_list)
+            if not hide_local:
+                # try to add the head last, so it appears on top
+                # will not be possible if head is part of a branch
+                add_target_to_list(head_id, skip_head=False)
 
         else:
             latest_commit_id = self.repo.head.target
@@ -414,16 +430,25 @@ class Turtle():
 
         return self.get_file_from_commit(hex, file)
 
-    def get_branch_commit_dictionary(self):
+    def get_branch_commit_dictionary(self, ignored_remotes=[], hide_local=False):
         """ get a dictionary [commit] = branch """
         branch_dict = {}
-        for branch_name in self.repo.branches:
-            branch = self.repo.branches[branch_name]
+
+        def add_branch_to_dict(branch):
             if not isinstance(branch.target, str):
                 if branch.target.hex in branch_dict:
                     branch_dict[branch.target.hex].append(branch_name)
                 else:
                     branch_dict[branch.target.hex] = [branch_name]
+
+        if not hide_local:
+            for branch_name in self.repo.branches.local:
+                add_branch_to_dict(self.repo.branches[branch_name])
+
+        for branch_name in self.repo.branches.remote:
+            branch = self.repo.branches[branch_name]
+            if branch.remote_name not in ignored_remotes:
+                add_branch_to_dict(branch)
 
         return branch_dict
 

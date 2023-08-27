@@ -18,13 +18,14 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 from datetime import datetime, timezone
 import math
+import configparser
 import gi
 from turtlevcs import THEME_COLORS, get_theme_color_by_index
 from turtlevcs.turtle import PullAction
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
 from turtlevcs.dialogs.commit_table import CommitTable
-from turtlevcs.dialogs import Notification, Question
+from turtlevcs.dialogs import Notification, Question, QuickSettings
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -106,6 +107,60 @@ class LogListModel(GObject.Object, Gio.ListModel):
         self.items_changed(0, old_length, len(self.items))
 
 
+@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/log_filter.ui")
+class LogFilter(Gtk.Box):
+    """ log filter widget """
+    __gtype_name__ = "LogFilter"
+
+    hidden_sources = Gtk.Template.Child()
+
+    remotes_switches = {}
+    local_switch = None
+
+    def __init__(self, available_remotes, hidden_remotes, hide_local):
+        Gtk.Box.__init__(self)
+
+        # add local
+        row = Adw.ActionRow()
+        row.set_selectable(False)
+        row.set_title("Local")
+        row.set_subtitle("Local Branches")
+
+        self.local_switch = Gtk.Switch()
+        self.local_switch.set_valign(Gtk.Align.CENTER)
+        self.local_switch.set_active(not hide_local)
+        row.add_suffix(self.local_switch)
+
+        self.hidden_sources.append(row)
+
+        # add remotes
+        for remote in available_remotes:
+            row = Adw.ActionRow()
+            row.set_selectable(False)
+            row.set_title(remote.name)
+            row.set_subtitle(remote.url)
+
+            switch = Gtk.Switch()
+            switch.set_valign(Gtk.Align.CENTER)
+            switch.set_active(remote.name not in hidden_remotes)
+            row.add_suffix(switch)
+            self.remotes_switches[remote.name] = switch
+
+            self.hidden_sources.append(row)
+
+    def get_hidden_remotes(self):
+        """ get a list of all remotes that have been deselected """
+        hidden_remotes = []
+
+        for remote, switch in self.remotes_switches.items():
+            if switch.get_active() is False:
+                hidden_remotes.append(remote)
+
+        hide_local = not self.local_switch.get_active()
+
+        return hidden_remotes, hide_local
+
+
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/log.ui")
 class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     """ log window """
@@ -116,10 +171,11 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     select_button = Gtk.Template.Child()
     content_box = Gtk.Template.Child()
-    all_branches_button = Gtk.Template.Child()
     listview = Gtk.Template.Child()
     selection_model = Gtk.Template.Child()
     scrolled_window_commits = Gtk.Template.Child()
+
+    show_all_branches_action = None
 
     commit_table = None
 
@@ -136,6 +192,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     selected_commit_hex = None
     last_selected_commit = 0
+
+    hidden_remotes = []
+    hide_local = False
+    config_path = None
 
     def __init__(self, path, select_button_visible=False):
         Adw.ApplicationWindow.__init__(self)
@@ -168,6 +228,23 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self.select_button.set_visible(select_button_visible)
         self.select_mode = select_button_visible
 
+        self.config_path = self.turtle.repo.path + "turtle_log"
+        self.__read_config()
+
+        self.connect("close-request", self._on_close_request)
+
+        # settings menu action
+        self.show_all_branches_action = Gio.SimpleAction.new_stateful(
+            "show-all-branches",
+            None,
+            GLib.Variant.new_boolean(False))
+        self.show_all_branches_action.connect("change-state", self._toggle_all_branches)
+        self.add_action(self.show_all_branches_action)
+        open_remotes_action = Gio.SimpleAction.new("branch-filter")
+        open_remotes_action.connect("activate", self._open_branch_filter)
+        self.add_action(open_remotes_action)
+
+        # context menu actions
         self._add_action("action-pull-branch", self._pull_branch_from_popover)
         self._add_action("action-checkout-branch", self._checkout_branch_from_popover)
         self._add_action("action-checkout-commit", self._checkout_commit_from_popover)
@@ -187,13 +264,39 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         self.__refresh()
 
+    def _on_close_request(self, _window):
+        """ store settings on close """
+        self.__write_config()
+
+        return False
+
     def get_selected_commit(self):
         """ get the currently selected commit """
         selected = self.selection_model.get_selected()
         item = self.model.get_item(selected)
         return item
 
-    def _pull_branch_from_popover(self, widget, data):
+    def _toggle_all_branches(self, action, data):
+        action.set_state(data)
+        self.__refresh()
+
+    def _open_branch_filter(self, _action, _data):
+        remotes = self.turtle.get_remotes()
+        hidden = LogFilter(remotes, self.hidden_remotes, self.hide_local)
+        settings = QuickSettings("Remotes", "Filter branches by source", hidden, parent=self)
+        settings.connect("response", self._open_branch_filter_response)
+        settings.present()
+
+    def _open_branch_filter_response(self, dialog, _response):
+        hidden = dialog.get_extra_child()
+        hidden_remotes, hide_local = hidden.get_hidden_remotes()
+
+        if hidden_remotes != self.hidden_remotes or hide_local != self.hide_local:
+            self.hide_local = hide_local
+            self.hidden_remotes = hidden_remotes
+            self.__refresh()
+
+    def _pull_branch_from_popover(self, _widget, _data):
         self.model.set_items([])
         self._show_progress_window("Pulling", [self._do_pull, self._do_refresh])
 
@@ -202,7 +305,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         if message is not None:
             self._set_progress_message(title, message)
 
-    def _checkout_branch_from_popover(self, widget, data):
+    def _checkout_branch_from_popover(self, _widget, data):
         name = data.get_string()
         try:
             self.turtle.checkout(name=name)
@@ -211,24 +314,24 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             notification = Notification(str(ex), parent=self)
             notification.set_visible(True)
 
-    def _checkout_commit_from_popover(self, widget, data):
+    def _checkout_commit_from_popover(self, _widget, data):
         name = data.get_string()
         self.turtle.checkout(name=name, commit_instead_of_branch=True)
         GLib.idle_add(self.__refresh)
 
-    def _merge_branch_from_popover(self, widget, data):
+    def _merge_branch_from_popover(self, _widget, data):
         # TODO implement merge from log
         name = data.get_string()
         notification = Notification(f"merge from log not implemented yet", parent=self)
         notification.set_visible(True)
 
-    def _rebase_branch_from_popover(self, widget, data):
+    def _rebase_branch_from_popover(self, _widget, data):
         # TODO implement rebase from log
         name = data.get_string()
         notification = Notification(f"rebase from log not implemented yet", parent=self)
         notification.set_visible(True)
 
-    def _create_branch_at(self, widget, data):
+    def _create_branch_at(self, _widget, data):
         # avoid circurlar dependency
         from turtlevcs.dialogs.create_branch import CreateWindow
         # TODO implement rebase from log
@@ -239,10 +342,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         create_branch.connect("branch-created", self._create_branch_finished)
         create_branch.set_visible(True)
 
-    def _create_branch_finished(self, widget):
+    def _create_branch_finished(self, _widget):
         GLib.idle_add(self.__refresh)
 
-    def _delete_branch(self, widget, data):
+    def _delete_branch(self, _widget, data):
         question = Question(
             "Delete Branch?",
             message=f"The branch '{data}' will be deleted.",
@@ -320,9 +423,13 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             entry.set_diff([diff_list])
             model_list.append(entry)
 
-        all_branches = self.all_branches_button.get_active()
-        commit_list = self.turtle.log(all_branches=all_branches)
-        self.branch_dict = self.turtle.get_branch_commit_dictionary()
+        all_branches = self.show_all_branches_action.get_state()
+        commit_list = self.turtle.log(
+            all_branches=all_branches,
+            ignored_remotes=self.hidden_remotes, hide_local=self.hide_local)
+        self.branch_dict = self.turtle.get_branch_commit_dictionary(
+            self.hidden_remotes,
+            self.hide_local and all_branches)
 
         revisions = []
         old_lines = []
@@ -458,35 +565,54 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         return index
 
-    @Gtk.Template.Callback()
-    def _all_branches_changed_handler(self, widget):
-        self.__refresh()
+    def __read_config(self):
+        config = configparser.ConfigParser()
+        config.read(self.config_path)
+        try:
+            self.hidden_remotes = config["remotes"]["hidden"].split(",")
+        except Exception as _ex:
+            pass
+        try:
+            hide_local = config["remotes"]["hide_local"].lower() == "true"
+            self.hide_local = hide_local
+        except Exception as _ex:
+            pass
+
+    def __write_config(self):
+        if len(self.hidden_remotes) > 0 or os.path.exists(self.config_path):
+            config = configparser.ConfigParser()
+            config["remotes"] = {}
+            config["remotes"]["hidden"] = ",".join(self.hidden_remotes)
+            config["remotes"]["hide_local"] = str(self.hide_local).lower()
+            with open(self.config_path, "w") as config_file:
+                config.write(config_file)
+
 
     @Gtk.Template.Callback()
-    def _log_selection_changed_handler(self, selection_model, position, data):
+    def _log_selection_changed_handler(self, _selection_model, _position, _data):
         item = self.get_selected_commit()
         if item is not None:
             self.commit_table.update_model_with_diff(item.diff, is_committed=item.hex is not None)
 
     @Gtk.Template.Callback()
-    def _select_clicked(self, widget):
+    def _select_clicked(self, _widget):
         self.emit("commit-selected")
 
     @Gtk.Template.Callback()
-    def _refresh_clicked(self, widget):
+    def _refresh_clicked(self, _widget):
         self.__refresh()
 
     @Gtk.Template.Callback()
-    def _column_graph_setup_handler(self, factory, listitem):
+    def _column_graph_setup_handler(self, _factory, listitem):
         area = Gtk.DrawingArea()
         listitem.set_child(area)
 
     @Gtk.Template.Callback()
-    def _column_graph_bind_handler(self, factory, listitem):
+    def _column_graph_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         area = listitem.get_child()
 
-        def draw_me(area, context, width, height, entry):
+        def draw_me(_area, context, _width, height, entry):
             def set_color_to_context_by_index(index, context):
                 (red, green, blue) = THEME_COLORS[index]
                 f_red = red / 255
@@ -540,12 +666,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         area.set_draw_func(draw_me, item)
 
     @Gtk.Template.Callback()
-    def _column_hash_setup_handler(self, factory, listitem):
+    def _column_hash_setup_handler(self, _factory, listitem):
         label = Gtk.Label()
         listitem.set_child(label)
 
     @Gtk.Template.Callback()
-    def _column_hash_bind_handler(self, factory, listitem):
+    def _column_hash_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         if item.short_id:
             label = listitem.get_child()
@@ -555,7 +681,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 label.set_label(item.short_id)
 
     @Gtk.Template.Callback()
-    def _column_message_setup_handler(self, factory, listitem):
+    def _column_message_setup_handler(self, _factory, listitem):
         super_box = Gtk.Box()
         box = Gtk.Box()
         box.set_orientation(Gtk.Orientation.HORIZONTAL)
@@ -569,7 +695,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         listitem.set_child(super_box)
 
     @Gtk.Template.Callback()
-    def _column_message_bind_handler(self, factory, listitem):
+    def _column_message_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         super_box = listitem.get_child()
         box = super_box.get_first_child()
@@ -588,7 +714,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             super_box.remove_controller(item.controller)
             item.controller = None
 
-        def gesture_pressed_row(gesture, n_press, x, y):
+        def gesture_pressed_row(gesture, _n_press, _x, _y):
             super_box = gesture.get_widget()
 
             popover = None
@@ -645,13 +771,13 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             last_child.set_label(message)
 
     @Gtk.Template.Callback()
-    def _column_author_setup_handler(self, factory, listitem):
+    def _column_author_setup_handler(self, _factory, listitem):
         label = Gtk.Label()
         label.set_halign(Gtk.Align.START)
         listitem.set_child(label)
 
     @Gtk.Template.Callback()
-    def _column_author_bind_handler(self, factory, listitem):
+    def _column_author_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         if item.author:
             label = listitem.get_child()
@@ -661,12 +787,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 label.set_label(item.author)
 
     @Gtk.Template.Callback()
-    def _column_date_setup_handler(self, factory, listitem):
+    def _column_date_setup_handler(self, _factory, listitem):
         label = Gtk.Label()
         listitem.set_child(label)
 
     @Gtk.Template.Callback()
-    def _column_date_bind_handler(self, factory, listitem):
+    def _column_date_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         if item.date:
             label = listitem.get_child()

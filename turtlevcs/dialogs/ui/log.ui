@@ -32,6 +32,13 @@
                 </child>
               </object>
             </child>
+            <child type="end">
+              <object class="GtkMenuButton">
+                <property name="tooltip-text" translatable="yes">Settings</property>
+                <property name="icon-name">open-menu-symbolic</property>
+                <property name="menu-model">primary_menu</property>
+              </object>
+            </child>
           </object>
         </child>
 
@@ -50,28 +57,6 @@
                 <property name="spacing">6</property>
                 <property name="margin-bottom">6</property>
                 <property name="orientation">vertical</property>
-
-                <child>
-                  <object class="GtkListBox">
-                    <style>
-                      <class name="boxed-list" />
-                    </style>
-                    <child>
-                      <object class="AdwActionRow">
-                        <property name="title">Settings</property>
-                        <property name="subtitle">Log Settings</property>
-                        <property name="selectable">0</property>
-                        <child>
-                          <object class="GtkCheckButton" id="all_branches_button">
-                            <property name="label">Show all branches</property>
-                            <property name="valign">center</property>
-                            <signal name="toggled" handler="_all_branches_changed_handler" />
-                          </object>
-                        </child>
-                      </object>
-                    </child>
-                  </object>
-                </child>
 
                 <child>
                   <object class="GtkScrolledWindow">
@@ -165,4 +150,19 @@
       </object>
     </child>
   </template>
+
+  <menu id="primary_menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Show All Branches</attribute>
+        <attribute name="action">win.show-all-branches</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">_Branch Filter</attribute>
+        <attribute name="action">win.branch-filter</attribute>
+      </item>
+    </section>
+  </menu>
 </interface>

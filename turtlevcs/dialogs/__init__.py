@@ -185,6 +185,22 @@ class Subprocess(Progress):
         if self.temp_file2 is not None:
             self.temp_file2.close()
 
+class QuickSettings(Adw.MessageDialog):
+    """ quick settings dialog, used for local repository settings """
+
+    def __init__(self, title, message=None, settings=None, parent=None):
+        Adw.MessageDialog.__init__(self, transient_for=parent)
+
+        self.set_heading(title)
+        if message is not None:
+            self.set_body(message)
+
+        if settings is not None:
+            self.set_extra_child(settings)
+
+        self.add_response("ok", "Ok")
+
+
 def _on_activate(app):
     args = sys.argv
 
@@ -192,7 +208,6 @@ def _on_activate(app):
         notification = Notification(args[1])
         app.add_window(notification)
         notification.set_visible(True)
-
 
 if __name__ == "__main__":
     app = Adw.Application()
