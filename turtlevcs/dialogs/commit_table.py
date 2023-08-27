@@ -352,7 +352,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             notification.set_visible(True)
 
     @Gtk.Template.Callback()
-    def _listview_activated_handler(self, widget, position):
+    def _listview_activated_handler(self, _widget, position):
         temp1 = None
         temp2 = None
         path1 = None
@@ -391,14 +391,14 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             pass
 
     @Gtk.Template.Callback()
-    def _column_selected_setup_handler(self, factory, listitem):
+    def _column_selected_setup_handler(self, _factory, listitem):
         # TODO enter press will be captured by the checkbutton
         # prevent this so the diff opens on enter press
         checkbox = Gtk.CheckButton()
         listitem.set_child(checkbox)
 
     @Gtk.Template.Callback()
-    def _column_selected_bind_handler(self, factory, listitem):
+    def _column_selected_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         checkbox = listitem.get_child()
         if isinstance(item, CommitListModelEntry):
@@ -410,7 +410,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             checkbox.set_visible(False)
 
     @Gtk.Template.Callback()
-    def _column_path_setup_handler(self, factory, listitem):
+    def _column_path_setup_handler(self, _factory, listitem):
         box = Gtk.Box()
         box.set_orientation(Gtk.Orientation.HORIZONTAL)
         label = Gtk.Label()
@@ -427,10 +427,6 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         label.set_label(item.path)
         if isinstance(item, CommitListModelEntry):
             if not self.model.is_diff_model:
-                if item.controller is not None:
-                    box.remove_controller(item.controller)
-                    item.controller = None
-
                 def gesture_pressed_row(gesture, _n_press, _x, _y):
                     box = gesture.get_widget()
 
@@ -467,12 +463,21 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             label.set_sensitive(False)
 
     @Gtk.Template.Callback()
-    def _column_status_setup_handler(self, factory, listitem):
+    def _column_path_unbind_handler(self, _factory, listitem):
+        item = listitem.get_item()
+        box = listitem.get_child()
+
+        if isinstance(item, CommitListModelEntry):
+            box.remove_controller(item.controller)
+            item.controller = None
+
+    @Gtk.Template.Callback()
+    def _column_status_setup_handler(self, _factory, listitem):
         label = Gtk.Label()
         listitem.set_child(label)
 
     @Gtk.Template.Callback()
-    def _column_status_bind_handler(self, factory, listitem):
+    def _column_status_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
 
@@ -489,3 +494,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     if key > 0 and item.status & key:
                         label.set_label(status)
                         break
+
+    @Gtk.Template.Callback()
+    def _column_status_teardown_handler(self, _factory, listitem):
+        listitem.set_child(None)
