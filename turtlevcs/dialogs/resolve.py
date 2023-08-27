@@ -256,6 +256,10 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
         listitem.set_child(box)
 
     @Gtk.Template.Callback()
+    def _column_path_teardown_handler(self, __factory, listitem):
+        listitem.set_child(None)
+
+    @Gtk.Template.Callback()
     def _column_path_bind_handler(self, __factory, listitem):
         item = listitem.get_item()
         _, position = self.model.find(item)

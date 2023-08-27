@@ -106,36 +106,40 @@ class PushTable(Gtk.ColumnView):
         return branch_name and remote_name and self.model.get_n_items()
 
     @Gtk.Template.Callback()
-    def _column_date_setup_handler(self, factory, listitem):
+    def _column_date_setup_handler(self, _factory, listitem):
         label = Gtk.Label()
         listitem.set_child(label)
 
     @Gtk.Template.Callback()
-    def _column_date_bind_handler(self, factory, listitem):
+    def _column_date_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
         label.set_label(item.date)
 
     @Gtk.Template.Callback()
-    def _column_hash_setup_handler(self, factory, listitem):
+    def _column_hash_setup_handler(self, _factory, listitem):
         label = Gtk.Label()
         listitem.set_child(label)
 
     @Gtk.Template.Callback()
-    def _column_hash_bind_handler(self, factory, listitem):
+    def _column_hash_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
         label.set_label(item.short_id)
 
     @Gtk.Template.Callback()
-    def _column_message_setup_handler(self, factory, listitem):
+    def _column_message_setup_handler(self, _factory, listitem):
         label = Gtk.Label()
         label.set_halign(Gtk.Align.START)
         listitem.set_child(label)
 
     @Gtk.Template.Callback()
-    def _column_message_bind_handler(self, factory, listitem):
+    def _column_message_bind_handler(self, _factory, listitem):
         item = listitem.get_item()
         label = listitem.get_child()
         label.set_label(item.message)
         label.set_sensitive(len(item.date) > 0)
+
+    @Gtk.Template.Callback()
+    def _column_teardown_handler(self, _factory, listitem):
+        listitem.set_child(None)
