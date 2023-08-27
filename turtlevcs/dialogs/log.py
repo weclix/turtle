@@ -710,10 +710,6 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         message = item.message
 
-        if item.controller:
-            super_box.remove_controller(item.controller)
-            item.controller = None
-
         def gesture_pressed_row(gesture, _n_press, _x, _y):
             super_box = gesture.get_widget()
 
@@ -771,6 +767,14 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             last_child.set_label(message)
 
     @Gtk.Template.Callback()
+    def _column_message_unbind_handler(self, _factory, listitem):
+        item = listitem.get_item()
+        super_box = listitem.get_child()
+
+        super_box.remove_controller(item.controller)
+        item.controller = None
+
+    @Gtk.Template.Callback()
     def _column_author_setup_handler(self, _factory, listitem):
         label = Gtk.Label()
         label.set_halign(Gtk.Align.START)
@@ -800,6 +804,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 label.set_markup(f"<b>{item.date}</b>")
             else:
                 label.set_label(item.date)
+
+    @Gtk.Template.Callback()
+    def _column_teardown_handler(self, _factory, listitem):
+        listitem.set_child(None)
 
 
 if __name__ == "__main__":
