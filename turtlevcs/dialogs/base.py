@@ -43,8 +43,9 @@ class DialogBase(TurtleBase):
 
         TurtleBase.__init__(self, path, no_turtle)
 
-        if self.file_list is not None:
-                self.file_list = [self.turtle.get_relative_file_path(f) for f in self.file_list]
+        if no_turtle is False and self.file_list is not None:
+            self.file_list = [
+                self.turtle.get_relative_file_path(f) for f in self.file_list]
 
         self.connect("show", self._on_show)
 
