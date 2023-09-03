@@ -18,6 +18,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 from sys import argv
 import gi
+from turtlevcs import TURTLE_APP_ID
 from turtlevcs.dialogs import Notification
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -32,6 +33,7 @@ class TurtleApp(Adw.Application):
 
     def __init__(self, window_class=None, parameter=None):
         Adw.Application.__init__(self)
+        self.set_application_id(TURTLE_APP_ID)
         self.parameter = parameter
 
         if window_class:

@@ -19,6 +19,7 @@ import sys
 import threading
 import subprocess
 import gi
+import turtlevcs
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk, GLib
@@ -211,5 +212,6 @@ def _on_activate(app):
 
 if __name__ == "__main__":
     app = Adw.Application()
+    app.set_application_id(turtlevcs.TURTLE_APP_ID)
     app.connect('activate', _on_activate)
     app.run()

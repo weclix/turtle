@@ -53,7 +53,7 @@ delta_status_map = {
 }
 
 VERSION = "0.4"
-SCHEMA_ID = "de.philippun1.turtle"
+TURTLE_APP_ID = "de.philippun1.turtle"
 
 THEME_COLORS = [
     # TODO use theme specific colors
@@ -145,7 +145,7 @@ def get_keypair():
 def get_settings():
     """ get the gio settings object """
     schemas = Gio.Settings.list_schemas()
-    if SCHEMA_ID in schemas:
-        return Gio.Settings(schema_id=SCHEMA_ID)
+    if TURTLE_APP_ID in schemas:
+        return Gio.Settings(schema_id=TURTLE_APP_ID)
 
     return None
