@@ -202,6 +202,25 @@
           </object>
         </child>
 
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Debugging</property>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Exception Trace</property>
+                <property name="subtitle">Show Full Exception Trace</property>
+                <child>
+                  <object class="GtkSwitch" id="debugging_full_trace">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
       </object>
     </child>
 

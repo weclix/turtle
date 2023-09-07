@@ -44,6 +44,7 @@ class SettingsWindow(Adw.PreferencesWindow):
     dialogs_commit_unversioned = Gtk.Template.Child()
     dialogs_commit_ignored = Gtk.Template.Child()
     dialogs_stage_information = Gtk.Template.Child()
+    debugging_full_trace = Gtk.Template.Child()
 
     open_dialog = None
 
@@ -111,10 +112,18 @@ class SettingsWindow(Adw.PreferencesWindow):
             # cannot bind enum to AdwComboRow, sync it manually
             default_commit_selection = self.settings.get_enum("default-commit-selection")
             self.dialogs_commit_selection.set_selected(default_commit_selection)
-            self.dialogs_commit_selection.connect("notify::selected", self._on_dialogs_commit_selection_changed)
+            self.dialogs_commit_selection.connect(
+                "notify::selected",
+                self._on_dialogs_commit_selection_changed)
             # stage
             self.settings.bind("stage-show-information",
                                self.dialogs_stage_information,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
+
+            # debugging
+            self.settings.bind("full-exception-trace",
+                               self.debugging_full_trace,
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
 

@@ -72,6 +72,15 @@
       </description>
     </key>
 
+    <!-- debugging -->
+    <key name="full-exception-trace" type="b">
+      <default>true</default>
+      <summary>Show full exception trace</summary>
+      <description>
+        Show full exception trace in exception dialog
+      </description>
+    </key>
+
 
   </schema>
 </schemalist>

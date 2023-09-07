@@ -16,14 +16,15 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
+import traceback
 from sys import argv
 import gi
-from turtlevcs import TURTLE_APP_ID
+import turtlevcs
 from turtlevcs.dialogs import Notification
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk
+from gi.repository import Gtk, Gdk
 
 
 class TurtleApp(Adw.Application):
@@ -33,7 +34,7 @@ class TurtleApp(Adw.Application):
 
     def __init__(self, window_class=None, parameter=None):
         Adw.Application.__init__(self)
-        self.set_application_id(TURTLE_APP_ID)
+        self.set_application_id(turtlevcs.TURTLE_APP_ID)
         self.parameter = parameter
 
         if window_class:
@@ -51,8 +52,38 @@ class TurtleApp(Adw.Application):
             else:
                 window = self.window_class(path)
         except Exception as ex:
-            error = f"Error in {self.window_class.__name__}:\n" + str(ex)
-            window = Notification(error)
+            settings = turtlevcs.get_settings()
+            full_trace = settings.get_boolean("full-exception-trace")
+
+            error = f"{str(ex)}"
+
+            window = Notification(error, title=f"Error in {self.window_class.__name__}")
+            window.set_default_size(400, -1)
+
+            if full_trace:
+                expander = Gtk.Expander()
+                overlay = Gtk.Overlay()
+                button = Gtk.Button()
+                button.set_icon_name("edit-copy-symbolic")
+                button.set_halign(Gtk.Align.END)
+                button.set_valign(Gtk.Align.END)
+                overlay.add_overlay(button)
+                label = Gtk.Label()
+                trace = traceback.format_exc()
+                label.set_label(trace)
+                label.set_selectable(True)
+                overlay.set_child(label)
+                expander.set_label("Details")
+                expander.set_child(overlay)
+                window.set_extra_child(expander)
+
+                def copy_trace(_button):
+                    trace = label.get_label()
+                    clipboard = Gdk.Display().get_default().get_clipboard()
+                    clipboard.set(trace)
+
+                button.connect("clicked", copy_trace)
+
             # raise exception for debug purposes
             # raise ex
 
