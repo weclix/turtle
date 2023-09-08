@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop">
   <id>de.philippun1.turtle</id>
-  <metadata_license>CC0-1.0</metadata_license>
+  <metadata_license>GPL-3.0+</metadata_license>
   <project_license>GPL-3.0+</project_license>
   <name>Turtle</name>
   <summary>Gtk4 + Libadwaita frontend to pygit2</summary>
