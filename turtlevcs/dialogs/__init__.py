@@ -178,8 +178,8 @@ class Subprocess(Progress):
     def _run_subprocess(self):
         try:
             subprocess.run(self.process_args, check=False)
-        except Exception as _ex:
-            pass
+        except Exception as ex:
+            print(f"{ex}")
 
         if self.temp_file1 is not None:
             self.temp_file1.close()
