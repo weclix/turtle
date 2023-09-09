@@ -5,10 +5,12 @@
   "sdk": "org.gnome.Sdk",
   "command": "turtle_cli",
   "finish-args" : [
+    "--share=ipc",
     "--share=network",
     "--socket=fallback-x11",
     "--socket=wayland",
-    "--filesystem=home"
+    "--filesystem=home",
+    "--device=dri"
   ],
   "modules": [
     {
