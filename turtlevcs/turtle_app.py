@@ -24,7 +24,7 @@ from turtlevcs.dialogs import Notification
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gdk
+from gi.repository import Gtk, Gdk, Gio
 
 
 class TurtleApp(Adw.Application):
@@ -34,6 +34,7 @@ class TurtleApp(Adw.Application):
 
     def __init__(self, window_class=None, parameter=None):
         Adw.Application.__init__(self)
+        self.set_flags(Gio.ApplicationFlags.NON_UNIQUE)
         self.set_application_id(turtlevcs.TURTLE_APP_ID)
         self.parameter = parameter
 
