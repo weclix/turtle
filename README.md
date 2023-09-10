@@ -73,6 +73,13 @@ To remove it again you can use
 # python install.py uninstall [--user]
 ```
 
+### Flatpak
+There is a flatpak on flathub
+```
+sudo flatpak install flathub de.philippun1.turtle
+```
+Flatpak does not support nautilus plugins and currently you cannot open meld, i.e. from a double click in the commit or log window.
+
 ### Turtle Python Package
 You can install the python package directly with
 ```
