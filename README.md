@@ -2,7 +2,7 @@
 
 # Turtle
 
-Turtle is a gtk4 + libadwaita frontend for pygit2 with nautilus plugin support.
+Manage your git repositories with easy-to-use dialogs in Nautilus.
 
 Currently these dialogs are implemented:
 - commit, add, stage, unstage, revert, resolve

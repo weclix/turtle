@@ -4,13 +4,13 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0+</project_license>
   <name>Turtle</name>
-  <summary>Gtk4 + Libadwaita frontend to pygit2</summary>
+  <summary>Manage your git repositories</summary>
   <description>
     <p>
       Turtle provides a command line tool, which opens
       a dialog for some git actions, i.e. commit, log, etc.
-      It also provides a plugin for Nautilus, which adds
-      emblems and context menu entries.
+      It also provides a plugin for Nautilus (and other file managers),
+      which adds emblems and context menu entries.
     </p>
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
