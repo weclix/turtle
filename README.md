@@ -66,11 +66,11 @@ sudo dnf install python-pygit2 nautilus-python meld
 ### Turtle Installation
 You can install all the relevant files onto your system directly with the install.py script
 ```
-# python install.py install [--user]
+python install.py install [--user]
 ```
 To remove it again you can use
 ```
-# python install.py uninstall [--user]
+python install.py uninstall [--user]
 ```
 
 ### Flatpak
@@ -83,18 +83,18 @@ Flatpak does not support nautilus plugins and currently you cannot open meld, i.
 ### Turtle Python Package
 You can install the python package directly with
 ```
-# pip3 install . [--user]
+pip3 install . [--user]
 ```
 
 ### Development Setup
 You can also setup a development environment
 ```
-# python install.py install --dev [--user]
+python install.py install --dev [--user]
 ```
 This will create all the relevant symlinks to develop Turtle directly in your project folder. To remove the symlinks use the `uninstall` parameter.
 
 If you change the nautilus plugin, you have to restart nautilus with
 ```
-# nautilus -q
-# nautilus --no-desktop
+nautilus -q
+nautilus --no-desktop
 ```
