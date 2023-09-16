@@ -203,9 +203,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             child = self.get_first_child()
             while child is not None:
                 name = child.__class__.__name__
-                header_name = (
-                    "GtkColumnViewRowWidget" if Gtk.get_minor_version() == 11 else "GtkListItemWidget")
-                if name ==  header_name:
+                if name == "GtkColumnViewRowWidget" or name == "GtkListItemWidget":
                     row_title = child.get_first_child()
                     box = row_title.get_first_child()
                     label = box.get_first_child()
