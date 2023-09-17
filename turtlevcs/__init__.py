@@ -52,7 +52,7 @@ delta_status_map = {
     pygit2.GIT_DELTA_UNTRACKED: "untracked",
 }
 
-VERSION = "0.4"
+VERSION = "0.5"
 TURTLE_APP_ID = "de.philippun1.turtle"
 
 THEME_COLORS = [

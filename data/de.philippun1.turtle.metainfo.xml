@@ -15,6 +15,46 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2023-09-17" version="0.5">
+      <description>
+        <ul>
+          <li>Add plugin for thunar, nemo, caja</li>
+          <li>Set application id to fix icon on wayland</li>
+          <li>Add settings to define default commit behavior</li>
+          <li>Add log settings to filter remotes</li>
+          <li>Circumvent flatpak limitations</li>
+          <li>Improve emblem status detection</li>
+          <li>Many bugfixes</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/26">More appealing app summary</issue>
+      </issues>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/24">Fix license metadata</issue>
+      </issues>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/21">[BUG] Errors occurred during tests</issue>
+      </issues>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/20">Select file automatically</issue>
+      </issues>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/19">Focus on message field by default</issue>
+      </issues>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/18">Add a method to select all modified files in the commit dialog</issue>
+      </issues>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/16">Installation fails with Fedora SIlverblue</issue>
+      </issues>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/15">Use without nautilus?</issue>
+      </issues>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/12">https://gitlab.gnome.org/philippun1/turtle/-/issues/12</issue>
+      </issues>
+    </release>
     <release date="2023-08-17" version="0.4">
       <description>
         <ul>
