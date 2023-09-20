@@ -63,12 +63,34 @@ parser = ArgumentParser(
     )
 subparsers = parser.add_subparsers(dest="subparser")
 parent_parser = ArgumentParser(add_help=False)
-parent_parser.add_argument("--dryrun", action="store_true", help="only simulate the steps in a dryrun")
-parent_parser.add_argument("--dev", action="store_true", help="create symlinks instead of copies, which makes development easier")
-parent_parser.add_argument("--user", action="store_true", help="use the user context ($HOME/.local/share) wherever possible")
-parent_parser.add_argument("--plugin", default="nautilus", help="select plugin to be installed (default: %(default)s)", choices=["nautilus"])
-install_subparser = subparsers.add_parser("install", parents=[parent_parser], help="install the relevant files via copy or symlink")
-uninstall_subparser = subparsers.add_parser("uninstall", parents=[parent_parser], help="remove all the installed files")
+parent_parser.add_argument(
+    "--dryrun",
+    action="store_true",
+    help="only simulate the steps in a dryrun")
+parent_parser.add_argument(
+    "--dev",
+    action="store_true",
+    help="create symlinks instead of copies, which makes development easier")
+parent_parser.add_argument(
+    "--flatpak",
+    action="store_true",
+    help="only copy the flatpak nautilus plugin")
+parent_parser.add_argument(
+    "--user",
+    action="store_true",
+    help="use the user context ($HOME/.local/share) wherever possible")
+parent_parser.add_argument(
+    "--plugin",
+    default="nautilus",
+    help="select plugin to be installed (default: %(default)s)", choices=["nautilus"])
+install_subparser = subparsers.add_parser(
+    "install",
+    parents=[parent_parser],
+    help="install the relevant files via copy or symlink")
+uninstall_subparser = subparsers.add_parser(
+    "uninstall",
+    parents=[parent_parser],
+    help="remove all the installed files")
 
 arguments = parser.parse_args()
 
@@ -88,6 +110,7 @@ symbolic_apps = Path("symbolic/apps")
 TURTLE_SVG = "de.philippun1.turtle.svg"
 TURTLE_SYMBOLIC_SVG = "de.philippun1.turtle-symbolic.svg"
 TURTLE_NAUTILUS_PY = "turtle_nautilus.py"
+TURTLE_NAUTILUS_FLATPAK_PY = "turtle_nautilus_flatpak.py"
 TURTLE_NAUTILUS_GTK3_PY = "turtle_nautilus-gtk3.py"
 TURTLE_NAUTILUS_COMPARE_PY = "turtle_nautilus_compare.py"
 TURTLEVCS = "turtlevcs"
@@ -120,28 +143,32 @@ else:
 
 # install will create symbolic links
 if arguments.subparser == "install":
-    _copy_or_link(FILE_PATH / TURTLEVCS, site_packages / TURTLEVCS)
-    _copy_or_link(FILE_PATH / TURTLE_CLI, usr_bin / TURTLE_CLI)
-    _copy_or_link(FILE_PATH / "data" / DESKTOP, usr_share_applications / DESKTOP)
-    if arguments.plugin == "nautilus":
-        _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_PY,
-            nautilus_plugin_path / TURTLE_NAUTILUS_PY)
-        _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_COMPARE_PY,
-            nautilus_plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
-    elif arguments.plugin == "nautilus-gtk3":
-        _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_GTK3_PY,
-            nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
+    if arguments.flatpak:
+        _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_FLATPAK_PY,
+                nautilus_plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
+    else:
+        _copy_or_link(FILE_PATH / TURTLEVCS, site_packages / TURTLEVCS)
+        _copy_or_link(FILE_PATH / TURTLE_CLI, usr_bin / TURTLE_CLI)
+        _copy_or_link(FILE_PATH / "data" / DESKTOP, usr_share_applications / DESKTOP)
+        if arguments.plugin == "nautilus":
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_PY,
+                nautilus_plugin_path / TURTLE_NAUTILUS_PY)
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_COMPARE_PY,
+                nautilus_plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
+        elif arguments.plugin == "nautilus-gtk3":
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_GTK3_PY,
+                nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
 
-    _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLE_SVG,
-          usr_icons_hicolor / scalable_apps / TURTLE_SVG)
-    _copy_or_link(FILE_PATH / data_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG,
-          usr_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG)
-    if not DRY_RUN:
-        subprocess.run(["gtk-update-icon-cache", usr_icons_hicolor], check=False)
+        _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLE_SVG,
+            usr_icons_hicolor / scalable_apps / TURTLE_SVG)
+        _copy_or_link(FILE_PATH / data_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG,
+            usr_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG)
+        if not DRY_RUN:
+            subprocess.run(["gtk-update-icon-cache", usr_icons_hicolor], check=False)
 
-    _copy_or_link(FILE_PATH / "data" / SCHEMA, schemas_path / SCHEMA)
-    if not DRY_RUN:
-        subprocess.run(["glib-compile-schemas", schemas_path], check=False)
+        _copy_or_link(FILE_PATH / "data" / SCHEMA, schemas_path / SCHEMA)
+        if not DRY_RUN:
+            subprocess.run(["glib-compile-schemas", schemas_path], check=False)
 
 # uninstall will unlink them
 elif arguments.subparser == "uninstall":
@@ -149,6 +176,7 @@ elif arguments.subparser == "uninstall":
     _remove(usr_bin / TURTLE_CLI)
     _remove(usr_share_applications / DESKTOP)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_PY)
+    _remove(nautilus_plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
