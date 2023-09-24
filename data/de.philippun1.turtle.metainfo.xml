@@ -13,11 +13,18 @@
       which adds emblems and context menu entries.
     </p>
     <p>
-      If you use the flatpak version, you have to install the nautilus plugin manually.
+      If you use the flatpak version, you have to install the Nautilus plugin manually.
     </p>
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2023-09-24" version="0.5.2">
+      <description>
+        <ul>
+          <li>Flatpak updates</li>
+        </ul>
+      </description>
+    </release>
     <release date="2023-09-21" version="0.5.1">
       <description>
         <ul>
