@@ -78,7 +78,7 @@ There is a flatpak on flathub
 ```
 sudo flatpak install flathub de.philippun1.turtle
 ```
-To use the nautilus plugin with flatpak you have to install it with
+To use the nautilus plugin with flatpak you have to clone this repository and install it with
 ```
 sudo python install.py install --flatpak
 ```
