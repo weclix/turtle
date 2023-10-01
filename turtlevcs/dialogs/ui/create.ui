@@ -46,6 +46,35 @@
                   </object>
                 </child>
                 <child>
+                  <object class="AdwActionRow" id="tag_type_row">
+                    <property name="title">Type</property>
+                    <property name="subtitle">Tag Type</property>
+                    <property name="selectable">0</property>
+                    <child>
+                      <object class="GtkCheckButton" id="lightweight_button">
+                        <property name="label">Lightweight</property>
+                        <property name="valign">center</property>
+                        <property name="active">1</property>
+                        <signal name="toggled" handler="_tag_type_changed_handler" />
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkCheckButton" id="annotated_button">
+                        <property name="label">Annotated</property>
+                        <property name="valign">center</property>
+                        <property name="group">lightweight_button</property>
+                        <signal name="toggled" handler="_tag_type_changed_handler" />
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwEntryRow" id="annotation_entry">
+                    <property name="title">Annotation</property>
+                    <signal name="changed" handler="_annotation_changed" />
+                  </object>
+                </child>
+                <child>
                   <object class="AdwActionRow" id="based_on_row">
                     <property name="title">Base</property>
                     <property name="subtitle">Based On</property>
@@ -127,7 +156,7 @@
                   </object>
                 </child>
                 <child>
-                  <object class="AdwActionRow">
+                  <object class="AdwActionRow" id="settings_row">
                     <property name="title">Settings</property>
                     <property name="subtitle">Create Settings</property>
                     <property name="selectable">0</property>

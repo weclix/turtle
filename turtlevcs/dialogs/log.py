@@ -339,10 +339,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         create_branch = CreateWindow(self.turtle.repo.workdir, commit=name)
         create_branch.set_transient_for(self)
         create_branch.set_modal(True)
-        create_branch.connect("branch-created", self._create_branch_finished)
+        create_branch.connect("branch-or-tag-created", self._create_branch_or_tag_finished)
         create_branch.set_visible(True)
 
-    def _create_branch_finished(self, _widget):
+    def _create_branch_or_tag_finished(self, _widget):
         GLib.idle_add(self.__refresh)
 
     def _delete_reference(self, _widget, data):

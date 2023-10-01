@@ -537,6 +537,24 @@ class Turtle():
             submodule_repo = submodule.open()
             self.init_submodules(callbacks=callbacks, repo=submodule_repo)
 
+    def create_tag(self, name, source, base, annotation=None):
+        """ create a tag based on HEAD, branch or commit """
+        commit_hex = base
+        if source is CreateFrom.HEAD:
+            commit_hex = self.repo.head.target.hex
+        elif source is CreateFrom.BRANCH:
+            commit_hex = self.repo.branches[base].target.hex
+
+        if annotation is None:
+            self.repo.references.create(f"refs/tags/{name}", commit_hex)
+        else:
+            self.repo.create_tag(
+                name,
+                commit_hex,
+                pygit2.GIT_OBJ_COMMIT,
+                self.repo.default_signature,
+                annotation)
+
     def create_branch(self, name, source, base, checkout=False, force=False):
         """ create a branch based on HEAD, branch or commit """
         commit_hex = base

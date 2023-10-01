@@ -37,12 +37,17 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     """ create branch or tag dialog """
     __gtype_name__ = "CreateWindow"
     __gsignals__ = {
-        'branch-created': (GObject.SignalFlags.RUN_FIRST, GObject.TYPE_NONE, ()),
+        'branch-or-tag-created': (GObject.SignalFlags.RUN_FIRST, GObject.TYPE_NONE, ()),
     }
 
     create_button = Gtk.Template.Child()
 
     name_entry = Gtk.Template.Child()
+    annotation_entry = Gtk.Template.Child()
+
+    tag_type_row = Gtk.Template.Child()
+    lightweight_button = Gtk.Template.Child()
+    annotated_button = Gtk.Template.Child()
 
     head_button = Gtk.Template.Child()
     branch_button = Gtk.Template.Child()
@@ -57,6 +62,7 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     head_label = Gtk.Template.Child()
     specific_commit_label = Gtk.Template.Child()
 
+    settings_row = Gtk.Template.Child()
     checkout = Gtk.Template.Child()
     force = Gtk.Template.Child()
 
@@ -75,8 +81,12 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
         if self.type is CreateType.BRANCH:
             self.name_entry.set_title("Branch Name")
+            self.tag_type_row.set_visible(False)
+            self.annotation_entry.set_visible(False)
         else:
             self.name_entry.set_title("Tag Name")
+            self.settings_row.set_visible(False)
+            self._tag_type_changed_handler(self.annotated_button)
 
         self._based_on_changed_handler(self.head_button)
         self.__update()
@@ -132,27 +142,34 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     def _do_create(self):
         title = "Done"
         summary = "Nothing has been created"
-        if self.type is CreateType.BRANCH:
-            name = self.name_entry.get_text()
-            checkout = self.checkout.get_active()
-            try:
+        name = self.name_entry.get_text()
+        checkout = self.checkout.get_active()
+        try:
+            if self.type is CreateType.BRANCH:
                 self.turtle.create_branch(
                     name,
                     self.source,
                     self.specific_commit if self.specific_commit else self._get_base(),
                     checkout,
                     self.force.get_active())
-                title = "Created"
-                summary = f"Branch '{name}' has been created"
-                if checkout:
-                    summary += " and checked out"
-                self.emit("branch-created")
-            except Exception as ex:
-                title = "Error"
-                summary = str(ex)
-        elif self.type is CreateType.TAG:
+            elif self.type is CreateType.TAG:
+                is_annotated = self.annotated_button.get_active()
+                self.turtle.create_tag(
+                    name,
+                    self.source,
+                    self.specific_commit if self.specific_commit else self._get_base(),
+                    self.annotation_entry.get_text() if is_annotated else None
+                )
+
+            title = "Created"
+            summary = f"{'Branch' if self.type is CreateType.BRANCH else 'Tag'} " \
+                f"'{name}' has been created"
+            if checkout:
+                summary += " and checked out"
+            self.emit("branch-or-tag-created")
+        except Exception as ex:
             title = "Error"
-            summary = "Create tags not implemented yet" # TODO implement create tag
+            summary = str(ex)
 
         self._set_progress_message(title, summary)
 
@@ -162,24 +179,34 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         widget.close()
 
     @Gtk.Template.Callback()
-    def _ok_clicked(self, widget):
+    def _ok_clicked(self, _widget):
         self.__create()
 
     @Gtk.Template.Callback()
-    def _branch_name_changed(self, widget):
+    def _branch_name_changed(self, _widget):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _based_on_changed_handler(self, widget):
+    def _annotation_changed(self, _widget):
+        self.__update()
+
+    @Gtk.Template.Callback()
+    def _based_on_changed_handler(self, _widget):
         self._based_on_changed()
         self.__update()
 
     @Gtk.Template.Callback()
-    def _commit_entry_changed_handler(self, widget):
+    def _tag_type_changed_handler(self, _widget):
+        is_annotated = self.annotated_button.get_active()
+        self.annotation_entry.set_sensitive(is_annotated)
+        self.__update()
+
+    @Gtk.Template.Callback()
+    def _commit_entry_changed_handler(self, _widget):
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
-    def _commit_search_button_handler(self, widget):
+    def _commit_search_button_handler(self, _widget):
         # avoid circular dependency
         from turtlevcs.dialogs.log import LogWindow
         log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)

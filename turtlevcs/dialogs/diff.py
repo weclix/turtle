@@ -33,7 +33,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     """ diff dialog """
     __gtype_name__ = "DiffWindow"
     __gsignals__ = {
-        'branch-created': (GObject.SignalFlags.RUN_FIRST, GObject.TYPE_NONE, ()),
+        'branch-or-tag-created': (GObject.SignalFlags.RUN_FIRST, GObject.TYPE_NONE, ()),
     }
 
     refresh_button = Gtk.Template.Child()
