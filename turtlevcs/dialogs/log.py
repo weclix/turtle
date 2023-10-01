@@ -181,7 +181,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     current_hex = None
     current_branch = None
-    branch_dict = {}
+    branch_tag_dict = {}
 
     select_mode = False
 
@@ -246,12 +246,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         # context menu actions
         self._add_action("action-pull-branch", self._pull_branch_from_popover)
-        self._add_action("action-checkout-branch", self._checkout_branch_from_popover)
+        self._add_action("action-checkout-reference", self._checkout_reference_from_popover)
         self._add_action("action-checkout-commit", self._checkout_commit_from_popover)
         self._add_action("action-merge-branch", self._merge_branch_from_popover)
         self._add_action("action-rebase-branch", self._rebase_branch_from_popover)
         self._add_action("action-create-branch-at", self._create_branch_at)
-        self._add_action("delete-branch", self._delete_branch)
+        self._add_action("delete-reference", self._delete_reference)
 
         self._set_title_repo()
 
@@ -305,7 +305,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         if message is not None:
             self._set_progress_message(title, message)
 
-    def _checkout_branch_from_popover(self, _widget, data):
+    def _checkout_reference_from_popover(self, _widget, data):
         name = data.get_string()
         try:
             self.turtle.checkout(name=name)
@@ -316,7 +316,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     def _checkout_commit_from_popover(self, _widget, data):
         name = data.get_string()
-        self.turtle.checkout(name=name, commit_instead_of_branch=True)
+        self.turtle.checkout(name=name)
         GLib.idle_add(self.__refresh)
 
     def _merge_branch_from_popover(self, _widget, data):
@@ -345,18 +345,21 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     def _create_branch_finished(self, _widget):
         GLib.idle_add(self.__refresh)
 
-    def _delete_branch(self, _widget, data):
+    def _delete_reference(self, _widget, data):
+        name = data.get_string()
+        is_tag = name.startswith("refs/tags")
+        short = name.split("/", 2)[-1]
         question = Question(
-            "Delete Branch?",
-            message=f"The branch '{data}' will be deleted.",
-            callback=self.__do_delete_branch,
-            data=data.get_string(),
+            f"Delete {'Tag' if is_tag else 'Branch'}?",
+            message=f"The {'tag' if is_tag else 'branch'} '{short}' will be deleted.",
+            callback=self.__do_delete_reference,
+            data=name,
             parent=self)
         question.present()
 
-    def __do_delete_branch(self, response, data):
+    def __do_delete_reference(self, response, data):
         if response:
-            self.turtle.delete_branch(data)
+            self.turtle.delete_reference(data)
             GLib.idle_add(self.__refresh)
 
     def _on_cancel_clicked(self):
@@ -427,9 +430,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         commit_list = self.turtle.log(
             all_branches=all_branches,
             ignored_remotes=self.hidden_remotes, hide_local=self.hide_local)
-        self.branch_dict = self.turtle.get_branch_commit_dictionary(
+        self.branch_tag_dict = self.turtle.get_branch_commit_dictionary(
             self.hidden_remotes,
             self.hide_local and all_branches)
+        self.branch_tag_dict = self.turtle.get_tag_commit_dictionary(self.branch_tag_dict)
 
         revisions = []
         old_lines = []
@@ -731,34 +735,49 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         item.controller = self._add_popover_gesture(super_box, gesture_pressed_row)
 
-        if item.hex in self.branch_dict:
-            for branch in self.branch_dict[item.hex]:
-                color = get_theme_color_by_index(3 if branch == self.current_branch else 0)
-                branch_text = f"<span background=\"{color}\">{branch}</span>"
+        if item.hex in self.branch_tag_dict:
+            for reference_name, name in self.branch_tag_dict[item.hex]:
+                if reference_name.startswith("refs/tags"):
+                    color = get_theme_color_by_index(1)
+                else:
+                    color = get_theme_color_by_index(3 if name == self.current_branch else 0)
+                reference_text = f"<span background=\"{color}\">{name}</span>"
                 label_branch = Gtk.Label()
-                label_branch.set_markup(branch_text)
+                label_branch.set_markup(reference_text)
+                label_branch.set_name(reference_name)
 
-                def gesture_pressed_branch(gesture, n_press, x, y):
+                def gesture_pressed_branch_or_tag(gesture, n_press, x, y):
                     label = gesture.get_widget()
-                    current_branch_name = label.get_text()
+                    current_name = label.get_text()
+                    current_reference_name = label.get_name()
+                    is_tag = current_reference_name.startswith("refs/tags")
 
                     entries = []
-                    if current_branch_name == self.current_branch:
+                    if not is_tag and current_name == self.current_branch:
                         entries.append(
-                            (f"Pull {current_branch_name}", "win.action-pull-branch", current_branch_name))
+                            (f"Pull {current_name}", "win.action-pull-branch", current_name))
 
                     entries.extend(
-                    [
-                        (f"Checkout {current_branch_name}", "win.action-checkout-branch", current_branch_name),
-                        (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
-                        (f"Merge {current_branch_name}", "win.action-merge-branch", current_branch_name),
-                        (f"Rebase onto {current_branch_name}", "win.action-rebase-branch", current_branch_name),
-                        (f"Delete branch {current_branch_name}", "win.delete-branch", current_branch_name),
-                    ])
+                        [
+                            (f"Checkout {current_name}", "win.action-checkout-reference", current_reference_name),
+                            (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
+                        ])
+
+                    if not is_tag:
+                        entries.extend(
+                        [
+                            (f"Merge {current_name}", "win.action-merge-branch", current_reference_name),
+                            (f"Rebase onto {current_name}", "win.action-rebase-branch", current_reference_name),
+                        ])
+
+                    entries.extend(
+                        [
+                            (f"Delete {current_name}", "win.delete-reference", current_reference_name),
+                        ])
 
                     self._create_popover(label, entries)
 
-                self._add_popover_gesture(label_branch, gesture_pressed_branch)
+                self._add_popover_gesture(label_branch, gesture_pressed_branch_or_tag)
                 box.prepend(label_branch)
 
         if item.hex == self.current_hex:

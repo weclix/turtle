@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
+import re
 import tempfile
 import pathlib
 from enum import Enum
@@ -437,9 +438,9 @@ class Turtle():
         def add_branch_to_dict(branch):
             if not isinstance(branch.target, str):
                 if branch.target.hex in branch_dict:
-                    branch_dict[branch.target.hex].append(branch_name)
+                    branch_dict[branch.target.hex].append((branch.name, branch_name))
                 else:
-                    branch_dict[branch.target.hex] = [branch_name]
+                    branch_dict[branch.target.hex] = [(branch.name, branch_name)]
 
         if not hide_local:
             for branch_name in self.repo.branches.local:
@@ -451,6 +452,21 @@ class Turtle():
                 add_branch_to_dict(branch)
 
         return branch_dict
+
+    def get_tag_commit_dictionary(self, tag_dict={}):
+        """ get a dictionary [commit] = tag """
+
+        regex = re.compile('^refs/tags/')
+        for ref_name in self.repo.references:
+            if regex.match(ref_name):
+                ref = self.repo.references[ref_name]
+                commit = ref.peel()
+                if commit.hex in tag_dict:
+                    tag_dict[commit.hex].append((ref.name, ref.shorthand))
+                else:
+                    tag_dict[commit.hex] = [(ref.name, ref.shorthand)]
+
+        return tag_dict
 
     def get_list_of_branches(self):
         """ get list of all available branches """
@@ -467,25 +483,33 @@ class Turtle():
             name,
             new_branch_name=None,
             force=False,
-            override=False,
-            commit_instead_of_branch=False):
-        """ checkout a branch or commit """
+            override=False):
+        """ checkout a branch, tag or commit """
 
         strategy = pygit2.GIT_CHECKOUT_FORCE if force else pygit2.GIT_CHECKOUT_SAFE
         is_remote_branch = False
-        if commit_instead_of_branch:
-            commit = self.repo.revparse_single(name)
-            self.repo.checkout_tree(treeish=commit, strategy=strategy)
-            self.repo.set_head(commit.id)
+
+        if name.startswith("refs/"):
+            branch_name = name.split("/", 2)[-1]
         else:
-            is_remote_branch = self.repo.lookup_branch(name, pygit2.GIT_BRANCH_REMOTE)
-            branch = self.repo.branches[name]
+            branch_name = name
+        is_branch = self.repo.lookup_branch(branch_name, pygit2.GIT_BRANCH_ALL)
+        is_remote_branch = self.repo.lookup_branch(branch_name, pygit2.GIT_BRANCH_REMOTE)
+
+        if is_branch:
+            branch = self.repo.branches[branch_name]
 
             if is_remote_branch:
-                new_branch_name = branch.shorthand.removeprefix(branch.remote_name).removeprefix("/")
+                new_branch_name = branch.shorthand.removeprefix(
+                    branch.remote_name).removeprefix("/")
 
             ref = self.repo.lookup_reference(branch.name)
             self.repo.checkout(refname=ref, strategy=strategy)
+        else:
+            # tag or commit hash
+            commit = self.repo.revparse_single(name)
+            self.repo.checkout_tree(treeish=commit, strategy=strategy)
+            self.repo.set_head(commit.id)
 
         if new_branch_name:
             commit = self.repo.revparse_single(self.repo.head.name)
@@ -530,6 +554,10 @@ class Turtle():
     def delete_branch(self, name):
         """ delete a branch by name """
         self.repo.branches.delete(name)
+
+    def delete_reference(self, name):
+        """ delete a reference by name """
+        self.repo.references.delete(name)
 
     def get_remotes(self):
         """ get remotes """
