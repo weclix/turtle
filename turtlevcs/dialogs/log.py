@@ -251,6 +251,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         self._add_action("action-merge-branch", self._merge_branch_from_popover)
         self._add_action("action-rebase-branch", self._rebase_branch_from_popover)
         self._add_action("action-create-branch-at", self._create_branch_at)
+        self._add_action("action-create-tag-at", self._create_tag_at)
         self._add_action("delete-reference", self._delete_reference)
 
         self._set_title_repo()
@@ -334,13 +335,25 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     def _create_branch_at(self, _widget, data):
         # avoid circurlar dependency
         from turtlevcs.dialogs.create_branch import CreateWindow
-        # TODO implement rebase from log
         name = data.get_string()
         create_branch = CreateWindow(self.turtle.repo.workdir, commit=name)
         create_branch.set_transient_for(self)
         create_branch.set_modal(True)
         create_branch.connect("branch-or-tag-created", self._create_branch_or_tag_finished)
         create_branch.set_visible(True)
+
+    def _create_tag_at(self, _widget, data):
+        # avoid circurlar dependency
+        from turtlevcs.dialogs.create_branch import CreateWindow, CreateType
+        name = data.get_string()
+        create_tag = CreateWindow(
+            self.turtle.repo.workdir,
+            create_type=CreateType.TAG,
+            commit=name)
+        create_tag.set_transient_for(self)
+        create_tag.set_modal(True)
+        create_tag.connect("branch-or-tag-created", self._create_branch_or_tag_finished)
+        create_tag.set_visible(True)
 
     def _create_branch_or_tag_finished(self, _widget):
         GLib.idle_add(self.__refresh)
@@ -730,6 +743,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
                 [
                     (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
                     (f"Create branch at {item.short_id}", "win.action-create-branch-at", item.hex),
+                    (f"Create tag at {item.short_id}", "win.action-create-tag-at", item.hex),
                 ],
                 popover)
 
