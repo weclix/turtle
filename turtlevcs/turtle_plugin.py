@@ -165,6 +165,12 @@ class TurtlePlugin:
             create_branch.connect("activate", self._menu_activate_cb, "create_branch", path)
             submenu.append_item(create_branch)
 
+            create_tag = self.menu_item_creator(
+                name=self.__create_menu_item_name("CreateTag", additional),
+                label="Create Tag")
+            create_tag.connect("activate", self._menu_activate_cb, "create_tag", path)
+            submenu.append_item(create_tag)
+
             resolve = self.menu_item_creator(
                 name=self.__create_menu_item_name("Resolve", additional),
                 label="Resolve")
