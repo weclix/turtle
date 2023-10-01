@@ -771,8 +771,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         item = listitem.get_item()
         super_box = listitem.get_child()
 
-        super_box.remove_controller(item.controller)
-        item.controller = None
+        if item.controller is not None:
+            super_box.remove_controller(item.controller)
+            item.controller = None
 
     @Gtk.Template.Callback()
     def _column_author_setup_handler(self, _factory, listitem):

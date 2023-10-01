@@ -466,8 +466,9 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         box = listitem.get_child()
 
         if isinstance(item, CommitListModelEntry):
-            box.remove_controller(item.controller)
-            item.controller = None
+            if item.controller is not None:
+                box.remove_controller(item.controller)
+                item.controller = None
 
     @Gtk.Template.Callback()
     def _column_status_setup_handler(self, _factory, listitem):
