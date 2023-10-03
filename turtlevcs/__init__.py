@@ -18,8 +18,11 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import sys
 import subprocess
+import gi
 import pygit2
 from gi.repository import Gio
+gi.require_version("Adw", "1")
+from gi.repository import Adw
 
 status_map = {
     pygit2.GIT_STATUS_CURRENT: "current",
@@ -58,6 +61,18 @@ TURTLE_APP_ID = "de.philippun1.turtle"
 THEME_COLORS = [
     # TODO use theme specific colors
     # these are colors from the GNOME color palette
+    (98, 160, 234),
+    (87, 227, 137),
+    (248, 228, 92),
+    (255, 163, 72),
+    (237, 51, 59),
+    (192, 97, 203),
+    (181, 131, 90),
+]
+
+THEME_COLORS_DARK = [
+    # TODO use theme specific colors
+    # these are colors from the GNOME color palette
     (26, 95, 180),
     (38, 162, 105),
     (229, 165, 10),
@@ -90,10 +105,19 @@ def has_worktree_status(status):
     wt_status = status & STATUS_WT_BITMAP
     return wt_status > 0, wt_status
 
+def get_theme_colors():
+    """ get theme colors depending on dark or light theme"""
+    style_manager = Adw.StyleManager()
+    colors = THEME_COLORS_DARK if style_manager.get_dark() else THEME_COLORS
+
+    return colors
+
 def get_theme_color_by_index(index):
     """ get color hex string of a theme color defined in THEME_COLORS """
-    if index < len(THEME_COLORS):
-        (red, green, blue) = THEME_COLORS[index]
+    colors = get_theme_colors()
+
+    if index < len(colors):
+        (red, green, blue) = colors[index]
         color = "#%02x%02x%02x" % (red, green, blue)
         return color
 

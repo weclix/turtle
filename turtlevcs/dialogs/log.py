@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 import math
 import configparser
 import gi
-from turtlevcs import THEME_COLORS, get_theme_color_by_index
+from turtlevcs import get_theme_colors, get_theme_color_by_index
 from turtlevcs.turtle import PullAction
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
@@ -510,7 +510,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             lines = []
             node_color_index = -2 # fallback color index, should never be used
             self.branch_colors_in_use = []
-            for _ in THEME_COLORS:
+            for _ in get_theme_colors():
                 self.branch_colors_in_use.append(0)
             self.branch_connections = {}
 
@@ -631,7 +631,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         def draw_me(_area, context, _width, height, entry):
             def set_color_to_context_by_index(index, context):
-                (red, green, blue) = THEME_COLORS[index]
+                (red, green, blue) = get_theme_colors()[index]
                 f_red = red / 255
                 f_green = green / 255
                 f_blue = blue / 255
