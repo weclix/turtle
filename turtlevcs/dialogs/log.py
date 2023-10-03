@@ -19,6 +19,7 @@ import os
 from datetime import datetime, timezone
 import math
 import configparser
+import pygit2
 import gi
 from turtlevcs import get_theme_colors, get_theme_color_by_index
 from turtlevcs.turtle import PullAction
@@ -752,12 +753,15 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
         if item.hex in self.branch_tag_dict:
             for reference_name, name in self.branch_tag_dict[item.hex]:
+                label_branch = Gtk.Label()
                 if reference_name.startswith("refs/tags"):
                     color = get_theme_color_by_index(1)
+                    ref = self.turtle.repo.revparse_single(reference_name)
+                    if ref.type == pygit2.GIT_OBJ_TAG:
+                        label_branch.set_tooltip_text(f"Annotation:\n{ref.message.strip()}")
                 else:
                     color = get_theme_color_by_index(3 if name == self.current_branch else 0)
                 reference_text = f"<span background=\"{color}\">{name}</span>"
-                label_branch = Gtk.Label()
                 label_branch.set_markup(reference_text)
                 label_branch.set_name(reference_name)
 
