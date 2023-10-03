@@ -716,7 +716,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
         item = listitem.get_item()
         super_box = listitem.get_child()
         box = super_box.get_first_child()
-        box.set_tooltip_text(item.message_full)
+        if item.message != item.message_full:
+            box.set_tooltip_text(f"Full commit message:\n{item.message_full}")
 
         # remove all childs but the last one (contains the message)
         child = box.get_first_child()
