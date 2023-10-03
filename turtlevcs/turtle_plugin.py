@@ -177,6 +177,12 @@ class TurtlePlugin:
             resolve.connect("activate", self._menu_activate_cb, "resolve", path)
             submenu.append_item(resolve)
 
+            references = self.menu_item_creator(
+                name=self.__create_menu_item_name("References", additional),
+                label="References")
+            references.connect("activate", self._menu_activate_cb, "references", path)
+            submenu.append_item(references)
+
             remotes = self.menu_item_creator(
                 name=self.__create_menu_item_name("Remotes", additional),
                 label="Remotes")
