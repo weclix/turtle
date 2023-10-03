@@ -468,6 +468,15 @@ class Turtle():
 
         return tag_dict
 
+    def get_list_of_references(self):
+        """ get list of all available references """
+        ref_list = []
+
+        for ref in self.repo.references:
+            ref_list.append(ref)
+
+        return ref_list
+
     def get_list_of_branches(self):
         """ get list of all available branches """
         branch_list = []
