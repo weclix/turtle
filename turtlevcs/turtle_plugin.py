@@ -376,14 +376,15 @@ class TurtleStatusChecker:
         status = pygit2.GIT_STATUS_CURRENT
         try:
             current_folder = self.repo.workdir
+            new_repo_status = {}
+            ignored_folders = []
+
             if Path(self.path) == Path(self.repo.workdir):
-                repo_status = self.repo.status(ignored=True)
+                new_repo_status = self.repo.status(ignored=True)
             else:
                 current_folder = str(Path(self.path).relative_to(self.repo.workdir)) + "/"
                 repo_status = self.repo.status(ignored=True)
 
-                new_repo_status = {}
-                ignored_folders = []
                 for key, value in repo_status.items():
                     if value == pygit2.GIT_STATUS_IGNORED:
                         if current_folder.startswith(key):
@@ -396,7 +397,7 @@ class TurtleStatusChecker:
                         new_repo_status[key] = value
 
             status = self.__check_specific_folder(new_repo_status, current_folder, ignored_folders)
-        except Exception:
+        except Exception as _ex:
             pass
 
         return status
