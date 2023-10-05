@@ -745,7 +745,7 @@ class Turtle():
             return wt_status, wt_status == pygit2.GIT_STATUS_WT_NEW
 
         if raise_ex:
-            raise Exception(f"The file '{file}' cannot be staged.")
+            raise Exception(f"The file '{file_path}' cannot be staged.")
 
         return False, False
 
