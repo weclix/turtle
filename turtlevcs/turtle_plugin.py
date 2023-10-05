@@ -49,7 +49,7 @@ class TurtlePlugin:
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)
 
-    def __create_menu_entries(self, path, additional, file_list=[]):
+    def __create_menu_entries(self, path, additional, is_file=False, file_list=[]):
         commit = self.menu_item_creator(
             name=self.__create_menu_item_name("Commit", additional),
             label="Commit")
@@ -62,7 +62,20 @@ class TurtlePlugin:
             label="Sync")
         sync.connect("activate", self._menu_activate_cb, "sync", path)
 
-        return [commit, sync]
+        entries = [commit, sync]
+        if is_file:
+            status = self.repo.status()
+            file = path.removeprefix(self.repo.workdir)
+            if file in status:
+                if status[file] & pygit2.GIT_STATUS_WT_MODIFIED > 0:
+                    diff_file = self.menu_item_creator(
+                        name=self.__create_menu_item_name("Diff", additional),
+                        label="Diff")
+                    diff_file.connect("activate", self._menu_activate_cb, "diff_file", path)
+
+                    entries.append(diff_file)
+
+        return entries
 
     def __create_submenu(self, path, additional, is_file=False, non_repo=False):
         turtle_menu = self.menu_item_creator(
@@ -221,7 +234,7 @@ class TurtlePlugin:
                 # TODO fallback for thunar
                 is_file = not file.is_directory()
             self.repo = pygit2.Repository(path)
-            menu_entries = self.__create_menu_entries(path, additional, files)
+            menu_entries = self.__create_menu_entries(path, additional, is_file, files)
             submenu = self.__create_submenu(path, additional, is_file)
             menu_items = menu_entries + [submenu]
         except Exception as _ex:
