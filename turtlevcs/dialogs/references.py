@@ -214,7 +214,7 @@ class ReferencesWindow(Adw.ApplicationWindow, DialogBase):
 
     @Gtk.Template.Callback()
     def _listview_activated_handler(self, _widget, position):
-        ref = self.model.do_get_item(position)
+        ref = self.filter_model.get_item(position)
         details = ReferenceDetailsDialog(self, ref.name, self.turtle)
         details.present()
 
