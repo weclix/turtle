@@ -396,7 +396,7 @@ class Turtle():
 
             temp.write(blob.data)
             temp.flush()
-        except Exception:
+        except Exception as _ex:
             temp.close()
 
         return temp

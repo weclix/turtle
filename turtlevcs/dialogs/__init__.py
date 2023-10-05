@@ -65,9 +65,9 @@ class Progress(Adw.MessageDialog, threading.Thread):
             self.functions = [functions]
 
         if start_automatically:
-            self.connect("show", self._on_show)
+            self.connect("show", self._start_on_show)
 
-    def _on_show(self, _widget):
+    def _start_on_show(self, _widget):
         # start the thread once the progress window is shown
         # so DialogBase._set_progress_message works properly
         self.start()
@@ -162,21 +162,23 @@ class Subprocess(Progress):
     temp_file1 = None
     temp_file2 = None
 
-    def __init__(self, process_args, parent=None):
+    def __init__(self, process_args, start_automatically=True, parent=None):
         Progress.__init__(self, "", None, parent=parent, start_automatically=False)
 
         self.process_args = process_args
 
         self.set_heading("Waiting")
-        self.set_body(f"Subprocess '{process_args[0]}' still running, waiting for it to close.")
+        self.set_body("Subprocess still running, waiting for it to close.")
 
         self.functions = [self._run_subprocess]
         self.close_on_finish = True
 
-        self.start()
+        if start_automatically:
+            self.start()
 
     def _run_subprocess(self):
         try:
+            self.set_body(f"Subprocess '{self.process_args[0]}' still running, waiting for it to close.")
             subprocess.run(self.process_args, check=False)
         except Exception as ex:
             print(f"{ex}")
