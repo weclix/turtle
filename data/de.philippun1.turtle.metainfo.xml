@@ -18,6 +18,23 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2023-10-06" version="0.6">
+      <description>
+        <ul>
+          <li>Show tags in log</li>
+          <li>Add Create Tag dialog</li>
+          <li>Add References dialog</li>
+          <li>Add Diff File dialog</li>
+          <li>Use different colors in light theme for better contrast</li>
+          <li>Many minor fixes and refactoring</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/30">Support tags</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/11">Diff dialog</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/29">Flatpak installation flow is not clear</issue>
+      </issues>
+    </release>
     <release date="2023-09-24" version="0.5.2">
       <description>
         <ul>

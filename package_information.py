@@ -18,7 +18,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 
 NAME="turtle"
 PYTHON_PACKAGE_NAME="turtlevcs"
-VERSION="0.5.2"
+VERSION="0.6"
 DESCRIPTION="pygit2 frontend with adwaita style and nautilus plugin"
 AUTHOR="Philipp Unger"
 AUTHOR_EMAIL="philipp.unger.1988@gmail.com"
