@@ -524,7 +524,7 @@ class Turtle():
             commit = self.repo.revparse_single(self.repo.head.name)
             new_branch = self.repo.branches.create(new_branch_name, commit, override)
             if is_remote_branch:
-                new_branch.upstream = self.repo.branches[name]
+                new_branch.upstream = self.repo.branches[branch_name]
 
             new_ref = self.repo.lookup_reference(new_branch.name)
             self.repo.checkout(refname=new_ref, strategy=strategy)
