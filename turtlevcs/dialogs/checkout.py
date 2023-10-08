@@ -109,8 +109,7 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                 name,
                 new_branch_name,
                 force,
-                override,
-                self.checkout_commit_instead_of_branch)
+                override)
         except Exception as ex:
             message = str(ex)
 
