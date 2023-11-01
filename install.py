@@ -28,6 +28,8 @@ DEVELOPMENT = False
 
 def _copy_or_link(src, dst):
     action_string = "linking" if DEVELOPMENT else "copying"
+    if DRY_RUN:
+        action_string += "*"
     print(f"{action_string} {src} -> {dst}")
     if not DRY_RUN:
         try:
@@ -82,7 +84,8 @@ parent_parser.add_argument(
 parent_parser.add_argument(
     "--plugin",
     default="nautilus",
-    help="select plugin to be installed (default: %(default)s)", choices=["nautilus"])
+    help="select plugin to be installed (default: %(default)s)",
+    choices=["caja", "nautilus", "nautilus-gtk3", "nemo", "thunar"])
 install_subparser = subparsers.add_parser(
     "install",
     parents=[parent_parser],
@@ -113,6 +116,9 @@ TURTLE_NAUTILUS_PY = "turtle_nautilus.py"
 TURTLE_NAUTILUS_FLATPAK_PY = "turtle_nautilus_flatpak.py"
 TURTLE_NAUTILUS_GTK3_PY = "turtle_nautilus-gtk3.py"
 TURTLE_NAUTILUS_COMPARE_PY = "turtle_nautilus_compare.py"
+TURTLE_CAJA_PY = "turtle_caja.py"
+TURTLE_NEMO_PY = "turtle_nemo.py"
+TURTLE_THUNAR_PY = "turtle_thunar.py"
 TURTLEVCS = "turtlevcs"
 TURTLE_CLI = "turtle_cli"
 
@@ -144,8 +150,11 @@ else:
 # install will create symbolic links
 if arguments.subparser == "install":
     if arguments.flatpak:
-        _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_FLATPAK_PY,
-                nautilus_plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
+        if arguments.plugin == "nautilus":
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_FLATPAK_PY,
+                    nautilus_plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
+        else:
+            print("Currently only nautilus plugin is supported with flatpak")
     else:
         _copy_or_link(FILE_PATH / TURTLEVCS, site_packages / TURTLEVCS)
         _copy_or_link(FILE_PATH / TURTLE_CLI, usr_bin / TURTLE_CLI)
@@ -158,6 +167,15 @@ if arguments.subparser == "install":
         elif arguments.plugin == "nautilus-gtk3":
             _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_GTK3_PY,
                 nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
+        elif arguments.plugin == "caja":
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_CAJA_PY,
+                nautilus_plugin_path / TURTLE_CAJA_PY)
+        elif arguments.plugin == "nemo":
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NEMO_PY,
+                nautilus_plugin_path / TURTLE_NEMO_PY)
+        elif arguments.plugin == "thunar":
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_THUNAR_PY,
+                nautilus_plugin_path / TURTLE_THUNAR_PY)
 
         _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLE_SVG,
             usr_icons_hicolor / scalable_apps / TURTLE_SVG)
@@ -179,6 +197,9 @@ elif arguments.subparser == "uninstall":
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
     _remove(nautilus_plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
+    _remove(nautilus_plugin_path / TURTLE_CAJA_PY)
+    _remove(nautilus_plugin_path / TURTLE_NEMO_PY)
+    _remove(nautilus_plugin_path / TURTLE_THUNAR_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
     _remove(usr_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG)
     _remove(schemas_path / SCHEMA)
