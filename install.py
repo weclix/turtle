@@ -26,6 +26,12 @@ import package_information as info
 DRY_RUN = False
 DEVELOPMENT = False
 
+CAJA = "caja"
+NAUTILUS = "nautilus"
+NAUTILUS_GTK3 = "nautilus-gtk3"
+NEMO = "nemo"
+THUNAR = "thunar"
+
 def _copy_or_link(src, dst):
     action_string = "linking" if DEVELOPMENT else "copying"
     if DRY_RUN:
@@ -57,6 +63,35 @@ def _remove(src):
         except Exception as ex:
             print(f"removing failed: {str(ex)}")
 
+def _detect_plugin(predefined_plugin="auto") -> (str, str, str):
+    plugin = predefined_plugin
+
+    if plugin == "auto":
+        try:
+            desktop_list = os.environ.get("XDG_CURRENT_DESKTOP").lower().split(":")
+
+            if "gnome" in desktop_list:
+                plugin = NAUTILUS
+            elif "mate" in desktop_list:
+                plugin = CAJA
+            elif "cinnamon" in desktop_list or "x-cinnamon" in desktop_list:
+                plugin = NEMO
+            elif "xfce" in desktop_list:
+                plugin = THUNAR
+        except Exception as _ex:
+            plugin = "XDG_CURRENT_DESKTOP not defined"
+        
+    if plugin == NAUTILUS:
+        return NAUTILUS, "nautilus-python/extensions", TURTLE_NAUTILUS_PY
+    elif plugin == CAJA:
+        return CAJA, "caja-python/extensions", TURTLE_CAJA_PY
+    elif plugin == NEMO:
+        return NEMO, "nemo-python/extensions", TURTLE_NEMO_PY
+    elif plugin == THUNAR:
+        return THUNAR, "thunarx-python/extensions", TURTLE_THUNAR_PY
+
+    raise Exception(f"plugin detection error ({plugin})")
+
 FILE_PATH = Path(__file__).parent.resolve()
 
 parser = ArgumentParser(
@@ -83,9 +118,10 @@ parent_parser.add_argument(
     help="use the user context ($HOME/.local/share) wherever possible")
 parent_parser.add_argument(
     "--plugin",
-    default="nautilus",
-    help="select plugin to be installed (default: %(default)s)",
-    choices=["caja", "nautilus", "nautilus-gtk3", "nemo", "thunar"])
+    default=NAUTILUS,
+    help="select plugin to be installed, auto will detect the desktop environment" \
+         " (default: %(default)s)",
+    choices=["auto", CAJA, NAUTILUS, NAUTILUS_GTK3, NEMO, THUNAR])
 install_subparser = subparsers.add_parser(
     "install",
     parents=[parent_parser],
@@ -131,51 +167,41 @@ if not arguments.user:
         print("Please run with parameter --user.")
         exit()
 
+# detect desktop environment and set plugin name accordingly
+selected_plugin, plugin_sub_path, plugin_file_name = _detect_plugin(arguments.plugin)
+
 # FIXME: These should respect the xdg-spec
 if arguments.user:
     usr_bin = Path.home() / ".local/bin"
     usr_icons_hicolor = Path.home() / ".local/share/icons/hicolor"
     usr_share_applications = Path.home() / ".local/share/applications"
     site_packages = Path(site.getusersitepackages())
-    nautilus_plugin_path = Path.home() / ".local/share/nautilus-python/extensions"
+    plugin_path = Path.home() / ".local/share" / plugin_sub_path
     schemas_path = Path.home() / ".local/share/glib-2.0/schemas"
 else:
     usr_bin = Path("/usr/bin")
     usr_icons_hicolor = Path("/usr/share/icons/hicolor")
     usr_share_applications = Path("/usr/share/applications")
     site_packages = Path(site.getsitepackages()[-1])
-    nautilus_plugin_path = Path("/usr/share/nautilus-python/extensions")
+    plugin_path = Path("/usr/share") / plugin_sub_path
     schemas_path = Path("/usr/share/glib-2.0/schemas")
 
 # install will create symbolic links
 if arguments.subparser == "install":
     if arguments.flatpak:
-        if arguments.plugin == "nautilus":
+        if selected_plugin == NAUTILUS:
             _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_FLATPAK_PY,
-                    nautilus_plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
+                    plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
         else:
             print("Currently only nautilus plugin is supported with flatpak")
     else:
         _copy_or_link(FILE_PATH / TURTLEVCS, site_packages / TURTLEVCS)
         _copy_or_link(FILE_PATH / TURTLE_CLI, usr_bin / TURTLE_CLI)
         _copy_or_link(FILE_PATH / "data" / DESKTOP, usr_share_applications / DESKTOP)
-        if arguments.plugin == "nautilus":
-            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_PY,
-                nautilus_plugin_path / TURTLE_NAUTILUS_PY)
+        _copy_or_link(FILE_PATH / "plugins" / plugin_file_name, plugin_path / plugin_file_name)
+        if selected_plugin == NAUTILUS:
             _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_COMPARE_PY,
-                nautilus_plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
-        elif arguments.plugin == "nautilus-gtk3":
-            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_GTK3_PY,
-                nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
-        elif arguments.plugin == "caja":
-            _copy_or_link(FILE_PATH / "plugins" / TURTLE_CAJA_PY,
-                nautilus_plugin_path / TURTLE_CAJA_PY)
-        elif arguments.plugin == "nemo":
-            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NEMO_PY,
-                nautilus_plugin_path / TURTLE_NEMO_PY)
-        elif arguments.plugin == "thunar":
-            _copy_or_link(FILE_PATH / "plugins" / TURTLE_THUNAR_PY,
-                nautilus_plugin_path / TURTLE_THUNAR_PY)
+                plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
 
         _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLE_SVG,
             usr_icons_hicolor / scalable_apps / TURTLE_SVG)
@@ -193,13 +219,9 @@ elif arguments.subparser == "uninstall":
     _remove(site_packages / TURTLEVCS)
     _remove(usr_bin / TURTLE_CLI)
     _remove(usr_share_applications / DESKTOP)
-    _remove(nautilus_plugin_path / TURTLE_NAUTILUS_PY)
-    _remove(nautilus_plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
-    _remove(nautilus_plugin_path / TURTLE_NAUTILUS_GTK3_PY)
-    _remove(nautilus_plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
-    _remove(nautilus_plugin_path / TURTLE_CAJA_PY)
-    _remove(nautilus_plugin_path / TURTLE_NEMO_PY)
-    _remove(nautilus_plugin_path / TURTLE_THUNAR_PY)
+    _remove(plugin_path / plugin_file_name)
+    if selected_plugin == NAUTILUS:
+        _remove(plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
     _remove(usr_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG)
     _remove(schemas_path / SCHEMA)
