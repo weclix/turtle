@@ -21,7 +21,7 @@ import math
 import configparser
 import pygit2
 import gi
-from turtlevcs import get_theme_colors, get_theme_color_by_index
+from turtlevcs.colors import get_theme_colors, get_theme_color_by_index
 from turtlevcs.turtle import PullAction
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
