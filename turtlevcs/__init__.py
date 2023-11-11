@@ -55,7 +55,8 @@ delta_status_map = {
 VERSION = "0.6"
 TURTLE_APP_ID = "de.philippun1.turtle"
 
-STATUS_WT_BITMAP = (pygit2.GIT_STATUS_WT_DELETED +
+STATUS_WT_BITMAP = (pygit2.GIT_STATUS_CONFLICTED +
+                    pygit2.GIT_STATUS_WT_DELETED +
                     pygit2.GIT_STATUS_WT_MODIFIED +
                     pygit2.GIT_STATUS_WT_NEW +
                     pygit2.GIT_STATUS_WT_RENAMED +

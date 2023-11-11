@@ -54,7 +54,10 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         self.scolled_window.set_child(self.listview)
 
         is_merge, _ = self.turtle.is_merge_in_progress()
-        if is_merge:
+        is_rebase, _ = self.turtle.is_rebase_in_progress()
+        if is_merge or is_rebase:
+            self.banner.set_title(
+                "This is a merge commit" if is_merge else "A rebase is in progress")
             self.banner.set_revealed(True)
 
         settings = turtlevcs.get_settings()

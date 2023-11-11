@@ -695,12 +695,27 @@ class Turtle():
          if so also return the merge_head """
         merge_path = self.repo.path + "MERGE_HEAD"
         try:
-            merge_file = open(merge_path, "r")
+            merge_file = open(merge_path, "r", encoding="utf8")
             if merge_file is not None:
                 merge_head = merge_file.readline().strip()
                 is_merge = len(merge_head) > 0
 
                 return is_merge, merge_head
+        except Exception as _ex:
+            pass
+        return False, None
+
+    def is_rebase_in_progress(self):
+        """ check if a merge is currently in progress
+         if so also return the merge_head """
+        rebase_path = self.repo.path + "REBASE_HEAD"
+        try:
+            rebase_file = open(rebase_path, "r", encoding="utf8")
+            if rebase_file is not None:
+                rebase_head = rebase_file.readline().strip()
+                is_rebase = len(rebase_head) > 0
+
+                return is_rebase, rebase_head
         except Exception as _ex:
             pass
         return False, None

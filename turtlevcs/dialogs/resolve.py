@@ -139,13 +139,17 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
         self.selection_model.set_model(self.model)
 
         is_merge, merge_head = self.turtle.is_merge_in_progress()
+        is_rebase, rebase_head = self.turtle.is_rebase_in_progress()
 
         if is_merge:
             self.merge_info_row.set_title("Currently merging")
             self.merge_info_row.set_subtitle(f"{merge_head} into HEAD")
+        elif is_rebase:
+            self.merge_info_row.set_title("Currently rebasing")
+            self.merge_info_row.set_subtitle(f"Rebase HEAD: {rebase_head}")
         else:
-            self.merge_info_row.set_title("Not merging")
-            self.merge_info_row.set_subtitle("Currently no merge in progress")
+            self.merge_info_row.set_title("Not merging or rebasing")
+            self.merge_info_row.set_subtitle("Currently no merge or rebase in progress")
 
         conflicts = self.turtle.get_conflicts()
         for base, theirs, ours in conflicts:
