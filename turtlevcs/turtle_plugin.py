@@ -418,7 +418,7 @@ class TurtleStatusChecker:
     def __check_specific_folder(self, repo_status, current_folder, ignored_folders):
         status = pygit2.GIT_STATUS_CURRENT
 
-        if len(repo_status) > 0:
+        if len(repo_status) > 0 or len(ignored_folders) > 0:
             if current_folder in repo_status:
                 if repo_status[current_folder] == pygit2.GIT_STATUS_IGNORED:
                     # folder is ignored, we can return at once
@@ -456,7 +456,9 @@ class TurtleStatusChecker:
                                 current_path_relative
                                 .endswith(ignored_folder) for ignored_folder in ignored_folders):
                                 for file in files:
-                                    files_in_folder.append(current_path_relative + file)
+                                    full_file = current_path_relative + file
+                                    if full_file not in ignored_folders:
+                                        files_in_folder.append(current_path_relative + file)
                             else:
                                 # ignore all subdirectories if current_path is ignored
                                 subdirs.clear()
