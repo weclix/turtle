@@ -57,6 +57,7 @@
             <signal name="setup" handler="_column_status_setup_handler" />
             <signal name="teardown" handler="_column_status_teardown_handler" />
             <signal name="bind" handler="_column_status_bind_handler" />
+            <signal name="unbind" handler="_column_status_unbind_handler" />
           </object>
         </property>
       </object>

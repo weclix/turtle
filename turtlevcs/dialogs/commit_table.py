@@ -472,28 +472,36 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
 
     @Gtk.Template.Callback()
     def _column_status_setup_handler(self, _factory, listitem):
-        label = Gtk.Label()
-        listitem.set_child(label)
-
-    @Gtk.Template.Callback()
-    def _column_status_bind_handler(self, _factory, listitem):
-        item = listitem.get_item()
-        label = listitem.get_child()
-
-        if isinstance(item, CommitListModelEntry):
-            status_map = turtlevcs.status_map
-            if self.model.is_diff_model and item.hex:
-                status_map = turtlevcs.delta_status_map
-
-            if item.status in status_map:
-                label.set_label(status_map[item.status])
-            else:
-                # if multiple status bits are set, chose the first one TODO show all
-                for key, status in status_map.items():
-                    if key > 0 and item.status & key:
-                        label.set_label(status)
-                        break
+        box = Gtk.Box()
+        box.set_halign(Gtk.Align.CENTER)
+        listitem.set_child(box)
 
     @Gtk.Template.Callback()
     def _column_status_teardown_handler(self, _factory, listitem):
         listitem.set_child(None)
+
+    @Gtk.Template.Callback()
+    def _column_status_bind_handler(self, _factory, listitem):
+        item = listitem.get_item()
+        box = listitem.get_child()
+
+        if isinstance(item, CommitListModelEntry):
+            status_map = turtlevcs.status_icon_map
+            if self.model.is_diff_model and item.hex:
+                status_map = turtlevcs.delta_status_icon_map
+
+            if item.status in status_map:
+                box.append(Gtk.Image.new_from_icon_name(status_map[item.status]))
+            else:
+                # if multiple status bits are set, chose the first one TODO show all
+                for key, status in status_map.items():
+                    if key > 0 and item.status & key:
+                        box.append(Gtk.Image.new_from_icon_name(status))
+
+    @Gtk.Template.Callback()
+    def _column_status_unbind_handler(self, _factory, listitem):
+        box = listitem.get_child()
+        child = box.get_first_child()
+        while child is not None:
+            box.remove(child)
+            child = box.get_first_child()
