@@ -143,3 +143,8 @@ class PushTable(Gtk.ColumnView):
     @Gtk.Template.Callback()
     def _column_teardown_handler(self, _factory, listitem):
         listitem.set_child(None)
+
+    @Gtk.Template.Callback()
+    def _column_unbind_handler(self, _factory, listitem):
+        label = listitem.get_child()
+        label.set_label("")

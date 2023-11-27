@@ -93,6 +93,7 @@
                                 <signal name="setup" handler="_column_hash_setup_handler" />
                                 <signal name="teardown" handler="_column_teardown_handler" />
                                 <signal name="bind" handler="_column_hash_bind_handler" />
+                                <signal name="unbind" handler="_column_unbind_handler" />
                               </object>
                             </property>
                           </object>
@@ -120,6 +121,7 @@
                                 <signal name="setup" handler="_column_author_setup_handler" />
                                 <signal name="teardown" handler="_column_teardown_handler" />
                                 <signal name="bind" handler="_column_author_bind_handler" />
+                                <signal name="unbind" handler="_column_unbind_handler" />
                               </object>
                             </property>
                           </object>
@@ -132,6 +134,7 @@
                                 <signal name="setup" handler="_column_date_setup_handler" />
                                 <signal name="teardown" handler="_column_teardown_handler" />
                                 <signal name="bind" handler="_column_date_bind_handler" />
+                                <signal name="unbind" handler="_column_unbind_handler" />
                               </object>
                             </property>
                           </object>

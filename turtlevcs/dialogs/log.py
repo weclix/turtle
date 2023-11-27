@@ -848,6 +848,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     def _column_teardown_handler(self, _factory, listitem):
         listitem.set_child(None)
 
+    @Gtk.Template.Callback()
+    def _column_unbind_handler(self, _factory, listitem):
+        label = listitem.get_child()
+        if isinstance(label, Gtk.Label):
+            label.set_label("")
+
 
 if __name__ == "__main__":
     TurtleApp(LogWindow).run()
