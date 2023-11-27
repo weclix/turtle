@@ -21,35 +21,35 @@ import subprocess
 import pygit2
 from gi.repository import Gio
 
-status_map = {
-    pygit2.GIT_STATUS_CURRENT: "current",
-    pygit2.GIT_STATUS_INDEX_NEW: "new",
-    pygit2.GIT_STATUS_INDEX_MODIFIED: "modified",
-    pygit2.GIT_STATUS_INDEX_DELETED: "deleted",
-    pygit2.GIT_STATUS_INDEX_RENAMED: "renamed",
-    pygit2.GIT_STATUS_INDEX_TYPECHANGE: "typechange",
-    pygit2.GIT_STATUS_WT_NEW: "new",
-    pygit2.GIT_STATUS_WT_MODIFIED: "modified",
-    pygit2.GIT_STATUS_WT_DELETED: "deleted",
-    pygit2.GIT_STATUS_WT_TYPECHANGE: "typechange",
-    pygit2.GIT_STATUS_WT_RENAMED: "renamed",
-    pygit2.GIT_STATUS_WT_UNREADABLE: "unreadable",
-    pygit2.GIT_STATUS_IGNORED: "ignored",
-    pygit2.GIT_STATUS_CONFLICTED: "conflicted",
+status_icon_map = {
+    pygit2.GIT_STATUS_CURRENT: "emblem-default",
+    pygit2.GIT_STATUS_INDEX_NEW: "emblem-new",
+    pygit2.GIT_STATUS_INDEX_MODIFIED: "emblem-important",
+    pygit2.GIT_STATUS_INDEX_DELETED: "edit-delete",
+    pygit2.GIT_STATUS_INDEX_RENAMED: "emblem-symbolic-link",
+    pygit2.GIT_STATUS_INDEX_TYPECHANGE: "dialog-question",
+    pygit2.GIT_STATUS_WT_NEW: "dialog-question",
+    pygit2.GIT_STATUS_WT_MODIFIED: "emblem-important",
+    pygit2.GIT_STATUS_WT_DELETED: "edit-delete",
+    pygit2.GIT_STATUS_WT_TYPECHANGE: "dialog-question",
+    pygit2.GIT_STATUS_WT_RENAMED: "emblem-symbolic-link",
+    pygit2.GIT_STATUS_WT_UNREADABLE: "emblem-readonly",
+    pygit2.GIT_STATUS_IGNORED: "emblem-dropbox-selsync",
+    pygit2.GIT_STATUS_CONFLICTED: "software-update-urgent",
 }
 
-delta_status_map = {
-    pygit2.GIT_DELTA_ADDED: "added",
-    pygit2.GIT_DELTA_CONFLICTED: "conflicted",
-    pygit2.GIT_DELTA_COPIED: "copied",
-    pygit2.GIT_DELTA_DELETED: "deleted",
-    pygit2.GIT_DELTA_IGNORED: "ignored",
-    pygit2.GIT_DELTA_MODIFIED: "modified",
-    pygit2.GIT_DELTA_RENAMED: "renamed",
-    pygit2.GIT_DELTA_TYPECHANGE: "typechange",
-    pygit2.GIT_DELTA_UNMODIFIED: "unmodified",
-    pygit2.GIT_DELTA_UNREADABLE: "unreadable",
-    pygit2.GIT_DELTA_UNTRACKED: "untracked",
+delta_status_icon_map = {
+    pygit2.GIT_DELTA_ADDED: "emblem-new",
+    pygit2.GIT_DELTA_CONFLICTED: "software-update-urgent",
+    pygit2.GIT_DELTA_COPIED: "emblem-symbolic-link",
+    pygit2.GIT_DELTA_DELETED: "edit-delete",
+    pygit2.GIT_DELTA_IGNORED: "emblem-dropbox-selsync",
+    pygit2.GIT_DELTA_MODIFIED: "emblem-important",
+    pygit2.GIT_DELTA_RENAMED: "emblem-dropbox-selsync",
+    pygit2.GIT_DELTA_TYPECHANGE: "dialog-question",
+    pygit2.GIT_DELTA_UNMODIFIED: "emblem-default",
+    pygit2.GIT_DELTA_UNREADABLE: "emblem-readonly",
+    pygit2.GIT_DELTA_UNTRACKED: "dialog-question",
 }
 
 VERSION = "0.6"

@@ -330,39 +330,13 @@ class TurtlePlugin:
         return False
 
     def _set_emblem_for_status(self, file, status):
-        match status:
-            case pygit2.GIT_STATUS_CURRENT:
-                file.add_emblem("emblem-default")
-            case pygit2.GIT_STATUS_INDEX_NEW:
-                file.add_emblem("emblem-new")
-            case pygit2.GIT_STATUS_INDEX_MODIFIED:
-                file.add_emblem("emblem-new")
-            case pygit2.GIT_STATUS_INDEX_DELETED:
-                file.add_emblem("emblem-new")
-            case pygit2.GIT_STATUS_INDEX_RENAMED:
-                file.add_emblem("emblem-new")
-            case pygit2.GIT_STATUS_INDEX_TYPECHANGE:
-                file.add_emblem("emblem-new")
-            case pygit2.GIT_STATUS_WT_NEW:
-                file.add_emblem("dialog-question")
-            case pygit2.GIT_STATUS_WT_MODIFIED:
-                file.add_emblem("emblem-important")
-            case pygit2.GIT_STATUS_WT_DELETED:
-                file.add_emblem("dialog-question")
-            case pygit2.GIT_STATUS_WT_TYPECHANGE:
-                file.add_emblem("dialog-question")
-            case pygit2.GIT_STATUS_WT_RENAMED:
-                file.add_emblem("emblem-symbolic-link")
-            case pygit2.GIT_STATUS_WT_UNREADABLE:
-                file.add_emblem("emblem-readonly")
-            case pygit2.GIT_STATUS_IGNORED:
-                file.add_emblem("emblem-dropbox-selsync")
-            case pygit2.GIT_STATUS_CONFLICTED:
-                file.add_emblem("software-update-urgent")
-            case _:
-                # special case if file has WT and INDEX status
-                if status != pygit2.GIT_STATUS_CURRENT:
-                    file.add_emblem("emblem-important")
+        try:
+            emblem = turtlevcs.status_icon_map[status]
+        except Exception as _ex:
+            # special case if file has WT and INDEX status
+            emblem = "emblem-important"
+
+        file.add_emblem(emblem)
 
     def __create_menu_item_name(self, name, additional=""):
         item_name = "TurtleMenuProvider::"
