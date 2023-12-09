@@ -43,31 +43,32 @@ class RevertFileDialog(Question, DialogBase):
         self.set_body(f"Do you want to {'delete' if wt_new else 'revert'} '{file}'?")
 
     def _on_response(self, _widget, response):
-        try:
-            file = self.turtle.get_relative_file_path(path)
-            self.turtle.revert(file)
+        if response == "yes":
+            try:
+                file = self.turtle.get_relative_file_path(self.path)
+                self.turtle.revert(file)
 
-            title = "Reverted"
-            message = f"File '{file}' reverted"
-        except Exception as ex:
-            title = "Revert Failed"
-            message = f"Revert of file '{file}' has failed: {str(ex)}"
+                title = "Reverted"
+                message = f"File '{file}' reverted"
+            except Exception as ex:
+                title = "Revert Failed"
+                message = f"Revert of file '{file}' has failed: {str(ex)}"
 
-        notification = Notification(message, title)
-        self.show_new_window(notification)
+            notification = Notification(message, title)
+            self.show_new_window(notification)
 
 
 if __name__ == "__main__":
     args = sys.argv
-    is_file = False
+    IS_FILE = False
 
     if len(args) > 1:
-        path = args[1]
-        if os.path.isfile(path):
-            is_file = True
+        _path = args[1]
+        if os.path.isfile(_path):
+            IS_FILE = True
 
     # we can just reuse the AddWindow, which also supports reverting
-    if is_file:
+    if IS_FILE:
         TurtleApp(RevertFileDialog).run()
     else:
         TurtleApp(AddWindow, parameter=True).run()
