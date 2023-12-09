@@ -103,7 +103,7 @@ class PushTable(Gtk.ColumnView):
             self.column_date.set_visible(True)
             self.column_hash.set_visible(True)
 
-        return branch_name and remote_name and self.model.get_n_items()
+        return branch_name and remote_name
 
     @Gtk.Template.Callback()
     def _column_date_setup_handler(self, _factory, listitem):
