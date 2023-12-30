@@ -16,10 +16,11 @@
             <child>
               <object class="GtkButton" id="button_theirs">
                 <property name="valign">center</property>
+                <property name="tooltip-text">Compare to base</property>
                 <signal name="clicked" handler="_show_file_button_clicked" />
                 <child>
                   <object class="GtkImage">
-                    <property name="icon-name">document-edit-symbolic</property>
+                    <property name="icon-name">view-dual-symbolic</property>
                   </object>
                 </child>
               </object>
@@ -33,10 +34,11 @@
             <child>
               <object class="GtkButton" id="button_ours">
                 <property name="valign">center</property>
+                <property name="tooltip-text">Compare to base</property>
                 <signal name="clicked" handler="_show_file_button_clicked" />
                 <child>
                   <object class="GtkImage">
-                    <property name="icon-name">document-edit-symbolic</property>
+                    <property name="icon-name">view-dual-symbolic</property>
                   </object>
                 </child>
               </object>
@@ -50,10 +52,23 @@
             <child>
               <object class="GtkButton" id="button_current">
                 <property name="valign">center</property>
+                <property name="tooltip-text">Show file in text editor</property>
                 <signal name="clicked" handler="_show_file_button_clicked" />
                 <child>
                   <object class="GtkImage">
                     <property name="icon-name">document-edit-symbolic</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="button_triple">
+                <property name="valign">center</property>
+                <property name="tooltip-text">Compare conflicts</property>
+                <signal name="clicked" handler="_show_file_button_clicked" />
+                <child>
+                  <object class="GtkImage">
+                    <property name="icon-name">view-dual-symbolic</property>
                   </object>
                 </child>
               </object>

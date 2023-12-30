@@ -32,16 +32,16 @@ from gi.repository import Gtk, Gio, GObject
 
 class ResolveListModelEntry(GObject.Object):
     """ an entry in the resolve model, which represents a single conflicted file """
-    base = False
-    theirs = None
+    base = None
     ours = None
+    theirs = None
     selected = False
 
-    def __init__(self, base, theirs, ours):
+    def __init__(self, base, ours, theirs):
         GObject.Object.__init__(self)
         self.base = base
-        self.theirs = theirs
         self.ours = ours
+        self.theirs = theirs
 
 
 class ResolveListModel(Gio.ListStore):
@@ -61,6 +61,7 @@ class ResolveMethodDialog(Adw.MessageDialog):
     button_theirs = Gtk.Template.Child()
     button_ours = Gtk.Template.Child()
     button_current = Gtk.Template.Child()
+    button_triple = Gtk.Template.Child()
 
     turtle = None
 
@@ -84,24 +85,34 @@ class ResolveMethodDialog(Adw.MessageDialog):
 
     @Gtk.Template.Callback()
     def _show_file_button_clicked(self, button):
-        file = None
-        filename = None
+        file1 = None
+        file2 = None
+        base_file = self.turtle.get_files_from_index(self.item.base, "base")
+        file_ours = self.turtle.get_files_from_index(self.item.ours, "ours")
+        file_theirs = self.turtle.get_files_from_index(self.item.theirs, "theirs")
+        filename_local = self.turtle.repo.workdir + self.item.base.path
+
         if button is self.button_ours:
-            file = self.turtle.get_files_from_index(self.item.ours, "ours")
-        if button is self.button_theirs:
-            file = self.turtle.get_files_from_index(self.item.theirs, "theirs")
-        if button is self.button_current:
-            filename = self.turtle.repo.workdir + self.item.base.path
+            subprocess = Subprocess(["meld", base_file.name, file_ours.name], self)
+            file1 = base_file
+            file2 = file_ours
+        elif button is self.button_theirs:
+            subprocess = Subprocess(["meld", base_file.name, file_theirs.name], self)
+            file1 = base_file
+            file2 = file_theirs
+        elif button is self.button_triple:
+            subprocess = Subprocess(
+                ["meld", file_ours.name, filename_local, file_theirs.name], self)
+            file1 = file_ours
+            file2 = file_theirs
+        else:
+            subprocess = Subprocess(["gnome-text-editor", filename_local], self)
 
-        if file is not None:
-            filename = file.name
+        # store temp file objects in dialog to keep them alive
+        subprocess.temp_file1 = file1
+        subprocess.temp_file2 = file2
 
-        if filename is not None:
-            subprocess = Subprocess(["gnome-text-editor", filename], self)
-            # store temp file objects in dialog to keep them alive
-            subprocess.temp_file1 = file
-
-            subprocess.present()
+        subprocess.present()
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/resolve.ui")
 class ResolveWindow(Adw.ApplicationWindow, DialogBase):
@@ -152,8 +163,8 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
             self.merge_info_row.set_subtitle("Currently no merge or rebase in progress")
 
         conflicts = self.turtle.get_conflicts()
-        for base, theirs, ours in conflicts:
-            self.model.append(ResolveListModelEntry(base, theirs, ours))
+        for base, ours, theirs in conflicts:
+            self.model.append(ResolveListModelEntry(base, ours, theirs))
 
         conflicted = len(conflicts) > 0
 
