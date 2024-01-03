@@ -16,16 +16,18 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
+from subprocess import check_output
 import gi
 import pygit2
 import turtlevcs
 from turtlevcs.dialogs import Notification
 from turtlevcs.turtle_app import TurtleApp
+from turtlevcs.turtle_plugin import TurtleServiceConnector
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio
+from gi.repository import Gtk, Gio, GLib
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/settings.ui")
@@ -49,6 +51,11 @@ class SettingsWindow(Adw.PreferencesWindow):
     dialogs_commit_ignored = Gtk.Template.Child()
     dialogs_stage_information = Gtk.Template.Child()
     debugging_full_trace = Gtk.Template.Child()
+    service_page = Gtk.Template.Child()
+    service_pids = Gtk.Template.Child()
+    start_service = Gtk.Template.Child()
+    stop_service = Gtk.Template.Child()
+    start_service_automatically = Gtk.Template.Child()
 
     open_dialog = None
 
@@ -82,6 +89,12 @@ class SettingsWindow(Adw.PreferencesWindow):
             window.set_visible(True)
 
         self._init_settings()
+
+        is_flatpak = os.getenv("container")
+        if is_flatpak:
+            self.remove(self.service_page)
+        else:
+            self._refresh_service_status()
 
     def _init_settings(self):
         if self.settings:
@@ -143,13 +156,19 @@ class SettingsWindow(Adw.PreferencesWindow):
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
 
+            # service
+            self.settings.bind("start-service-automatically",
+                               self.start_service_automatically,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
+
     def _on_dialogs_commit_selection_changed(self, widget, property):
         default_commit_selection = self.dialogs_commit_selection.get_selected()
         self.settings.set_enum("default-commit-selection", default_commit_selection)
 
 
     @Gtk.Template.Callback()
-    def _credential_type_changed_handler(self, widget):
+    def _credential_type_changed_handler(self, _widget):
         is_ssh = self.git_credential_ssh.get_active()
         self.git_ssh_key.set_sensitive(is_ssh)
         self.git_agent.set_sensitive(not is_ssh)
@@ -157,7 +176,7 @@ class SettingsWindow(Adw.PreferencesWindow):
         self.git_selected_credentials.set_subtitle("Selected credentials: " + ("ssh" if is_ssh else "user agent"))
 
     @Gtk.Template.Callback()
-    def _search_ssh_key(self, widget):
+    def _search_ssh_key(self, _widget):
         if not self.open_dialog:
             self.open_dialog = Gtk.FileChooserNative.new(
                 title="Choose an SSH private key",
@@ -173,6 +192,55 @@ class SettingsWindow(Adw.PreferencesWindow):
             path = dialog.get_file().get_path()
             if os.path.exists(path):
                 self.git_ssh_key.set_text(path)
+
+    @Gtk.Template.Callback()
+    def _refresh_service_status(self, _widget=None):
+        output = check_output(["ps", "x"]).decode("utf8")
+        processes = output.split("\n")
+
+        pids = []
+
+        for process in processes:
+            if "turtle_service.py" in process:
+                values = process.strip().split(" ", 1)
+                pid = values[0]
+                pids.append(pid)
+
+        if len(pids) > 0:
+            self.service_pids.set_label(", ".join(pids))
+        else:
+            self.service_pids.set_label("(unavailable)")
+
+        try:
+            is_runnig = True
+            turtle_service = TurtleServiceConnector()
+            current_pid = turtle_service.get_pid()
+        except Exception as _ex:
+            is_runnig = False
+
+        self.start_service.set_sensitive(not is_runnig)
+        self.stop_service.set_sensitive(is_runnig)
+
+    @Gtk.Template.Callback()
+    def _start_service(self, _widget):
+        try:
+            turtle_service = TurtleServiceConnector()
+            turtle_service.restart_service()
+        except Exception as _ex:
+            pass
+        finally:
+            GLib.timeout_add(200, self._refresh_service_status)
+
+    @Gtk.Template.Callback()
+    def _stop_service(self, _widget):
+        try:
+            turtle_service = TurtleServiceConnector()
+            turtle_service.shutdown()
+        except Exception as _ex:
+            pass
+        finally:
+            GLib.timeout_add(200, self._refresh_service_status)
+
 
 if __name__ == "__main__":
     TurtleApp(SettingsWindow).run()

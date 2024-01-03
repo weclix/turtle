@@ -44,7 +44,8 @@ class TurtlePlugin(TurtleServiceConnector):
 
         self._get_bus()
 
-        self._restart_service()
+        if self.settings.get_boolean("start-service-automatically"):
+            self.restart_service()
 
     def _open_turtle(self, module, path):
         os.system("turtle_cli '" + module + "' '" + path + "' &")
@@ -286,7 +287,8 @@ class TurtlePlugin(TurtleServiceConnector):
         self._status_for_path_from_service(
             path,
             self._check_folder_async_finished,
-            self._check_folder_async_error)
+            self._check_folder_async_error,
+            self.settings.get_boolean("start-service-automatically"))
 
     def _check_folder_async_finished(self, status):
         try:
