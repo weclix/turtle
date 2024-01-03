@@ -16,15 +16,14 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-import sys
-import subprocess
 import time
-from pathlib import Path
 import pygit2
-from gi.repository import GLib, Gio
+from gi.repository import Gio
 import turtlevcs
+from turtlevcs.turtle_service import TurtleServiceConnector
 
-class TurtlePlugin:
+
+class TurtlePlugin(TurtleServiceConnector):
     """ turtle plugin """
 
     repo = None
@@ -35,13 +34,17 @@ class TurtlePlugin:
     menu_creator = None
     info_provider_update_complete_invoke = None
 
-    timers = {}
+    current_data = None
 
     def __init__(self, menu_item_creator, menu_creator, info_provider_update_complete_invoke):
         self.settings = turtlevcs.get_settings()
         self.menu_item_creator = menu_item_creator
         self.menu_creator = menu_creator
         self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
+
+        self._get_bus()
+
+        self._restart_service()
 
     def _open_turtle(self, module, path):
         os.system("turtle_cli '" + module + "' '" + path + "' &")
@@ -120,7 +123,7 @@ class TurtlePlugin:
             submenu.append_item(add)
 
             if is_file:
-                # for files we check if we can actually revert of (un)stage
+                # for files we check if we can actually revert or (un)stage
                 status = self.repo.status()
                 file = path.removeprefix(self.repo.workdir)
                 if file in status:
@@ -260,21 +263,10 @@ class TurtlePlugin:
                     self._set_emblem_for_status(file, status)
                     return True
                 else:
-                    # calculate folder emblem recursively in a thread
+                    # calculate folder emblem recursively in a separate process
                     self.file = file
                     # print(f"starting process:\t{time.time()}")
-                    process = subprocess.Popen(["python", __file__, path], stdout=subprocess.PIPE)
-
-                    timer = GLib.timeout_add(
-                        20,
-                        self._check_folder_async,
-                        provider,
-                        handle,
-                        closure,
-                        process)
-
-                    # print(f"adding {timer}")
-                    self.timers[handle] = timer, process
+                    self._check_folder_async(path, provider, handle, closure)
                     return False
             except Exception:
                 pass
@@ -285,49 +277,43 @@ class TurtlePlugin:
 
     def cancel_update(self, provider, handle):
         """ cancel_update from Nautilus.InfoProvider """
+        # print(f"cancel {handle}")
+        self.current_data = None
+
+    def _check_folder_async(self, path, provider, handle, closure):
+        self.current_data = handle, provider, closure
+
+        self._status_for_path_from_service(
+            path,
+            self._check_folder_async_finished,
+            self._check_folder_async_error)
+
+    def _check_folder_async_finished(self, status):
         try:
-            if handle in self.timers:
-                timer, process = self.timers[handle]
-                # print(f"cancel {timer}")
-                GLib.source_remove(timer)
-                process.terminate()
-                del self.timers[handle]
-        except Exception:
-            pass
-
-    def _check_folder_async(self, provider, handle, closure, process):
-        result = True
-
-        try:
-            if process.poll() is None:
-                return True
-
             # print(f"process finished:\t{time.time()}")
-            out, _ = process.communicate()
 
-            status = int(out.strip())
+            status = int(status)
 
             self._set_emblem_for_status(self.file, status)
-        except Exception:
-            pass
 
-        self.info_provider_update_complete_invoke(
-            closure,
-            provider,
-            handle,
-            result
-        )
+            handle, provider, closure = self.current_data
+            self.info_provider_update_complete_invoke(
+                closure,
+                provider,
+                handle,
+                True
+            )
+        except Exception as _ex:
+            pass
 
         try:
             if handle in self.timers:
-                timer, _ = self.timers[handle]
-                # print(f"removing {timer}")
-                GLib.source_remove(timer)
                 del self.timers[handle]
         except Exception:
             pass
 
-        return False
+    def _check_folder_async_error(self, error):
+        print(f"check folder async error: {error}")
 
     def _set_emblem_for_status(self, file, status):
         try:
@@ -346,119 +332,3 @@ class TurtlePlugin:
         item_name += name
 
         return item_name
-
-
-class TurtleStatusChecker:
-    """ turtle status checker """
-
-    path = None
-    repo = None
-
-    def __init__(self, path):
-        self.path = path
-        self.repo = pygit2.Repository(path)
-
-    def check_folder(self):
-        """ check status of folder """
-        status = pygit2.GIT_STATUS_CURRENT
-        try:
-            current_folder = self.repo.workdir
-            new_repo_status = {}
-            ignored_folders = []
-
-            if Path(self.path) == Path(self.repo.workdir):
-                new_repo_status = self.repo.status(ignored=True)
-            else:
-                current_folder = str(Path(self.path).relative_to(self.repo.workdir)) + "/"
-                repo_status = self.repo.status(ignored=True)
-
-                for key, value in repo_status.items():
-                    if value == pygit2.GIT_STATUS_IGNORED:
-                        if current_folder.startswith(key):
-                            # folder is ignored so we can return value already
-                            return pygit2.GIT_STATUS_IGNORED
-                        else:
-                            ignored_folders.append(key)
-                    elif key.startswith(current_folder):
-                        # item is in current folder
-                        new_repo_status[key] = value
-
-            status = self.__check_specific_folder(new_repo_status, current_folder, ignored_folders)
-        except Exception as _ex:
-            pass
-
-        return status
-
-    def __check_specific_folder(self, repo_status, current_folder, ignored_folders):
-        status = pygit2.GIT_STATUS_CURRENT
-
-        if len(repo_status) > 0 or len(ignored_folders) > 0:
-            if current_folder in repo_status:
-                if repo_status[current_folder] == pygit2.GIT_STATUS_IGNORED:
-                    # folder is ignored, we can return at once
-                    return pygit2.GIT_STATUS_IGNORED
-
-            status_modified = [
-                pygit2.GIT_STATUS_CONFLICTED,
-                pygit2.GIT_STATUS_WT_TYPECHANGE,
-                pygit2.GIT_STATUS_WT_MODIFIED,
-                # we treat index changed status as regular wt changed status inside a folder
-                pygit2.GIT_STATUS_INDEX_TYPECHANGE,
-                pygit2.GIT_STATUS_INDEX_MODIFIED,
-            ]
-
-            try:
-                values = repo_status.values()
-                if any(status in status_modified for status in values):
-                    status = pygit2.GIT_STATUS_WT_MODIFIED
-                else:
-                    wt_new_files = 0
-                    index_new_files = 0
-                    has_ignored_files = False
-                    if pygit2.GIT_STATUS_WT_NEW in values:
-                        wt_new_files = sum(i == pygit2.GIT_STATUS_WT_NEW for i in values)
-                    if pygit2.GIT_STATUS_INDEX_NEW in values:
-                        index_new_files = sum(i == pygit2.GIT_STATUS_INDEX_NEW for i in values)
-
-                    if wt_new_files > 0 or index_new_files > 0 or len(ignored_folders) > 0:
-                        files_in_folder = []
-                        for current_path, subdirs, files in os.walk(self.path):
-                            # do not consider ignored folders
-                            current_path_relative = str(Path(current_path)
-                                                        .relative_to(self.repo.workdir)) + "/"
-                            if current_path_relative not in ignored_folders and not any(
-                                current_path_relative
-                                .endswith(ignored_folder) for ignored_folder in ignored_folders):
-                                for file in files:
-                                    full_file = current_path_relative + file
-                                    if full_file not in ignored_folders:
-                                        files_in_folder.append(current_path_relative + file)
-                            else:
-                                # ignore all subdirectories if current_path is ignored
-                                subdirs.clear()
-                                has_ignored_files = True
-
-                        # only set new / ignored status if there are no other files in the folder
-                        if wt_new_files + index_new_files == len(files_in_folder):
-                            if index_new_files > 0:
-                                status = pygit2.GIT_STATUS_INDEX_NEW
-                            elif wt_new_files > 0:
-                                status = pygit2.GIT_STATUS_WT_NEW
-                            elif has_ignored_files:
-                                status = pygit2.GIT_STATUS_IGNORED
-            except Exception as _ex:
-                pass
-        else:
-            content = os.listdir(current_folder)
-            if len(content) == 0:
-                status = pygit2.GIT_STATUS_INDEX_NEW
-
-        return status
-
-if __name__ == "__main__":
-    # print(f"process started:\t{time.time()}")
-    if len(sys.argv) > 1:
-        checker = TurtleStatusChecker(sys.argv[1])
-        final_status = checker.check_folder()
-
-        print(final_status)
