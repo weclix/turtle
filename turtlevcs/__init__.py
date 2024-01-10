@@ -129,8 +129,10 @@ def get_keypair():
 
 def get_settings():
     """ get the gio settings object """
-    schemas = Gio.Settings.list_schemas()
-    if TURTLE_APP_ID in schemas:
-        return Gio.Settings(schema_id=TURTLE_APP_ID)
+    source = Gio.SettingsSchemaSource.get_default()
+    schema = source.lookup(TURTLE_APP_ID, True)
+    if schema is not None:
+        settings = Gio.Settings(schema_id=TURTLE_APP_ID)
+        return settings
 
     return None
