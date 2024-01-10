@@ -162,7 +162,7 @@ class Subprocess(Progress):
     temp_file1 = None
     temp_file2 = None
 
-    def __init__(self, process_args, start_automatically=True, parent=None):
+    def __init__(self, process_args, parent=None, start_automatically=True):
         Progress.__init__(self, "", None, parent=parent, start_automatically=False)
 
         self.process_args = process_args
