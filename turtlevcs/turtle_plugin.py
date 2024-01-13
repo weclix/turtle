@@ -232,15 +232,18 @@ class TurtlePlugin(TurtleServiceConnector):
         file = files[0]
         try:
             path = file.get_location().get_path()
-            try:
-                is_file = file.get_file_type() == Gio.FileType.REGULAR
-            except Exception as _ex:
-                # TODO fallback for thunar
-                is_file = not file.is_directory()
-            self.repo = pygit2.Repository(path)
-            menu_entries = self.__create_menu_entries(path, additional, is_file, files)
-            submenu = self.__create_submenu(path, additional, is_file)
-            menu_items = menu_entries + [submenu]
+            uri = file.get_uri()
+            # only use local files for now
+            if uri.startswith("file://"):
+                try:
+                    is_file = file.get_file_type() == Gio.FileType.REGULAR
+                except Exception as _ex:
+                    # TODO fallback for thunar
+                    is_file = not file.is_directory()
+                self.repo = pygit2.Repository(path)
+                menu_entries = self.__create_menu_entries(path, additional, is_file, files)
+                submenu = self.__create_submenu(path, additional, is_file)
+                menu_items = menu_entries + [submenu]
         except Exception as _ex:
             if self.settings.get_boolean("enable-everywhere"):
                 submenu = self.__create_submenu(path, additional, non_repo=True)
@@ -254,23 +257,26 @@ class TurtlePlugin(TurtleServiceConnector):
             return True
 
         try:
-            path = file.get_location().get_path()
-            self.repo = pygit2.Repository(path)
+            uri = file.get_uri()
+            # only use local files for now
+            if uri.startswith("file://"):
+                path = file.get_location().get_path()
+                self.repo = pygit2.Repository(path)
 
-            try:
-                if os.path.isfile(path):
-                    file_path = path.removeprefix(self.repo.workdir)
-                    status = self.repo.status_file(file_path)
-                    self._set_emblem_for_status(file, status)
-                    return True
-                else:
-                    # calculate folder emblem recursively in a separate process
-                    self.file = file
-                    # print(f"starting process:\t{time.time()}")
-                    self._check_folder_async(path, provider, handle, closure)
-                    return False
-            except Exception:
-                pass
+                try:
+                    if os.path.isfile(path):
+                        file_path = path.removeprefix(self.repo.workdir)
+                        status = self.repo.status_file(file_path)
+                        self._set_emblem_for_status(file, status)
+                        return True
+                    else:
+                        # calculate folder emblem recursively in a separate process
+                        self.file = file
+                        # print(f"starting process:\t{time.time()}")
+                        self._check_folder_async(path, provider, handle, closure)
+                        return False
+                except Exception:
+                    pass
         except Exception:
             pass
 
