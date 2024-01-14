@@ -220,6 +220,7 @@ elif arguments.subparser == "uninstall":
     _remove(usr_bin / TURTLE_CLI)
     _remove(usr_share_applications / DESKTOP)
     _remove(plugin_path / plugin_file_name)
+    _remove(plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
     if selected_plugin == NAUTILUS:
         _remove(plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
