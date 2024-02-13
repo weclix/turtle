@@ -135,7 +135,7 @@ class DialogBase(TurtleBase):
         action.connect("activate", callback)
         self.add_action(action)
 
-    def _fill_branch_data(self):
+    def _fill_branch_data(self, prefer_origin=False):
         current_remote, current_branch, local_branches, remotes = self.turtle.get_push_info()
 
         if not self.updating_model_from_signal:
@@ -161,15 +161,22 @@ class DialogBase(TurtleBase):
             if current:
                 index = self.upstream.get_selected()
             else:
+                # only update model on first call
                 while self.upstream_model.get_n_items() > 0:
                     self.upstream_model.remove(0)
+
+                index_origin = 0
                 for remote in remotes:
+                    if current_remote is None:
+                        if prefer_origin and remote.name == "origin":
+                            index_origin = i
                     if remote.name == current_remote:
                         index = i
+
                     self.upstream_model.append(remote.name)
                     i += 1
 
-            self.upstream.set_selected(index)
+            self.upstream.set_selected(index_origin if current_remote is None else index)
 
     def _get_selected_branch_and_upstream_names(self):
         try:
