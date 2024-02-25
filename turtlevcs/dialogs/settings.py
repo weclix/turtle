@@ -22,7 +22,10 @@ import pygit2
 import turtlevcs
 from turtlevcs.dialogs import Notification
 from turtlevcs.turtle_app import TurtleApp
-from turtlevcs.turtle_plugin import TurtleServiceConnector
+try:
+    from turtlevcs.turtle_plugin import TurtleServiceConnector
+except ImportError:
+    pass # not available in flatpak
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
