@@ -38,9 +38,5 @@ dist = setup(
             "dialogs/ui/*.ui",
             "dialogs/ui/dialogs/*.ui"
         ]
-    },
-    scripts=
-    [
-        "turtle_cli"
-    ]
+    }
 )
