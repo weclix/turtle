@@ -97,7 +97,7 @@ def launch_dialog(module, args):
     if os.path.exists(path):
         if "PYTHON" in list(os.environ.keys()):
             executable = os.environ["PYTHON"]
-        subprocess.run([executable, path] + args, cwd=basedir, check=False)
+        subprocess.run([executable, path] + args, cwd=os.getcwd(), check=False)
 
     else:
         path = os.path.join(basedir, "turtlevcs", "dialogs", "__init__.py")
