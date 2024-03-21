@@ -137,7 +137,6 @@ class CommitListModel(GObject.Object, Gio.ListModel):
 
         if self.is_diff_model:
             self.items.append(item)
-            # self.items_changed(n_old, 0, 1)
         else:
             if item.is_staged:
                 if len(self.staged_items) == 0:
@@ -148,7 +147,8 @@ class CommitListModel(GObject.Object, Gio.ListModel):
                     self.items.append(CommitListModelEntryBase("Working Tree"))
                 self.items.append(item)
 
-        self.items_changed(0, n_old, self.do_get_n_items())
+        n_new = self.do_get_n_items()
+        self.items_changed(n_old, 0, n_new - n_old)
 
     def clear(self):
         """ remove all items """
