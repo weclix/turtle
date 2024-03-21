@@ -18,6 +18,8 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import sys
 import subprocess
+import argparse
+import textwrap
 import pygit2
 from gi.repository import Gio
 
@@ -136,3 +138,56 @@ def get_settings():
         return settings
 
     return None
+
+def create_parser(program, description):
+    """ create a parser for the command line """
+    modules = {
+        "about": "Display information about Turtle",
+        "add": "Add file(s) to the index",
+        "checkout": "Checkout a branch or commit",
+        "clone": "Clone a repository into a new directory",
+        "commit": "Commit changes to the repository",
+        "create_branch": "Create a branch",
+        "create_tag": "Create a tag",
+        "diff": "Show changes between commits",
+        "diff_file": "Show current changes of a file",
+        "init": "Create an empty repository",
+        "log": "Show commit logs",
+        "pull": "Pull the current branch",
+        "push": "Push a branch",
+        "references": "Show references",
+        "remotes": "Manage remotes",
+        "resolve": "Resolve conflicts in the working tree",
+        "revert": "Revert changed files in the working tree",
+        "settings": "Show and modify settings",
+        "stage": "Stage a file",
+        "submodules": "Initialize, update or inspect submodules",
+        "sync": "Pull, push or fetch changes from or to a remote repository",
+        "unstage": "Unstage a file",
+        "update": "Update a branch",
+    }
+    parser = argparse.ArgumentParser(
+        prog=program,
+        description=textwrap.indent(
+            textwrap.dedent(
+                f"""
+                Turtle {description}
+                """
+            ).strip(),
+            "    "
+        ),
+        formatter_class=argparse.RawTextHelpFormatter
+    )
+    parser.add_argument(
+        "module",
+        choices=modules.keys(),
+        help="\n".join([f"{k}:\t{v}".expandtabs(16) for k, v in modules.items()]).strip(),
+    )
+
+    parser.add_argument(
+        "args",
+        nargs=argparse.REMAINDER,
+        help="arguments for the module (path, etc.)"
+    )
+
+    return parser
