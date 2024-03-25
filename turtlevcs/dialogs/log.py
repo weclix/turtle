@@ -318,8 +318,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
 
     def _checkout_commit_from_popover(self, _widget, data):
         name = data.get_string()
-        self.turtle.checkout(name=name)
-        GLib.idle_add(self.__refresh)
+        try:
+            self.turtle.checkout(name=name)
+            GLib.idle_add(self.__refresh)
+        except Exception as ex:
+            notification = Notification(str(ex), parent=self)
+            notification.set_visible(True)
 
     def _merge_branch_from_popover(self, _widget, data):
         # TODO implement merge from log
