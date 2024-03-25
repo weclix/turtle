@@ -71,8 +71,9 @@ class ResolveMethodDialog(Adw.MessageDialog):
         Adw.MessageDialog.__init__(self, transient_for=parent)
         self.turtle = turtle
         self.item = item
+        name = item.base.path if item.base else item.ours.path
 
-        self.set_body(f"Choose how to resolve '{item.base.path}'.")
+        self.set_body(f"Choose how to resolve '{name}'.")
 
         self.entry_theirs.set_subtitle(item.theirs.hex)
         self.entry_ours.set_subtitle(item.ours.hex)
@@ -87,10 +88,11 @@ class ResolveMethodDialog(Adw.MessageDialog):
     def _show_file_button_clicked(self, button):
         file1 = None
         file2 = None
+        name = self.item.base.path if self.item.base else self.item.ours.path
         base_file = self.turtle.get_files_from_index(self.item.base, "base")
         file_ours = self.turtle.get_files_from_index(self.item.ours, "ours")
         file_theirs = self.turtle.get_files_from_index(self.item.theirs, "theirs")
-        filename_local = self.turtle.repo.workdir + self.item.base.path
+        filename_local = self.turtle.repo.workdir + name
 
         if button is self.button_ours:
             subprocess = Subprocess(["meld", base_file.name, file_ours.name], self)
@@ -177,14 +179,15 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
     def _open_resolve_editor(self, item):
         file_ours = self.turtle.get_files_from_index(item.ours, "ours")
         file_theirs = self.turtle.get_files_from_index(item.theirs, "theirs")
+        name = item.base.path if item.base else item.ours.path
 
         subprocess = Subprocess([
                 "meld",
                 file_ours.name,
-                self.turtle.repo.workdir + item.base.path,
+                self.turtle.repo.workdir + name,
                 file_theirs.name,
                 "--output",
-                self.turtle.repo.workdir + item.base.path
+                self.turtle.repo.workdir + name
             ],
             self)
         # store temp file objects in dialog to keep them alive
@@ -197,11 +200,12 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
 
     def _open_resolve_editor_callback(self, dialog, _response):
         item = dialog.item
+        name = item.base.path if item.base else item.ours.path
         question = Question(
             "Resolve",
-            message=f"Mark '{item.base.path}' as resolved?",
+            message=f"Mark '{name}' as resolved?",
             callback=self._mark_as_resolved,
-            data=item.base.path,
+            data=name,
             parent=self)
         question.present()
 
@@ -235,7 +239,8 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
             mark_resolved = True
 
         if mark_resolved:
-            self._mark_as_resolved(True, widget.item.base.path, from_other_source)
+            name = widget.item.base.path if widget.item.base else widget.item.ours.path
+            self._mark_as_resolved(True, name, from_other_source)
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, __widget):
@@ -280,7 +285,8 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
         _, position = self.model.find(item)
         box = listitem.get_child()
         label = box.get_first_child()
-        label.set_label(item.base.path)
+        name = item.base.path if item.base else item.ours.path
+        label.set_label(name)
 
         button = box.get_last_child()
         button.set_name(str(position))
