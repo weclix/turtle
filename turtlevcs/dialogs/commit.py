@@ -35,8 +35,9 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     """ commit dialog """
     __gtype_name__ = "CommitWindow"
 
+    main_box = Gtk.Template.Child()
+    header_bar = Gtk.Template.Child()
     commit_button = Gtk.Template.Child()
-    banner = Gtk.Template.Child()
     amend = Gtk.Template.Child()
     message = Gtk.Template.Child()
     show_unversioned = Gtk.Template.Child()
@@ -55,10 +56,25 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
         is_merge, _ = self.turtle.is_merge_in_progress()
         is_rebase, _ = self.turtle.is_rebase_in_progress()
+
         if is_merge or is_rebase:
-            self.banner.set_title(
-                "This is a merge commit" if is_merge else "A rebase is in progress")
+            text = "This is a merge commit" if is_merge else "A rebase is in progress"
+            # add a fallback for older versions of libadwaita
+            if Adw.MINOR_VERSION > 2:
+                self.banner = Adw.Banner()
+                self.banner.set_title(text)
+                self.banner.set_button_label("Ok")
+                self.banner.connect("button-clicked", self._hide_banner)
+            else:
+                self.banner = Gtk.InfoBar()
+                label = Gtk.Label()
+                label.set_label(text)
+                self.banner.add_child(label)
+                self.banner.set_show_close_button(True)
+                self.banner.connect("response", self._hide_banner)
+
             self.banner.set_revealed(True)
+            self.main_box.insert_child_after(self.banner, self.header_bar)
 
         settings = turtlevcs.get_settings()
         self.show_unversioned.set_active(settings.get_boolean("commit-show-unversioned"))
@@ -158,8 +174,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     def _refresh_clicked(self, widget):
         self.__update()
 
-    @Gtk.Template.Callback()
-    def _hide_banner(self, widget):
+    def _hide_banner(self, _widget, _response_id=None):
         self.banner.set_visible(False)
 
     @Gtk.Template.Callback()

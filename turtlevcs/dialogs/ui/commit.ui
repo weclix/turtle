@@ -7,12 +7,12 @@
     <property name="default-width">600</property>
     <property name="default-height">540</property>
     <child>
-      <object class="GtkBox">
+      <object class="GtkBox" id="main_box">
         <property name="orientation">vertical</property>
 
         <!-- headerbar -->
         <child>
-          <object class="AdwHeaderBar">
+          <object class="AdwHeaderBar" id="header_bar">
             <child>
               <object class="GtkButton" id="commit_button">
                 <property name="label">Commit</property>
@@ -43,13 +43,6 @@
                 </child>
               </object>
             </child>
-          </object>
-        </child>
-
-        <child>
-          <object class="AdwBanner" id="banner">
-            <property name="button-label">Ok</property>
-            <signal name="button-clicked" handler="_hide_banner" />
           </object>
         </child>
 
