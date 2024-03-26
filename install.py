@@ -80,9 +80,11 @@ def _detect_plugin(predefined_plugin="auto") -> (str, str, str):
                 plugin = THUNAR
         except Exception as _ex:
             plugin = "XDG_CURRENT_DESKTOP not defined"
-        
+
     if plugin == NAUTILUS:
         return NAUTILUS, "nautilus-python/extensions", TURTLE_NAUTILUS_PY
+    elif plugin == NAUTILUS_GTK3:
+        return NAUTILUS_GTK3, "nautilus-python/extensions", TURTLE_NAUTILUS_GTK3_PY
     elif plugin == CAJA:
         return CAJA, "caja-python/extensions", TURTLE_CAJA_PY
     elif plugin == NEMO:
