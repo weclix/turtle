@@ -21,6 +21,7 @@ import tempfile
 import pathlib
 from enum import Enum
 import pygit2
+import pygit2.enums
 import turtlevcs
 
 class PullAction(Enum):
@@ -226,7 +227,7 @@ class Turtle():
                     pass
 
                 commit_list = self.repo.walk(
-                    latest_commit.id, pygit2.GIT_SORT_TIME)
+                    latest_commit.id, pygit2.enums.SortMode.TIME)
 
                 # hide all commits existing on target remote from list
                 for remote_branch_name in self.repo.branches.remote:
@@ -280,15 +281,15 @@ class Turtle():
         if pull_action is not PullAction.FETCH_ONLY:
             branch = self.repo.branches[branch_name]
             merge_result, _ = self.repo.merge_analysis(branch.upstream.target)
-            if merge_result & pygit2.GIT_MERGE_ANALYSIS_UP_TO_DATE:
+            if merge_result & pygit2.enums.MergeAnalysis.UP_TO_DATE:
                 pass # do nothing
 
-            elif merge_result & pygit2.GIT_MERGE_ANALYSIS_FASTFORWARD:
+            elif merge_result & pygit2.enums.MergeAnalysis.FASTFORWARD:
                 self.repo.checkout_tree(self.repo.get(branch.upstream.target))
                 branch.set_target(branch.upstream.target)
                 self.repo.head.set_target(branch.upstream.target)
 
-            elif merge_result & pygit2.GIT_MERGE_ANALYSIS_NORMAL:
+            elif merge_result & pygit2.enums.MergeAnalysis.NORMAL:
                 if pull_action is PullAction.FETCH_AND_REBASE:
                     pass # TODO rebase
                 else:
@@ -333,7 +334,7 @@ class Turtle():
                 if skip_head and not hide_local and target_id == head_id:
                     return
 
-                walker = self.repo.walk(target_id, pygit2.GIT_SORT_TOPOLOGICAL)
+                walker = self.repo.walk(target_id, pygit2.enums.SortMode.TOPOLOGICAL)
                 for s in seen:
                     walker.hide(s)
                 seen.append(target_id)
@@ -369,7 +370,7 @@ class Turtle():
         else:
             latest_commit_id = self.repo.head.target
             latest_commit = self.repo.revparse_single(latest_commit_id.hex)
-            walker = self.repo.walk(latest_commit.id, pygit2.GIT_SORT_TOPOLOGICAL)
+            walker = self.repo.walk(latest_commit.id, pygit2.enums.SortMode.TOPOLOGICAL)
             for commit in walker:
                 commit_list.append(commit)
 
@@ -495,15 +496,15 @@ class Turtle():
             override=False):
         """ checkout a branch, tag or commit """
 
-        strategy = pygit2.GIT_CHECKOUT_FORCE if force else pygit2.GIT_CHECKOUT_SAFE
+        strategy = pygit2.enums.CheckoutStrategy.FORCE if force else pygit2.enums.CheckoutStrategy.SAFE
         is_remote_branch = False
 
         if name.startswith("refs/"):
             branch_name = name.split("/", 2)[-1]
         else:
             branch_name = name
-        is_branch = self.repo.lookup_branch(branch_name, pygit2.GIT_BRANCH_ALL)
-        is_remote_branch = self.repo.lookup_branch(branch_name, pygit2.GIT_BRANCH_REMOTE)
+        is_branch = self.repo.lookup_branch(branch_name, pygit2.enums.BranchType.ALL)
+        is_remote_branch = self.repo.lookup_branch(branch_name, pygit2.enums.BranchType.REMOTE)
 
         if is_branch:
             branch = self.repo.branches[branch_name]
@@ -560,7 +561,7 @@ class Turtle():
             self.repo.create_tag(
                 name,
                 commit_hex,
-                pygit2.GIT_OBJ_COMMIT,
+                pygit2.enums.ObjectType.COMMIT,
                 self.repo.default_signature,
                 annotation)
 
@@ -729,8 +730,8 @@ class Turtle():
 
             if file in status:
                 has_wt_status, file_status = turtlevcs.has_worktree_status(status[file])
-                if has_wt_status and file_status in [pygit2.GIT_STATUS_WT_MODIFIED, pygit2.GIT_STATUS_WT_NEW]:
-                    return True, file_status == pygit2.GIT_STATUS_WT_NEW
+                if has_wt_status and file_status in [pygit2.enums.FileStatus.WT_MODIFIED, pygit2.enums.FileStatus.WT_NEW]:
+                    return True, file_status == pygit2.enums.FileStatus.WT_NEW
 
         if raise_ex:
             raise Exception(f"The file '{file}' cannot be staged.")
@@ -746,8 +747,8 @@ class Turtle():
         """ stage contents of a given file as a specific index, i.e. for staging hunks """
         with open(file_path, "r") as file:
             file_contents = file.read()
-            new_id = self.repo.write(pygit2.GIT_OBJ_BLOB, file_contents)
-            index = pygit2.IndexEntry(index_path, new_id, pygit2.GIT_FILEMODE_BLOB)
+            new_id = self.repo.write(pygit2.enums.ObjectType.BLOB, file_contents)
+            index = pygit2.IndexEntry(index_path, new_id, pygit2.enums.FileMode.BLOB)
             self.repo.index.add(index)
             self.repo.index.write()
 
@@ -757,7 +758,7 @@ class Turtle():
 
         if file_path in status:
             _, wt_status = turtlevcs.has_worktree_status(status[file_path])
-            return wt_status, wt_status == pygit2.GIT_STATUS_WT_NEW
+            return wt_status, wt_status == pygit2.enums.FileStatus.WT_NEW
 
         if raise_ex:
             raise Exception(f"The file '{file_path}' cannot be staged.")
@@ -826,5 +827,5 @@ def init(path, bare):
     repo = pygit2.init_repository(
         path,
         bare,
-        pygit2.GIT_REPOSITORY_INIT_MKPATH | pygit2.GIT_REPOSITORY_INIT_NO_REINIT)
+        pygit2.enums.RepositoryInitFlag.MKPATH | pygit2.enums.RepositoryInitFlag.NO_REINIT)
     return repo
