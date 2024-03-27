@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import gi
+import pathlib
 from turtlevcs.turtle import TurtleBase, PullAction, CreateFrom
 from turtlevcs.dialogs.push_table import PushTable
 from turtlevcs.dialogs import Progress
@@ -44,8 +45,12 @@ class DialogBase(TurtleBase):
         TurtleBase.__init__(self, path, no_turtle)
 
         if no_turtle is False and self.file_list is not None:
-            self.file_list = [
-                self.turtle.get_relative_file_path(f) for f in self.file_list]
+            file_list_trimmed = []
+            for f in self.file_list:
+                if pathlib.Path(f).is_file():
+                    path = self.turtle.get_relative_file_path(f)
+                    file_list_trimmed.append(path)
+            self.file_list = file_list_trimmed
 
         self.connect("show", self._on_show)
 
