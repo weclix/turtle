@@ -170,6 +170,12 @@ class TurtlePlugin(TurtleServiceConnector):
             pull.connect("activate", self._menu_activate_cb, "pull", path)
             submenu.append_item(pull)
 
+            merge = self.menu_item_creator(
+                name=self.__create_menu_item_name("Merge", additional),
+                label="Merge")
+            merge.connect("activate", self._menu_activate_cb, "merge", path)
+            submenu.append_item(merge)
+
             checkout = self.menu_item_creator(
                 name=self.__create_menu_item_name("Checkout", additional),
                 label="Checkout")

@@ -249,6 +249,7 @@ class Turtle():
         callbacks = TurtleCallbacks(credentials=keypair)
         callbacks.push_result_callback = result_callback
         remote.push([refspec], callbacks)
+        # TODO set remote tracking branch
 
     def get_branch_upstream(self, branch_name):
         """ get the upstream branch to local branch, i.e. to check if it can be pulled """
@@ -296,17 +297,10 @@ class Turtle():
                     self.repo.merge(branch.upstream.target)
 
                     if self.repo.index.conflicts is None:
-                        signature = turtlevcs.get_author(self.repo)
-                        tree = self.repo.index.write_tree()
-                        self.repo.create_commit(
-                            "HEAD",
-                            signature,
-                            signature,
-                            f"Merge remote branch {branch.upstream.shorthand}"
-                            f" into branch {branch.shorthand}",
-                            tree,
-                            [self.repo.head.target, branch.upstream.target])
-                        self.repo.state_cleanup()
+                        self._do_merge_commit(
+                            self.repo.index,
+                            branch.upstream.target,
+                            branch.upstream.shorthand)
                     else:
                         title = "Conflicts"
                         message = "Fix conflicts and then commit the result"
@@ -757,8 +751,8 @@ class Turtle():
         status, _ = self.get_commit_info(True, False)
 
         if file_path in status:
-            _, wt_status = turtlevcs.has_worktree_status(status[file_path])
-            return wt_status, wt_status == pygit2.enums.FileStatus.WT_NEW
+            has_wt_status, wt_status = turtlevcs.has_worktree_status(status[file_path])
+            return has_wt_status, wt_status == pygit2.enums.FileStatus.WT_NEW
 
         if raise_ex:
             raise Exception(f"The file '{file_path}' cannot be staged.")
@@ -767,8 +761,8 @@ class Turtle():
 
     def revert(self, file_path):
         """ revert worktree changes for a given file """
-        can_be_converted, wt_new = self.can_be_reverted(file_path)
-        if can_be_converted:
+        can_be_reverted, wt_new = self.can_be_reverted(file_path)
+        if can_be_reverted:
             file = str(self.get_full_file_path(file_path))
             if wt_new:
                 os.remove(file)
@@ -807,6 +801,75 @@ class Turtle():
             pass # file might not have been in the last commit
         finally:
             self.repo.index.write()
+
+    def merge(self, branch_name=None, commit_hash=None, ff_only=False, no_ff=False):
+        """ merge a branch or commit into the current branch """
+
+        if ff_only and no_ff:
+            raise Exception("Cannot use both fast forward only and no fast forward")
+
+        message = None
+        title = None
+
+        merge_head = None
+        if branch_name:
+            branch = self.repo.branches[branch_name]
+            merge_head = branch.target
+            merge_head_name = branch_name
+        elif commit_hash:
+            commit = self.repo.revparse_single(commit_hash)
+            merge_head = commit.id
+            merge_head_name = commit.short_id
+
+        if merge_head:
+            merge_result, _ = self.repo.merge_analysis(merge_head)
+            can_ff = (merge_result & pygit2.enums.MergeAnalysis.FASTFORWARD) > 0
+
+            if merge_result & pygit2.enums.MergeAnalysis.UP_TO_DATE:
+                # do nothing
+                title = "Info"
+                message = "Already up to date"
+
+            elif ff_only and not can_ff:
+                title = "Error"
+                message = "Fast forward not possible"
+
+            elif can_ff:
+                if no_ff:
+                    merged_index = self.repo.merge_commits(self.repo.head.target, merge_head)
+                    self._do_merge_commit(merged_index, merge_head, merge_head_name)
+                    # merge_commits does not update the working directory, reset it manually
+                    self.repo.checkout_head()
+                else:
+                    self.repo.checkout_tree(self.repo.get(merge_head))
+                    self.repo.head.set_target(merge_head)
+
+            elif merge_result & pygit2.enums.MergeAnalysis.NORMAL:
+                if ff_only:
+                    title = "Error"
+                    message = "No fast forward possible"
+                else:
+                    self.repo.merge(merge_head, pygit2.enums.MergeFavor.NORMAL)
+
+                    if self.repo.index.conflicts is None:
+                        self._do_merge_commit(self.repo.index, merge_head, merge_head_name)
+                    else:
+                        title = "Conflicts"
+                        message = "Fix conflicts and then commit the result"
+
+        return message, title
+
+    def _do_merge_commit(self, index, merge_head, merge_head_name):
+        signature = turtlevcs.get_author(self.repo)
+        tree = index.write_tree()
+        self.repo.create_commit(
+            "HEAD",
+            signature,
+            signature,
+            f"Merge '{merge_head_name}' into {self.repo.head.shorthand}",
+            tree,
+            [self.repo.head.target, merge_head])
+        self.repo.state_cleanup()
 
 
 def clone(url, path, recursive, bare, progress_callback):
