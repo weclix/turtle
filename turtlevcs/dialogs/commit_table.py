@@ -78,6 +78,7 @@ class CommitListModel(GObject.Object, Gio.ListModel):
     is_diff_model = False # False: commit, True: log, diff
     staged_items = []
     items = []
+    hide_worktree_header = True
 
     def __init__(self):
         GObject.Object.__init__(self)
@@ -95,7 +96,7 @@ class CommitListModel(GObject.Object, Gio.ListModel):
         position = position - len(self.staged_items)
 
         # hide Working Tree header if no staged items are availabe
-        if len(self.staged_items) == 0:
+        if self.hide_worktree_header:
             position = position + 1
 
         if position < len(self.items):
@@ -115,7 +116,7 @@ class CommitListModel(GObject.Object, Gio.ListModel):
         n = len(self.staged_items) + len(self.items)
 
         # hide Working Tree header if no staged items are availabe
-        if len(self.staged_items) == 0 and n > 0:
+        if n > 0 and self.hide_worktree_header:
             n = n - 1
 
         return n
@@ -133,21 +134,28 @@ class CommitListModel(GObject.Object, Gio.ListModel):
 
     def add(self, item):
         """ add an item to the model list """
-        n_old = self.do_get_n_items()
 
         if self.is_diff_model:
+            n_old = len(self.items)
             self.items.append(item)
+            n_new = len(self.items)
         else:
             if item.is_staged:
+                n_old = len(self.staged_items)
                 if len(self.staged_items) == 0:
+                    self.hide_worktree_header = False
+                    self.items_changed(0, 0, 1)
                     self.staged_items.append(CommitListModelEntryBase("Staged"))
                 self.staged_items.append(item)
+
+                n_new = len(self.staged_items)
             else:
+                n_old = self.do_get_n_items()
                 if len(self.items) == 0:
                     self.items.append(CommitListModelEntryBase("Working Tree"))
                 self.items.append(item)
+                n_new = self.do_get_n_items()
 
-        n_new = self.do_get_n_items()
         self.items_changed(n_old, 0, n_new - n_old)
 
     def clear(self):
@@ -155,6 +163,7 @@ class CommitListModel(GObject.Object, Gio.ListModel):
         n_old = self.do_get_n_items()
         self.items.clear()
         self.staged_items.clear()
+        self.hide_worktree_header = True
 
         self.items_changed(0, n_old, 0)
 
@@ -467,7 +476,9 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
 
         if isinstance(item, CommitListModelEntry):
             if item.controller is not None:
-                box.remove_controller(item.controller)
+                widget = item.controller.get_widget()
+                if widget is box:
+                    box.remove_controller(item.controller)
                 item.controller = None
 
     @Gtk.Template.Callback()
