@@ -326,10 +326,18 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             notification.set_visible(True)
 
     def _merge_branch_from_popover(self, _widget, data):
-        # TODO implement merge from log
         name = data.get_string()
-        notification = Notification(f"merge from log not implemented yet", parent=self)
-        notification.set_visible(True)
+        try:
+            self.turtle.merge(branch_name=name)
+            notification = Notification(
+                title="Merged",
+                message=f"Successfully merged {name}",
+                parent=self)
+            notification.connect("response", lambda _, __: self.__refresh())
+            notification.set_visible(True)
+        except Exception as ex:
+            notification = Notification(str(ex), parent=self)
+            notification.set_visible(True)
 
     def _rebase_branch_from_popover(self, _widget, data):
         # TODO implement rebase from log

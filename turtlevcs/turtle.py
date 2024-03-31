@@ -808,6 +808,9 @@ class Turtle():
         if ff_only and no_ff:
             raise Exception("Cannot use both fast forward only and no fast forward")
 
+        if branch_name.startswith("refs/"):
+            branch_name = branch_name.split("/", 2)[-1]
+
         message = None
         title = None
 
