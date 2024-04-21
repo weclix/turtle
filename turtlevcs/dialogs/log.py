@@ -43,7 +43,7 @@ class LogListModelEntry(GObject.Object):
     message = None
     message_full = None
     author = None
-    diff = []
+    diff = None
     node = -1
     lines = []
     old_lines = []
@@ -216,37 +216,6 @@ class LogCalculator():
                 author=commit.author.name,
                 date=commit.commit_time)
 
-
-            def add_diff_to_list(diff, diffs):
-                if diff is not None and diffs is not None:
-                    for patch in diff:
-                        diffs.append((
-                            patch.delta.status,
-                            commit.hex,
-                            parent_hex,
-                            patch.delta.new_file.path,
-                            patch.delta.old_file.path))
-
-            # get commit and file name of diff
-            diff = None
-            list_of_diffs = []
-            parent_hex = None
-            if len(commit.parents) > 0:
-                for parent in commit.parents:
-                    diffs = []
-                    parent_hex = parent.hex
-                    diff = parent.tree.diff_to_tree(commit.tree)
-                    add_diff_to_list(diff, diffs)
-                    list_of_diffs.append(diffs)
-            else:
-                # this is the first commit
-                diffs = []
-                diff = commit.tree.diff_to_tree()
-                add_diff_to_list(diff, diffs)
-                list_of_diffs.append(diffs)
-
-            entry.set_diff(list_of_diffs)
-
             # calculate graph data
             parents = []
             for parent in commit.parents:
@@ -311,6 +280,38 @@ class LogCalculator():
                 self.last_selected_commit = len(model_list) - 1
 
         return maximum
+
+    def calculate_diff_for_commit(self, entry, commit):
+        """ calculate diff to previous commit(s) """
+        def add_diff_to_list(diff, diffs):
+            if diff is not None and diffs is not None:
+                for patch in diff:
+                    diffs.append((
+                        patch.delta.status,
+                        commit.hex,
+                        parent_hex,
+                        patch.delta.new_file.path,
+                        patch.delta.old_file.path))
+
+        # get commit and file name of diff
+        diff = None
+        list_of_diffs = []
+        parent_hex = None
+        if len(commit.parents) > 0:
+            for parent in commit.parents:
+                diffs = []
+                parent_hex = parent.hex
+                diff = parent.tree.diff_to_tree(commit.tree)
+                add_diff_to_list(diff, diffs)
+                list_of_diffs.append(diffs)
+        else:
+            # this is the first commit
+            diffs = []
+            diff = commit.tree.diff_to_tree()
+            add_diff_to_list(diff, diffs)
+            list_of_diffs.append(diffs)
+
+        entry.set_diff(list_of_diffs)
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/log.ui")
 class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
@@ -639,6 +640,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
     def _log_selection_changed_handler(self, _selection_model, _position, _data):
         item = self.get_selected_commit()
         if item is not None:
+            if item.diff is None:
+                self.calculate_diff_for_commit(item, self.turtle.repo.revparse_single(item.hex))
             self.commit_table.update_model_with_diff(item.diff, is_committed=item.hex is not None)
 
     @Gtk.Template.Callback()
