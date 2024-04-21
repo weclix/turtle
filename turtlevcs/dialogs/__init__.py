@@ -87,6 +87,7 @@ class Progress(Adw.MessageDialog, threading.Thread):
                     function()
                 except Exception as ex:
                     self.set_body(f"error: {str(ex)}")
+                    self.close_on_finish = False
 
         self.running = False
 
@@ -177,11 +178,8 @@ class Subprocess(Progress):
             self.start()
 
     def _run_subprocess(self):
-        try:
-            self.set_body(f"Subprocess '{self.process_args[0]}' still running, waiting for it to close.")
-            subprocess.run(self.process_args, check=False)
-        except Exception as ex:
-            print(f"{ex}")
+        self.set_body(f"Subprocess '{self.process_args[0]}' still running, waiting for it to close.")
+        subprocess.run(self.process_args, check=False)
 
         if self.temp_file1 is not None:
             self.temp_file1.close()

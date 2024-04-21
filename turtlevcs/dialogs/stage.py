@@ -86,20 +86,13 @@ class StageConfirmDialog(Question, DialogBase):
         else:
             self.file_path = self.turtle.get_file_from_current_index(file, "STAGED")
 
-            try:
-                if self.file_path is not None:
-                    completed = subprocess.run(["meld", path, self.file_path.name], check=False)
-                    if completed.returncode != 0:
-                        raise Exception(f"failed to run process {completed.args[0]}")
-                    self.set_body(f"Do you want to stage '{file}' as saved?")
-                else:
-                    raise Exception("Index not valid")
-            except Exception as ex:
-                notification = Notification(str(ex), title="Error", parent=self.get_transient_for())
-                app = parent.app
-                app.add_window(notification)
-                self.show_new_window(notification)
-                raise ex
+            if self.file_path is not None:
+                completed = subprocess.run(["meld", path, self.file_path.name], check=False)
+                if completed.returncode != 0:
+                    raise Exception(f"failed to run process {completed.args[0]}")
+                self.set_body(f"Do you want to stage '{file}' as saved?")
+            else:
+                raise Exception("Index not valid")
 
     def _on_response(self, _dialog, response):
         if response == "yes":
