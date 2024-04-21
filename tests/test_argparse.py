@@ -1,4 +1,4 @@
-""" tests for turtle plugin """
+""" tests for turtle argparse """
 import os
 import sys
 import pytest
@@ -8,7 +8,7 @@ from turtlevcs import create_parser
 
 
 class TestTurtleArgparse(TestBase):
-    """ test class for turtle plugin """
+    """ test class for turtle argparse """
 
     def test_arg_doc_coverage(self):
         """ test if every dialog has a argument """
