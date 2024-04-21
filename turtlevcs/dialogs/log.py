@@ -80,7 +80,7 @@ class LogListModelEntry(GObject.Object):
 
 class LogListModel(GObject.Object, Gio.ListModel):
     """ push model contains commits to push """
-    maximum = 0
+    maximum = 0 # maximum number of lines in the graph
     items = []
 
     def __init__(self):
@@ -162,8 +162,158 @@ class LogFilter(Gtk.Box):
         return hidden_remotes, hide_local
 
 
+class LogCalculator():
+    """
+    log calculator
+    contains all functions necessary to calculate the graph
+    which will also be used for log tests
+    """
+
+    branch_colors_in_use = []
+    branch_connections = {}
+
+    selected_commit_hex = None
+    last_selected_commit = 0
+
+    def __calculate_branch_connection_colors(self, revisions, old_lines):
+        for i, _ in enumerate(revisions):
+            for _, end, old_index in old_lines:
+                if end == i:
+                    if i not in self.branch_connections:
+                        self.branch_connections[i] = old_index
+                        self.branch_colors_in_use[old_index] += 1
+                        break
+
+    def __get_next_color_index(self, i):
+        color_found = False
+        index = -1
+        if i in self.branch_connections:
+            index = self.branch_connections.pop(i)
+            color_found = True
+
+        if not color_found:
+            # colors may be used multiple times, find the (first) least used one
+            lowest_color_index = self.branch_colors_in_use[0]
+            for i in self.branch_colors_in_use:
+                if i < lowest_color_index:
+                    lowest_color_index = i
+
+            index = self.branch_colors_in_use.index(lowest_color_index)
+            self.branch_colors_in_use[index] += 1
+
+        return index
+
+    def calculate_graph(self, commit_list, model_list):
+        """ calculate the graph model list """
+        maximum = 0
+        revisions = []
+        old_lines = []
+        for commit in commit_list:
+            entry = LogListModelEntry(
+                short_id=commit.short_id,
+                hex=commit.hex,
+                message=commit.message,
+                author=commit.author.name,
+                date=commit.commit_time)
+
+
+            def add_diff_to_list(diff, diffs):
+                if diff is not None and diffs is not None:
+                    for patch in diff:
+                        diffs.append((
+                            patch.delta.status,
+                            commit.hex,
+                            parent_hex,
+                            patch.delta.new_file.path,
+                            patch.delta.old_file.path))
+
+            # get commit and file name of diff
+            diff = None
+            list_of_diffs = []
+            parent_hex = None
+            if len(commit.parents) > 0:
+                for parent in commit.parents:
+                    diffs = []
+                    parent_hex = parent.hex
+                    diff = parent.tree.diff_to_tree(commit.tree)
+                    add_diff_to_list(diff, diffs)
+                    list_of_diffs.append(diffs)
+            else:
+                # this is the first commit
+                diffs = []
+                diff = commit.tree.diff_to_tree()
+                add_diff_to_list(diff, diffs)
+                list_of_diffs.append(diffs)
+
+            entry.set_diff(list_of_diffs)
+
+            # calculate graph data
+            parents = []
+            for parent in commit.parents:
+                parents.append(parent)
+
+            if commit not in revisions:
+                revisions.append(commit)
+
+            index = revisions.index(commit)
+            next_revisions = revisions[:]
+
+            parents_to_add = []
+            for parent in parents:
+                if parent not in next_revisions:
+                    parents_to_add.append(parent)
+
+            next_revisions[index : index + 1] = parents_to_add
+
+            lines = []
+            node_color_index = -2 # fallback color index, should never be used
+            self.branch_colors_in_use = []
+            for _ in get_theme_colors():
+                self.branch_colors_in_use.append(0)
+            self.branch_connections = {}
+
+            self.__calculate_branch_connection_colors(revisions, old_lines)
+
+            for i, revision in enumerate(revisions):
+                color_index = -1 # fallback color index, in case of too many branches
+                if revision in next_revisions:
+                    color_index = self.__get_next_color_index(i)
+                    if i == index:
+                        node_color_index = color_index
+                    lines.append((i, next_revisions.index(revision), color_index))
+                elif revision == commit:
+                    for parent in parents:
+                        old_i = next_revisions.index(parent)
+
+                        color_index = self.__get_next_color_index(i)
+                        if old_i == index:
+                            node_color_index = color_index
+                        elif node_color_index == -2 and i == index:
+                            node_color_index = color_index
+                        lines.append((i, old_i, color_index))
+
+            # special case for node color of very first commit
+            if node_color_index == -2:
+                for start, end, color_index in old_lines:
+                    if start == index and end == index:
+                        node_color_index = color_index
+                        break
+            entry.set_line_data(index, lines, old_lines, node_color_index)
+            revisions = next_revisions
+            old_lines = lines
+
+            if len(entry.lines) > maximum:
+                maximum = len(entry.lines)
+
+            model_list.append(entry)
+
+            if commit.hex == self.selected_commit_hex and len(model_list) > 0:
+                self.last_selected_commit = len(model_list) - 1
+
+        return maximum
+
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/log.ui")
-class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
+class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
     """ log window """
     __gtype_name__ = "LogWindow"
     __gsignals__ = {
@@ -187,9 +337,6 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
     select_mode = False
 
     model = None
-
-    branch_colors_in_use = []
-    branch_connections = {}
 
     selected_commit_hex = None
     last_selected_commit = 0
@@ -461,139 +608,9 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase):
             self.hide_local and all_branches)
         self.branch_tag_dict = self.turtle.get_tag_commit_dictionary(self.branch_tag_dict)
 
-        revisions = []
-        old_lines = []
-        for commit in commit_list:
-            entry = LogListModelEntry(
-                short_id=commit.short_id,
-                hex=commit.hex,
-                message=commit.message,
-                author=commit.author.name,
-                date=commit.commit_time)
-
-
-            def add_diff_to_list(diff, diffs):
-                if diff is not None and diffs is not None:
-                    for patch in diff:
-                        diffs.append((
-                            patch.delta.status,
-                            commit.hex,
-                            parent_hex,
-                            patch.delta.new_file.path,
-                            patch.delta.old_file.path))
-
-            # get commit and file name of diff
-            diff = None
-            list_of_diffs = []
-            parent_hex = None
-            if len(commit.parents) > 0:
-                for parent in commit.parents:
-                    diffs = []
-                    parent_hex = parent.hex
-                    diff = parent.tree.diff_to_tree(commit.tree)
-                    add_diff_to_list(diff, diffs)
-                    list_of_diffs.append(diffs)
-            else:
-                # this is the first commit
-                diffs = []
-                diff = commit.tree.diff_to_tree()
-                add_diff_to_list(diff, diffs)
-                list_of_diffs.append(diffs)
-
-            entry.set_diff(list_of_diffs)
-
-            # calculate graph data
-            parents = []
-            for parent in commit.parents:
-                parents.append(parent)
-
-            if commit not in revisions:
-                revisions.append(commit)
-
-            index = revisions.index(commit)
-            next_revisions = revisions[:]
-
-            parents_to_add = []
-            for parent in parents:
-                if parent not in next_revisions:
-                    parents_to_add.append(parent)
-
-            next_revisions[index : index + 1] = parents_to_add
-
-            lines = []
-            node_color_index = -2 # fallback color index, should never be used
-            self.branch_colors_in_use = []
-            for _ in get_theme_colors():
-                self.branch_colors_in_use.append(0)
-            self.branch_connections = {}
-
-            self.__calculate_branch_connection_colors(revisions, old_lines)
-
-            for i, revision in enumerate(revisions):
-                color_index = -1 # fallback color index, in case of too many branches
-                if revision in next_revisions:
-                    color_index = self.__get_next_color_index(i)
-                    if i == index:
-                        node_color_index = color_index
-                    lines.append((i, next_revisions.index(revision), color_index))
-                elif revision == commit:
-                    for parent in parents:
-                        old_i = next_revisions.index(parent)
-
-                        color_index = self.__get_next_color_index(i)
-                        if old_i == index:
-                            node_color_index = color_index
-                        elif node_color_index == -2 and i == index:
-                            node_color_index = color_index
-                        lines.append((i, old_i, color_index))
-
-            # special case for node color of very first commit
-            if node_color_index == -2:
-                for start, end, color_index in old_lines:
-                    if start == index and end == index:
-                        node_color_index = color_index
-                        break
-            entry.set_line_data(index, lines, old_lines, node_color_index)
-            revisions = next_revisions
-            old_lines = lines
-
-            if len(entry.lines) > self.model.maximum:
-                self.model.maximum = len(entry.lines)
-
-            model_list.append(entry)
-
-            if commit.hex == self.selected_commit_hex and len(model_list) > 0:
-                self.last_selected_commit = len(model_list) - 1
+        self.model.maximum = self.calculate_graph(commit_list, model_list)
 
         GLib.timeout_add(0, self.__finish_update, model_list)
-
-    def __calculate_branch_connection_colors(self, revisions, old_lines):
-        for i, _ in enumerate(revisions):
-            for _, end, old_index in old_lines:
-                if end == i:
-                    if i not in self.branch_connections:
-                        self.branch_connections[i] = old_index
-                        self.branch_colors_in_use[old_index] += 1
-                        break
-
-    def __get_next_color_index(self, i):
-        color_found = False
-        index = -1
-        if i in self.branch_connections:
-            index = self.branch_connections.pop(i)
-            color_found = True
-
-        if not color_found:
-            # colors may be used multiple times, find the (first) least used one
-            lowest_color_index = self.branch_colors_in_use[0]
-            for i in self.branch_colors_in_use:
-                if i < lowest_color_index:
-                    lowest_color_index = i
-
-            index = self.branch_colors_in_use.index(lowest_color_index)
-            self.branch_colors_in_use[index] += 1
-
-        return index
 
     def __read_config(self):
         config = configparser.ConfigParser()

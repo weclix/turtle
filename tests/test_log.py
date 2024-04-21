@@ -5,6 +5,7 @@ import pytest
 from pathlib import Path
 from test_base import TestBase
 from turtlevcs.turtle import Turtle
+from turtlevcs.dialogs.log import LogCalculator
 
 class TestTurtleLog(TestBase):
     """ test class for turtle log """
@@ -18,11 +19,21 @@ class TestTurtleLog(TestBase):
             turtle = Turtle(repo)
 
             start = time.time()
-            _commits = turtle.log(True)
+            commit_list = turtle.log(True)
             stop = time.time()
 
             duration = stop - start
-            print(f"duration: {duration}")
+            print(f"log duration: {duration}")
+
+            model_list = []
+
+            log = LogCalculator()
+            start = time.time()
+            log.calculate_graph(commit_list, model_list)
+            stop = time.time()
+
+            duration = stop - start
+            print(f"graph duration: {duration}")
         except Exception as _ex:
             pass # repo might not be available
 
