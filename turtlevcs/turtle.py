@@ -318,6 +318,8 @@ class Turtle():
             head_id = self.repo.head.target
             seen = []
 
+            walker = self.repo.walk(None, pygit2.enums.SortMode.TOPOLOGICAL)
+
             def add_target_to_list(branch, skip_head=True):
                 nonlocal commit_list
                 try:
@@ -328,7 +330,7 @@ class Turtle():
                 if skip_head and not hide_local and target_id == head_id:
                     return
 
-                walker = self.repo.walk(target_id, pygit2.enums.SortMode.TOPOLOGICAL)
+                walker.push(target_id)
                 for s in seen:
                     walker.hide(s)
                 seen.append(target_id)
