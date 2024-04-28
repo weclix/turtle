@@ -34,6 +34,9 @@ class FileInfoMock():
 
     def get_file_type(self):
         return self.path.query_file_type(Gio.FileQueryInfoFlags.NONE, None)
+    
+    def get_uri(self):
+        return self.path.get_uri()
 
     def add_emblem(self, emblem):
         self.emblems.append(emblem)
