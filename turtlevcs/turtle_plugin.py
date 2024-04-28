@@ -17,6 +17,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import time
+import pathlib
 import pygit2
 from gi.repository import Gio
 import turtlevcs
@@ -270,7 +271,12 @@ class TurtlePlugin(TurtleServiceConnector):
                 self.repo = pygit2.Repository(path)
 
                 try:
-                    if os.path.isfile(path):
+                    dot_git_path = pathlib.Path(self.repo.workdir) / ".git"
+                    if path.startswith(str(dot_git_path)):
+                        if dot_git_path.samefile(path):
+                            self._set_emblem_for_status(file, pygit2.enums.FileStatus.IGNORED)
+                        return True
+                    elif os.path.isfile(path):
                         file_path = path.removeprefix(self.repo.workdir)
                         status = self.repo.status_file(file_path)
                         self._set_emblem_for_status(file, status)
@@ -281,10 +287,10 @@ class TurtlePlugin(TurtleServiceConnector):
                         # print(f"starting process:\t{time.time()}")
                         self._check_folder_async(path, provider, handle, closure)
                         return False
-                except Exception:
-                    pass
-        except Exception:
-            pass
+                except Exception as _ex:
+                    print(f"update_file_info_full - 1: {str(_ex)}")
+        except Exception as _ex:
+            print(f"update_file_info_full - 2: {str(_ex)}")
 
         return True
 
