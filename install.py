@@ -177,6 +177,7 @@ if arguments.user:
     usr_bin = Path.home() / ".local/bin"
     usr_icons_hicolor = Path.home() / ".local/share/icons/hicolor"
     usr_share_applications = Path.home() / ".local/share/applications"
+    usr_share_completions = None
     site_packages = Path(site.getusersitepackages())
     plugin_path = Path.home() / ".local/share" / plugin_sub_path
     schemas_path = Path.home() / ".local/share/glib-2.0/schemas"
@@ -184,6 +185,7 @@ else:
     usr_bin = Path("/usr/bin")
     usr_icons_hicolor = Path("/usr/share/icons/hicolor")
     usr_share_applications = Path("/usr/share/applications")
+    usr_share_completions = Path("/usr/share/bash-completion/completions")
     site_packages = Path(site.getsitepackages()[-1])
     plugin_path = Path("/usr/share") / plugin_sub_path
     schemas_path = Path("/usr/share/glib-2.0/schemas")
@@ -205,6 +207,9 @@ if arguments.subparser == "install":
             _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_COMPARE_PY,
                 plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
 
+        _copy_or_link(FILE_PATH / "data" / "completions" / TURTLE_CLI,
+            usr_share_completions / TURTLE_CLI)
+
         _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLE_SVG,
             usr_icons_hicolor / scalable_apps / TURTLE_SVG)
         _copy_or_link(FILE_PATH / data_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG,
@@ -221,6 +226,7 @@ elif arguments.subparser == "uninstall":
     _remove(site_packages / TURTLEVCS)
     _remove(usr_bin / TURTLE_CLI)
     _remove(usr_share_applications / DESKTOP)
+    _remove(usr_share_completions / TURTLE_CLI)
     _remove(plugin_path / plugin_file_name)
     _remove(plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
     if selected_plugin == NAUTILUS:
