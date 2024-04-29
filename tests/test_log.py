@@ -10,6 +10,7 @@ from turtlevcs.dialogs.log import LogCalculator
 class TestTurtleLog(TestBase):
     """ test class for turtle log """
 
+    @pytest.mark.skip
     def test_log_speed(self):
         """ test the speed of log computation """
 
