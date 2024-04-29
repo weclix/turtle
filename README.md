@@ -7,7 +7,7 @@ Manage your git repositories with easy-to-use dialogs in Nautilus.
 Currently these dialogs are implemented:
 - commit, add, stage, unstage, revert, resolve
 - sync (pull+push), pull, push
-- checkout, create branch
+- checkout, create branch, merge
 - init, clone
 - remotes, submodules
 - log, diff
@@ -16,7 +16,7 @@ Currently these dialogs are implemented:
 ![dialogs](img/dialogs.png)
 
 There is also the possibility to perform operations from context menu of table entries in the log and commit window:
-- pull, checkout, create branch from log entries
+- pull, checkout, create branch, merge from log entries
 - revert, (un)stage from commit entries
 
 Staging hunks directly is also possible, both from the nautilus plugin and the commit window.
@@ -27,6 +27,8 @@ Currently only ssh login is possible for remote operations.
 The Nautilus plugin provides emblems for git repositories and menu entries for the context menu. The emblems will use the icons from your selected theme.
 
 ![emblems](img/emblems.png)
+
+![emblems overview](img/emblems-overview.png)
 
 There is also a plugin to compare files and folders directly from the nautilus context menu.
 
