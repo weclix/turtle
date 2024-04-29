@@ -82,6 +82,17 @@
                 <property name="title">Show Emblems</property>
                 <property name="subtitle">Show Emblems in Files</property>
                 <child>
+                  <object class="GtkButton">
+                    <property name="valign">center</property>
+                    <signal name="clicked" handler="_show_emblems_help_clicked" />
+                    <child>
+                      <object class="GtkImage">
+                        <property name="icon-name">help-about-symbolic</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
                   <object class="GtkSwitch" id="plugins_show_emblems">
                     <property name="valign">center</property>
                   </object>

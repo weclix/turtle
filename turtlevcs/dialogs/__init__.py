@@ -34,7 +34,23 @@ class Notification(Adw.MessageDialog):
         if title:
             self.set_heading(title)
         self.set_body(message)
+
         self.add_response("ok", "Ok")
+
+class Information(Adw.MessageDialog):
+    """ information dialog, shows content and has a close button """
+
+    def __init__(self, title=None, content=None, parent=None):
+        Adw.MessageDialog.__init__(self, transient_for=parent)
+
+        if title:
+            self.set_heading(title)
+        if isinstance(content, type(str)):
+            self.set_body(content)
+        elif content:
+            self.set_extra_child(content)
+
+        self.add_response("ok", "Close")
 
 
 class Progress(Adw.MessageDialog, threading.Thread):

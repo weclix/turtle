@@ -20,7 +20,7 @@ from subprocess import check_output
 import gi
 import pygit2
 import turtlevcs
-from turtlevcs.dialogs import Notification
+from turtlevcs.dialogs import Notification, Information
 from turtlevcs.turtle_app import TurtleApp
 try:
     from turtlevcs.turtle_plugin import TurtleServiceConnector
@@ -169,6 +169,28 @@ class SettingsWindow(Adw.PreferencesWindow):
         default_commit_selection = self.dialogs_commit_selection.get_selected()
         self.settings.set_enum("default-commit-selection", default_commit_selection)
 
+
+    @Gtk.Template.Callback()
+    def _show_emblems_help_clicked(self, _widget):
+        grid = Gtk.Grid()
+        grid.set_row_spacing(6)
+        grid.set_column_spacing(24)
+
+        row = 0
+        for s in pygit2.enums.FileStatus:
+            icon = Gtk.Image.new_from_icon_name(turtlevcs.status_icon_map[s])
+            grid.attach(icon, 0, row, 1, 1)
+
+            label = Gtk.Label()
+            label.set_label(turtlevcs.status_friendly_name_map[s])
+            label.set_hexpand(True)
+            label.set_halign(Gtk.Align.START)
+            grid.attach(label, 1, row, 1, 1)
+
+            row += 1
+
+        information = Information(title="Emblems", content=grid, parent=self)
+        information.set_visible(True)
 
     @Gtk.Template.Callback()
     def _credential_type_changed_handler(self, _widget):
