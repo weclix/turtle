@@ -18,6 +18,26 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2024-05-03" version="0.8">
+      <description>
+        <ul>
+          <li>Implement merge dialog</li>
+          <li>Add merge functionality to log context menu</li>
+          <li>Drastically improve log loading time</li>
+          <li>Add bash completions file</li>
+          <li>Add emblems info dialog to settings</li>
+          <li>Add python main to turtlevcs module</li>
+          <li>Add help output to turtle_cli and turtlevcs module</li>
+          <li>Minor fixes</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/36">Implement merge dialog</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/36">Default path is install directory instead of calling directory</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/37">Installation instructions unclear - argcomplete would be helpful</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/38">Glossary/meaning of icon on Nautilus</issue>
+      </issues>
+    </release>
     <release date="2024-02-26" version="0.7">
       <description>
         <ul>

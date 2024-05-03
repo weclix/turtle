@@ -71,7 +71,7 @@ delta_status_icon_map = {
     pygit2.enums.DeltaStatus.UNTRACKED: "dialog-question",
 }
 
-VERSION = "0.7"
+VERSION = "0.8"
 TURTLE_APP_ID = "de.philippun1.turtle"
 
 STATUS_WT_BITMAP = (pygit2.GIT_STATUS_CONFLICTED +
