@@ -41,8 +41,8 @@
                 </style>
                 <child>
                   <object class="AdwActionRow">
-                    <property name="title">Checkout</property>
-                    <property name="subtitle">What to checkout</property>
+                    <property name="title">Merge Head</property>
+                    <property name="subtitle">What to merge</property>
                     <property name="selectable">0</property>
                     <child>
                       <object class="GtkCheckButton" id="branch_button">
