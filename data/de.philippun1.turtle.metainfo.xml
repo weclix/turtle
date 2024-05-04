@@ -110,29 +110,13 @@
       </description>
       <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/26">More appealing app summary</issue>
-      </issues>
-      <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/24">Fix license metadata</issue>
-      </issues>
-      <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/21">[BUG] Errors occurred during tests</issue>
-      </issues>
-      <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/20">Select file automatically</issue>
-      </issues>
-      <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/19">Focus on message field by default</issue>
-      </issues>
-      <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/18">Add a method to select all modified files in the commit dialog</issue>
-      </issues>
-      <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/16">Installation fails with Fedora SIlverblue</issue>
-      </issues>
-      <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/15">Use without nautilus?</issue>
-      </issues>
-      <issues>
         <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/12">https://gitlab.gnome.org/philippun1/turtle/-/issues/12</issue>
       </issues>
     </release>
@@ -201,11 +185,15 @@
   <screenshots>
     <screenshot type="default">
       <caption>Turtle dialogs</caption>
-      <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/8e6732c9d102c00ec03ef51165226a397b4e8a89/img/dialogs.png</image>
+      <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/9f8a7a35ff265dca14aba83ac0a7b20ac3073cf5/img/dialogs.png</image>
+    </screenshot>
+    <screenshot type="default">
+      <caption>Turtle emblem overview</caption>
+      <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/9f8a7a35ff265dca14aba83ac0a7b20ac3073cf5/img/emblems-overview.png</image>
     </screenshot>
     <screenshot type="default">
       <caption>Turtle emblems</caption>
-      <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/8e6732c9d102c00ec03ef51165226a397b4e8a89/img/emblems.png</image>
+      <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/9f8a7a35ff265dca14aba83ac0a7b20ac3073cf5/img/emblems.png</image>
     </screenshot>
   </screenshots>
   <recommends>
