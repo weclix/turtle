@@ -36,11 +36,11 @@ There is also a plugin to compare files and folders directly from the nautilus c
 There are also plugins for Caja, Nemo and Thunar.
 
 ## Run from command line
-You can also run the turtle dialogs directly from a terminal:
+You can also run the turtle dialogs directly from a terminal
 ```
 turtle_cli <module> [path]
 ```
-Available modules would be every python file in the `turtlevcs/dialogs` folder. To start the log you could use:
+Available modules would be every python file in the `turtlevcs/dialogs` folder. To start the log you could use
 ```
 turtle_cli log ~/Projects/turtle
 ```
@@ -73,6 +73,14 @@ python install.py install [--user]
 To remove it again you can use
 ```
 python install.py uninstall [--user]
+```
+
+### Ubuntu
+For Ubuntu 24.04 there is a PPA available
+```
+sudo add-apt-repository ppa:philippun/turtle
+sudo apt update
+sudo apt install turtle-cli turtle-nautilus
 ```
 
 ### Flatpak
