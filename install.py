@@ -177,7 +177,7 @@ if arguments.user:
     usr_bin = Path.home() / ".local/bin"
     usr_icons_hicolor = Path.home() / ".local/share/icons/hicolor"
     usr_share_applications = Path.home() / ".local/share/applications"
-    usr_share_completions = None
+    usr_share_completions = Path.home() / ".local/share/bash-completion/completions"
     site_packages = Path(site.getusersitepackages())
     plugin_path = Path.home() / ".local/share" / plugin_sub_path
     schemas_path = Path.home() / ".local/share/glib-2.0/schemas"
