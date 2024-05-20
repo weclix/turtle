@@ -182,7 +182,7 @@ class Turtle():
                 if is_merge:
                     self.repo.state_cleanup()
             except Exception as ex:
-                total = -1
+                total = 0
                 error = str(ex)
 
         return total, error
