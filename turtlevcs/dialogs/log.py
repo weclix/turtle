@@ -43,6 +43,7 @@ class LogListModelEntry(GObject.Object):
     message = None
     message_full = None
     author = None
+    gpg_signature = None
     diff = None
     node = -1
     lines = []
@@ -50,7 +51,7 @@ class LogListModelEntry(GObject.Object):
     color = -1
     controller = None
 
-    def __init__(self, short_id, hex, message, author, date):
+    def __init__(self, short_id, hex, message, author, date, gpg_signature=None):
         GObject.Object.__init__(self)
         self.short_id = short_id
         self.hex = hex
@@ -58,6 +59,19 @@ class LogListModelEntry(GObject.Object):
         self.message_full = message.strip()
         self.message = self.message_full.split("\n")[0]
         self.author = author
+        if gpg_signature and gpg_signature[0] and gpg_signature[1]:
+            from gnupg import GPG
+            from io import BytesIO
+            from tempfile import NamedTemporaryFile
+            gpg = GPG()
+            with NamedTemporaryFile() as f:
+                f.write(gpg_signature[1])
+                f.seek(0)
+                verified = gpg.verify_file(BytesIO(gpg_signature[0]), f.name)
+                self.gpg_signature = (
+                    f"signed by \"{verified.username}\"\n"
+                    f"using key \"{verified.fingerprint}\"\n"
+                    f"[{verified.trust_text}]")
         if date:
             timestamp = datetime.fromtimestamp(date, timezone.utc).astimezone()
             time_diff = datetime.now(timezone.utc).astimezone() - timestamp
@@ -214,7 +228,8 @@ class LogCalculator():
                 hex=commit.hex,
                 message=commit.message,
                 author=commit.author.name,
-                date=commit.commit_time)
+                date=commit.commit_time,
+                gpg_signature=commit.gpg_signature)
 
             # calculate graph data
             parents = []
@@ -749,8 +764,16 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         item = listitem.get_item()
         super_box = listitem.get_child()
         box = super_box.get_first_child()
+        tooltip = ""
+
         if item.message != item.message_full:
-            box.set_tooltip_text(f"Full commit message:\n{item.message_full}")
+            tooltip += f"\"{item.message_full}\""
+
+        if item.gpg_signature:
+            tooltip += f"\n\n{item.gpg_signature}"
+
+        if len(tooltip) > 0:
+            box.set_tooltip_text(tooltip.strip())
 
         # remove all childs but the last one (contains the message)
         child = box.get_first_child()
