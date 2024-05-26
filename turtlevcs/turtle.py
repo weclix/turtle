@@ -877,20 +877,18 @@ class Turtle():
         return message, title
 
     def sign_message(self, message, gpg_key=None, gpg_password=None) -> str:
-        try:
-            from gnupg import GPG
-            from io import BytesIO
-            gpg = GPG()
-            signed_message = gpg.sign_file(
-                BytesIO(message.encode()),
-                detach=True,
-                keyid=gpg_key)
+        from gnupg import GPG
+        from io import BytesIO
+        gpg = GPG()
+        signed_message = gpg.sign_file(
+            BytesIO(message.encode()),
+            detach=True,
+            keyid=gpg_key)
 
+        if signed_message.returncode == 0:
             return signed_message
-        except Exception as _ex:
-            pass
 
-        return None
+        raise Exception(f"failed signing message: {signed_message.status}")
 
     def _do_merge_commit(self, index, merge_head, merge_head_name):
         signature = turtlevcs.get_author(self.repo)
