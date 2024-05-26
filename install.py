@@ -151,7 +151,6 @@ symbolic_apps = Path("symbolic/apps")
 TURTLE_SVG = "de.philippun1.turtle.svg"
 TURTLE_SYMBOLIC_SVG = "de.philippun1.turtle-symbolic.svg"
 TURTLE_NAUTILUS_PY = "turtle_nautilus.py"
-TURTLE_NAUTILUS_FLATPAK_PY = "turtle_nautilus_flatpak.py"
 TURTLE_NAUTILUS_GTK3_PY = "turtle_nautilus-gtk3.py"
 TURTLE_NAUTILUS_COMPARE_PY = "turtle_nautilus_compare.py"
 TURTLE_CAJA_PY = "turtle_caja.py"
@@ -174,7 +173,7 @@ if not arguments.user:
 selected_plugin, plugin_sub_path, plugin_file_name = _detect_plugin(arguments.plugin)
 
 # FIXME: These should respect the xdg-spec
-if arguments.user:
+if arguments.user or arguments.flatpak:
     usr_bin = Path.home() / ".local/bin"
     usr_icons_hicolor = Path.home() / ".local/share/icons/hicolor"
     usr_share_applications = Path.home() / ".local/share/applications"
@@ -195,8 +194,18 @@ else:
 if arguments.subparser == "install":
     if arguments.flatpak:
         if selected_plugin == NAUTILUS:
-            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_FLATPAK_PY,
-                    plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_PY,
+                    plugin_path / TURTLE_NAUTILUS_PY)
+            _copy_or_link(FILE_PATH / "turtlevcs" / "service.py",
+                    site_packages / TURTLEVCS / "service.py")
+            _copy_or_link(FILE_PATH / "turtlevcs" / "__init__.py",
+                    site_packages / TURTLEVCS / "__init__.py")
+
+            print("copy flatpak plugin and replace turtle_cli with flatpak run")
+            with open(FILE_PATH / "turtlevcs" / "turtle_plugin.py", "rt") as fin:
+                with open(site_packages / TURTLEVCS / "turtle_plugin.py", "wt") as fout:
+                    for line in fin:
+                        fout.write(line.replace("os.system(\"turtle_cli", "os.system(\"flatpak run de.philippun1.turtle"))
         else:
             print("Currently only nautilus plugin is supported with flatpak")
     else:
@@ -231,7 +240,6 @@ elif arguments.subparser == "uninstall":
     _remove(usr_share_applications / DESKTOP)
     _remove(usr_share_completions / TURTLE_CLI)
     _remove(plugin_path / plugin_file_name)
-    _remove(plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
     if selected_plugin == NAUTILUS:
         _remove(plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)

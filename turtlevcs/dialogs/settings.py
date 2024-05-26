@@ -22,10 +22,7 @@ import pygit2
 import turtlevcs
 from turtlevcs.dialogs import Notification, Information
 from turtlevcs.turtle_app import TurtleApp
-try:
-    from turtlevcs.turtle_plugin import TurtleServiceConnector
-except ImportError:
-    pass # not available in flatpak
+from turtlevcs.service import TurtleServiceConnector
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -95,11 +92,7 @@ class SettingsWindow(Adw.PreferencesWindow):
 
         self._init_settings()
 
-        is_flatpak = os.getenv("container")
-        if is_flatpak:
-            self.remove(self.service_page)
-        else:
-            self._refresh_service_status()
+        self._refresh_service_status()
 
     def _init_settings(self):
         if self.settings:

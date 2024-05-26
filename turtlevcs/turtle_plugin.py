@@ -45,7 +45,7 @@ class TurtlePlugin(TurtleServiceConnector):
 
         self._get_bus()
 
-        if self.settings.get_boolean("start-service-automatically"):
+        if self.settings and self.settings.get_boolean("start-service-automatically"):
             self.restart_service()
 
     def _open_turtle(self, module, path):
@@ -252,7 +252,7 @@ class TurtlePlugin(TurtleServiceConnector):
                 submenu = self.__create_submenu(path, additional, is_file)
                 menu_items = menu_entries + [submenu]
         except Exception as _ex:
-            if self.settings.get_boolean("enable-everywhere"):
+            if self.settings and self.settings.get_boolean("enable-everywhere"):
                 submenu = self.__create_submenu(path, additional, non_repo=True)
                 menu_items = [submenu]
 
@@ -306,7 +306,7 @@ class TurtlePlugin(TurtleServiceConnector):
             path,
             self._check_folder_async_finished,
             self._check_folder_async_error,
-            self.settings.get_boolean("start-service-automatically"))
+            self.settings.get_boolean("start-service-automatically") if self.settings else False)
 
     def _check_folder_async_finished(self, status):
         try:

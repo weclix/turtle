@@ -1,7 +1,7 @@
 {
   "app-id": "de.philippun1.turtle",
   "runtime": "org.gnome.Platform",
-  "runtime-version": "44",
+  "runtime-version": "46",
   "sdk": "org.gnome.Sdk",
   "command": "turtle_cli",
   "finish-args" : [
@@ -24,6 +24,7 @@
       },
       "build-commands": [
         "install -D turtle_cli /app/bin/turtle_cli",
+        "install -D turtle_service /app/bin/turtle_service",
         "install -D de.philippun1.turtle.desktop /app/share/applications/de.philippun1.turtle.desktop",
         "install -D de.philippun1.turtle.gschema.xml /app/share/glib-2.0/schemas/de.philippun1.turtle.gschema.xml",
         "glib-compile-schemas /app/share/glib-2.0/schemas",
@@ -38,6 +39,10 @@
         {
           "type": "file",
           "path": "turtle_cli"
+        },
+        {
+          "type": "file",
+          "path": "turtle_service"
         },
         {
           "type": "file",
