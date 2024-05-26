@@ -27,7 +27,7 @@ from gi.repository import GLib
 from turtlevcs import TURTLE_APP_ID
 
 
-TURTLE_OBJECT_PATH = "/TurtleService"
+TURTLE_OBJECT_PATH = "/Service"
 
 
 class TurtleStatusChecker:
@@ -191,7 +191,7 @@ class TurtleServiceConnector:
             self._get_bus()
             _turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
         except dbus.exceptions.DBusException as _ex:
-            _process = subprocess.Popen([sys.executable, __file__], stdout=subprocess.PIPE)
+            _process = subprocess.Popen(["turtle_service", __file__], stdout=subprocess.PIPE)
 
     def _status_for_path_from_service(self, path, reply_handler, error_handler, restart_service):
         try:
@@ -213,12 +213,3 @@ class TurtleServiceConnector:
             turtle.shutdown(dbus_interface=TURTLE_APP_ID)
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")
-
-
-if __name__ == "__main__":
-    DBusGMainLoop(set_as_default=True)
-    _mainloop = GLib.MainLoop()
-    _session_bus = dbus.SessionBus()
-    _name = dbus.service.BusName(TURTLE_APP_ID, _session_bus)
-    _object = TurtleService(_mainloop, _session_bus, TURTLE_OBJECT_PATH)
-    _mainloop.run()

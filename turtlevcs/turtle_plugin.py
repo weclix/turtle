@@ -21,7 +21,7 @@ import pathlib
 import pygit2
 from gi.repository import Gio
 import turtlevcs
-from turtlevcs.turtle_service import TurtleServiceConnector
+from turtlevcs.service import TurtleServiceConnector
 
 
 class TurtlePlugin(TurtleServiceConnector):

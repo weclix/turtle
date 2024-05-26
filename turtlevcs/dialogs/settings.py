@@ -236,7 +236,7 @@ class SettingsWindow(Adw.PreferencesWindow):
         pids = []
 
         for process in processes:
-            if "turtle_service.py" in process:
+            if "turtle_service" in process:
                 values = process.strip().split(" ", 1)
                 pid = values[0]
                 pids.append(pid)

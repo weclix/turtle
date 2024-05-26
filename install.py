@@ -159,6 +159,7 @@ TURTLE_NEMO_PY = "turtle_nemo.py"
 TURTLE_THUNAR_PY = "turtle_thunar.py"
 TURTLEVCS = "turtlevcs"
 TURTLE_CLI = "turtle_cli"
+TURTLE_SERVICE = "turtle_service"
 
 if not arguments.user:
     # check for immutable filesystems, i.e. OSTree
@@ -201,6 +202,7 @@ if arguments.subparser == "install":
     else:
         _copy_or_link(FILE_PATH / TURTLEVCS, site_packages / TURTLEVCS)
         _copy_or_link(FILE_PATH / TURTLE_CLI, usr_bin / TURTLE_CLI)
+        _copy_or_link(FILE_PATH / TURTLE_SERVICE, usr_bin / TURTLE_SERVICE)
         _copy_or_link(FILE_PATH / "data" / DESKTOP, usr_share_applications / DESKTOP)
         _copy_or_link(FILE_PATH / "plugins" / plugin_file_name, plugin_path / plugin_file_name)
         if selected_plugin == NAUTILUS:
@@ -225,6 +227,7 @@ if arguments.subparser == "install":
 elif arguments.subparser == "uninstall":
     _remove(site_packages / TURTLEVCS)
     _remove(usr_bin / TURTLE_CLI)
+    _remove(usr_bin / TURTLE_SERVICE)
     _remove(usr_share_applications / DESKTOP)
     _remove(usr_share_completions / TURTLE_CLI)
     _remove(plugin_path / plugin_file_name)
