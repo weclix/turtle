@@ -101,6 +101,12 @@
                         <signal name="toggled" handler="_show_ignored_toggle_handler" />
                       </object>
                     </child>
+                    <child>
+                      <object class="GtkCheckButton" id="gpg_sign">
+                        <property name="label">Sign</property>
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
                   </object>
                 </child>
               </object>

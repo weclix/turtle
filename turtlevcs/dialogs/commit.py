@@ -39,6 +39,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     header_bar = Gtk.Template.Child()
     commit_button = Gtk.Template.Child()
     amend = Gtk.Template.Child()
+    gpg_sign = Gtk.Template.Child()
     message = Gtk.Template.Child()
     show_unversioned = Gtk.Template.Child()
     show_ignored = Gtk.Template.Child()
@@ -79,6 +80,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         settings = turtlevcs.get_settings()
         self.show_unversioned.set_active(settings.get_boolean("commit-show-unversioned"))
         self.show_ignored.set_active(settings.get_boolean("commit-show-ignored"))
+        self.gpg_sign.set_active(settings.get_boolean("gpg-auto-sign"))
         default_selection = CommitSelection(settings.get_enum("default-commit-selection"))
         self.__update(preselection=default_selection)
         self.file_list = None # reset preselection file_list
@@ -143,7 +145,9 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
                 else:
                     files.append(item.path)
 
-        total, error = self.turtle.commit(message, amend, files, deleted_files)
+        settings = turtlevcs.get_settings()
+        gpg_key = settings.get_string("gpg-key")
+        total, error = self.turtle.commit(message, amend, files, deleted_files, self.gpg_sign.get_active(), gpg_key)
 
         if total > 0:
             summary = "Commited"

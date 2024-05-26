@@ -131,12 +131,16 @@ class Turtle():
 
         return total + total_deleted
 
-    def commit(self, message, amend, files, deleted_files):
+    def commit(self, message, amend, files, deleted_files, gpg_sign=False, gpg_key=None):
         """ commit files """
         error = None
         is_merge = False
         merge_head = None
         total = 0
+
+        if amend and gpg_sign:
+            error = "Cannot amend and sign at the same time"
+            return total, error
 
         try:
             ref = self.repo.head.name
@@ -175,6 +179,12 @@ class Turtle():
                     commit = self.repo[self.repo.head.target]
                     self.repo.amend_commit(
                         commit, "HEAD", None, signature, message, tree)
+                elif gpg_sign:
+                    commit_string = self.repo.create_commit_string(
+                        signature, signature, message, tree, parents)
+                    signed_string = self.sign_message(commit_string, gpg_key)
+                    commit = self.repo.create_commit_with_signature(commit_string, signed_string.data.decode("utf8"))
+                    self.repo.head.set_target(commit)
                 else:
                     self.repo.create_commit(
                         ref, signature, signature, message, tree, parents)
@@ -865,6 +875,22 @@ class Turtle():
                         message = "Fix conflicts and then commit the result"
 
         return message, title
+
+    def sign_message(self, message, gpg_key=None, gpg_password=None) -> str:
+        try:
+            from gnupg import GPG
+            from io import BytesIO
+            gpg = GPG()
+            signed_message = gpg.sign_file(
+                BytesIO(message.encode()),
+                detach=True,
+                keyid=gpg_key)
+
+            return signed_message
+        except Exception as _ex:
+            pass
+
+        return None
 
     def _do_merge_commit(self, index, merge_head, merge_head_name):
         signature = turtlevcs.get_author(self.repo)

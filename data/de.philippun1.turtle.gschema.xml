@@ -54,6 +54,20 @@
         SSH key to use for remote operations
       </description>
     </key>
+    <key name="gpg-auto-sign" type="b">
+      <default>false</default>
+      <summary>Auto sign commits</summary>
+      <description>
+        Sign commits with GPG key by default
+      </description>
+    </key>
+    <key name="gpg-key" type="s">
+      <default>""</default>
+      <summary>GPG key</summary>
+      <description>
+        GPG key used to sign commits, use default if empty.
+      </description>
+    </key>
 
 
     <!-- defaults -->
