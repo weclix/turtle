@@ -28,5 +28,5 @@ if __name__ == "__main__":
     _mainloop = GLib.MainLoop()
     _session_bus = dbus.SessionBus()
     _name = dbus.service.BusName(TURTLE_APP_ID, _session_bus)
-    _object = TurtleService(_mainloop, _session_bus, TURTLE_OBJECT_PATH)
+    _object = TurtleService(_session_bus, TURTLE_OBJECT_PATH)
     _mainloop.run()

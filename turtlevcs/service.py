@@ -16,15 +16,12 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-import sys
 from pathlib import Path
-import subprocess
 import dbus
 import dbus.service
 from dbus.mainloop.glib import DBusGMainLoop
 import pygit2
-from gi.repository import GLib
-from turtlevcs import TURTLE_APP_ID
+from turtlevcs import TURTLE_APP_ID, get_settings
 
 
 TURTLE_OBJECT_PATH = "/Service"
@@ -141,9 +138,8 @@ class TurtleStatusChecker:
 class TurtleService(dbus.service.Object):
     """ turtle dbus service """
 
-    def __init__(self, mainloop, connection, object_path):
+    def __init__(self, connection, object_path):
         dbus.service.Object.__init__(self, connection, object_path)
-        self.mainloop = mainloop
 
     @dbus.service.method(TURTLE_APP_ID,
                          in_signature='s', out_signature='i')
@@ -161,11 +157,14 @@ class TurtleService(dbus.service.Object):
     def get_pid(self):
         """ retrieve the pid of this process """
         return os.getpid()
-
-    @dbus.service.method(TURTLE_APP_ID)
-    def shutdown(self):
-        """ exit the main loop and shutdown service """
-        self.mainloop.quit()
+    
+    @dbus.service.method(TURTLE_APP_ID,
+                         in_signature='s', out_signature='b')
+    def get_setting_bool(self, setting):
+        """ retrieve the pid of this process """
+        settings = get_settings()
+        value = settings.get_boolean(setting)
+        return value
 
 
 class TurtleServiceConnector:
@@ -180,6 +179,13 @@ class TurtleServiceConnector:
         turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
         return turtle.get_pid(dbus_interface=TURTLE_APP_ID)
 
+    def get_setting_bool(self, setting):
+        """ get pid of current turtle service process """
+        self._get_bus()
+
+        turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
+        return turtle.get_setting_bool(setting, dbus_interface=TURTLE_APP_ID)
+
     def _get_bus(self):
         if self.session_bus is None:
             DBusGMainLoop(set_as_default=True)
@@ -193,14 +199,5 @@ class TurtleServiceConnector:
                         dbus_interface=TURTLE_APP_ID,
                         reply_handler=reply_handler,
                         error_handler=error_handler)
-        except dbus.DBusException as ex:
-            print(f"dbus communication failed: {str(ex)}")
-
-    def shutdown(self):
-        """ shutdown the turtle service """
-        try:
-            self._get_bus()
-            turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-            turtle.shutdown(dbus_interface=TURTLE_APP_ID)
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")

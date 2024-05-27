@@ -27,29 +27,30 @@ from turtlevcs.service import TurtleServiceConnector
 class TurtlePlugin(TurtleServiceConnector):
     """ turtle plugin """
 
+    turtle_cli = None
+
     repo = None
     file = None
 
-    settings = None
     menu_item_creator = None
     menu_creator = None
     info_provider_update_complete_invoke = None
 
     current_data = None
 
-    def __init__(self, menu_item_creator, menu_creator, info_provider_update_complete_invoke):
-        self.settings = turtlevcs.get_settings()
+    def __init__(self, menu_item_creator, menu_creator, info_provider_update_complete_invoke, flatpak=False):
         self.menu_item_creator = menu_item_creator
         self.menu_creator = menu_creator
         self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
+        self.turtle_cli = f"flatpak run {turtlevcs.TURTLE_APP_ID}" if flatpak else "turtle_cli"
 
-        self._get_bus()
-
-        if self.settings and self.settings.get_boolean("start-service-automatically"):
-            self.restart_service()
+        try:
+            self._get_bus()
+        except Exception as ex:
+            print(f"cannot connect to dbus service: {str(ex)}")
 
     def _open_turtle(self, module, path):
-        os.system("turtle_cli '" + module + "' '" + path + "' &")
+        os.system(f"{self.turtle_cli} '{module}' '{path}' &")
 
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)
@@ -252,7 +253,7 @@ class TurtlePlugin(TurtleServiceConnector):
                 submenu = self.__create_submenu(path, additional, is_file)
                 menu_items = menu_entries + [submenu]
         except Exception as _ex:
-            if self.settings and self.settings.get_boolean("enable-everywhere"):
+            if self.get_setting_bool("enable-everywhere"):
                 submenu = self.__create_submenu(path, additional, non_repo=True)
                 menu_items = [submenu]
 
@@ -260,7 +261,7 @@ class TurtlePlugin(TurtleServiceConnector):
 
     def update_file_info_full(self, provider, handle, closure, file):
         """ update_file_info_full from Nautilus.InfoProvider """
-        if self.settings and not self.settings.get_boolean("show-emblems"):
+        if not self.get_setting_bool("show-emblems"):
             return True
 
         try:
@@ -288,9 +289,9 @@ class TurtlePlugin(TurtleServiceConnector):
                         self._check_folder_async(path, provider, handle, closure)
                         return False
                 except Exception as _ex:
-                    print(f"update_file_info_full - 1: {str(_ex)}")
+                    pass
         except Exception as _ex:
-            print(f"update_file_info_full - 2: {str(_ex)}")
+            pass
 
         return True
 
@@ -305,8 +306,7 @@ class TurtlePlugin(TurtleServiceConnector):
         self._status_for_path_from_service(
             path,
             self._check_folder_async_finished,
-            self._check_folder_async_error,
-            self.settings.get_boolean("start-service-automatically") if self.settings else False)
+            self._check_folder_async_error)
 
     def _check_folder_async_finished(self, status):
         try:

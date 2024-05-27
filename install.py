@@ -153,11 +153,15 @@ symbolic_apps = Path("symbolic/apps")
 TURTLE_SVG = "de.philippun1.turtle.svg"
 TURTLE_SYMBOLIC_SVG = "de.philippun1.turtle-symbolic.svg"
 TURTLE_NAUTILUS_PY = "turtle_nautilus.py"
+TURTLE_NAUTILUS_FLATPAK_PY = "turtle_nautilus_flatpak.py"
 TURTLE_NAUTILUS_GTK3_PY = "turtle_nautilus-gtk3.py"
 TURTLE_NAUTILUS_COMPARE_PY = "turtle_nautilus_compare.py"
 TURTLE_CAJA_PY = "turtle_caja.py"
 TURTLE_NEMO_PY = "turtle_nemo.py"
 TURTLE_THUNAR_PY = "turtle_thunar.py"
+TURTLE_PLUGIN_PY = "turtle_plugin.py"
+SERVICE_PY = "service.py"
+INIT_PY = "__init__.py"
 TURTLEVCS = "turtlevcs"
 TURTLE_CLI = "turtle_cli"
 TURTLE_SERVICE = "turtle_service"
@@ -201,17 +205,13 @@ if arguments.subparser == "install":
     if arguments.flatpak:
         if selected_plugin == NAUTILUS:
             _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_PY,
-                    plugin_path / TURTLE_NAUTILUS_PY)
-            _copy_or_link(FILE_PATH / "turtlevcs" / "service.py",
-                    site_packages / TURTLEVCS / "service.py")
-            _copy_or_link(FILE_PATH / "turtlevcs" / "__init__.py",
-                    site_packages / TURTLEVCS / "__init__.py")
-
-            print("copy flatpak plugin and replace turtle_cli with flatpak run")
-            with open(FILE_PATH / "turtlevcs" / "turtle_plugin.py", "rt") as fin:
-                with open(site_packages / TURTLEVCS / "turtle_plugin.py", "wt") as fout:
-                    for line in fin:
-                        fout.write(line.replace("os.system(\"turtle_cli", "os.system(\"flatpak run de.philippun1.turtle"))
+                    plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
+            _copy_or_link(FILE_PATH / TURTLEVCS / TURTLE_PLUGIN_PY,
+                    site_packages / TURTLEVCS / TURTLE_PLUGIN_PY)
+            _copy_or_link(FILE_PATH / TURTLEVCS / SERVICE_PY,
+                    site_packages / TURTLEVCS / SERVICE_PY)
+            _copy_or_link(FILE_PATH / TURTLEVCS / INIT_PY,
+                    site_packages / TURTLEVCS / INIT_PY)
         else:
             print("Currently only nautilus plugin is supported with flatpak")
     else:
@@ -250,6 +250,7 @@ elif arguments.subparser == "uninstall":
     _remove(usr_share_completions / TURTLE_CLI)
     _remove(usr_share_services / SERVICE)
     _remove(plugin_path / plugin_file_name)
+    _remove(plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
     if selected_plugin == NAUTILUS:
         _remove(plugin_path / TURTLE_NAUTILUS_COMPARE_PY)
     _remove(usr_icons_hicolor / scalable_apps / TURTLE_SVG)
