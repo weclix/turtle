@@ -26,6 +26,7 @@
         "install -D turtle_cli /app/bin/turtle_cli",
         "install -D turtle_service /app/bin/turtle_service",
         "install -D de.philippun1.turtle.desktop /app/share/applications/de.philippun1.turtle.desktop",
+        "install -D de.philippun1.turtle.flatpak.service /app/share/dbus-1/services/de.philippun1.turtle.service",
         "install -D de.philippun1.turtle.gschema.xml /app/share/glib-2.0/schemas/de.philippun1.turtle.gschema.xml",
         "glib-compile-schemas /app/share/glib-2.0/schemas",
         "install -D de.philippun1.turtle.metainfo.xml /app/share/metainfo/de.philippun1.turtle.metainfo.xml",
@@ -55,6 +56,10 @@
         {
           "type": "file",
           "path": "data/de.philippun1.turtle.desktop"
+        },
+        {
+          "type": "file",
+          "path": "data/de.philippun1.turtle.flatpak.service"
         },
         {
           "type": "file",

@@ -275,47 +275,7 @@
                 <property name="title">Pid</property>
                 <property name="subtitle">Process id</property>
                 <child>
-                  <object class="GtkLabel" id="service_pids">
-                    <property name="valign">center</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-
-            <child>
-              <object class="AdwActionRow">
-                <property name="title">Actions</property>
-                <property name="subtitle">Service actions</property>
-                <child>
-                  <object class="GtkButton" id="stop_service">
-                    <property name="label">Stop</property>
-                    <property name="valign">center</property>
-                    <signal name="clicked" handler="_stop_service" />
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkButton" id="start_service">
-                    <property name="label">Start</property>
-                    <property name="valign">center</property>
-                    <signal name="clicked" handler="_start_service" />
-                  </object>
-                </child>
-              </object>
-            </child>
-
-          </object>
-        </child>
-
-        <child>
-          <object class="AdwPreferencesGroup">
-            <property name="title">Startup</property>
-
-            <child>
-              <object class="AdwActionRow">
-                <property name="title">Start automatically</property>
-                <property name="subtitle">Start service automatically</property>
-                <child>
-                  <object class="GtkSwitch" id="start_service_automatically">
+                  <object class="GtkLabel" id="service_pid">
                     <property name="valign">center</property>
                   </object>
                 </child>

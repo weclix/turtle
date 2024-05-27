@@ -146,6 +146,8 @@ DEVELOPMENT = arguments.dev
 data_icons_hicolor = Path("data/icons/hicolor")
 SCHEMA = "de.philippun1.turtle.gschema.xml"
 DESKTOP = "de.philippun1.turtle.desktop"
+SERVICE = "de.philippun1.turtle.service"
+SERVICE_LOCAL = "de.philippun1.turtle.local.service"
 scalable_apps = Path("scalable/apps")
 symbolic_apps = Path("symbolic/apps")
 TURTLE_SVG = "de.philippun1.turtle.svg"
@@ -178,17 +180,21 @@ if arguments.user or arguments.flatpak:
     usr_icons_hicolor = Path.home() / ".local/share/icons/hicolor"
     usr_share_applications = Path.home() / ".local/share/applications"
     usr_share_completions = Path.home() / ".local/share/bash-completion/completions"
+    usr_share_services = Path.home() / ".local/share/dbus-1/services"
     site_packages = Path(site.getusersitepackages())
     plugin_path = Path.home() / ".local/share" / plugin_sub_path
     schemas_path = Path.home() / ".local/share/glib-2.0/schemas"
+    service = SERVICE_LOCAL
 else:
     usr_bin = Path("/usr/bin")
     usr_icons_hicolor = Path("/usr/share/icons/hicolor")
     usr_share_applications = Path("/usr/share/applications")
     usr_share_completions = Path("/usr/share/bash-completion/completions")
+    usr_share_services = Path("/usr/share/dbus-1/services")
     site_packages = Path(site.getsitepackages()[-1])
     plugin_path = Path("/usr/share") / plugin_sub_path
     schemas_path = Path("/usr/share/glib-2.0/schemas")
+    service = SERVICE
 
 # install will create symbolic links
 if arguments.subparser == "install":
@@ -221,6 +227,9 @@ if arguments.subparser == "install":
         _copy_or_link(FILE_PATH / "data" / "completions" / TURTLE_CLI,
             usr_share_completions / TURTLE_CLI)
 
+        _copy_or_link(FILE_PATH / "data" / service,
+            usr_share_services / SERVICE)
+
         _copy_or_link(FILE_PATH / data_icons_hicolor / scalable_apps / TURTLE_SVG,
             usr_icons_hicolor / scalable_apps / TURTLE_SVG)
         _copy_or_link(FILE_PATH / data_icons_hicolor / symbolic_apps / TURTLE_SYMBOLIC_SVG,
@@ -239,6 +248,7 @@ elif arguments.subparser == "uninstall":
     _remove(usr_bin / TURTLE_SERVICE)
     _remove(usr_share_applications / DESKTOP)
     _remove(usr_share_completions / TURTLE_CLI)
+    _remove(usr_share_services / SERVICE)
     _remove(plugin_path / plugin_file_name)
     if selected_plugin == NAUTILUS:
         _remove(plugin_path / TURTLE_NAUTILUS_COMPARE_PY)

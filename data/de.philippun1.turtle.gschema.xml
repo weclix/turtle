@@ -109,15 +109,5 @@
       </description>
     </key>
 
-    <!-- service -->
-    <key name="start-service-automatically" type="b">
-      <default>true</default>
-      <summary>Start service automatically</summary>
-      <description>
-        Start service automatically with Nautilus
-      </description>
-    </key>
-
-
   </schema>
 </schemalist>

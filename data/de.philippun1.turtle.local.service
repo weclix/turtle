@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=de.philippun1.turtle
+Exec=/bin/sh -c "$HOME/.local/bin/turtle_service"

@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=de.philippun1.turtle
+Exec=/usr/bin/turtle_service

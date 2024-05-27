@@ -184,16 +184,9 @@ class TurtleServiceConnector:
         if self.session_bus is None:
             DBusGMainLoop(set_as_default=True)
             self.session_bus = dbus.SessionBus()
+        _turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
 
-    def restart_service(self):
-        """ restart the turtle service """
-        try:
-            self._get_bus()
-            _turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-        except dbus.exceptions.DBusException as _ex:
-            _process = subprocess.Popen(["turtle_service", __file__], stdout=subprocess.PIPE)
-
-    def _status_for_path_from_service(self, path, reply_handler, error_handler, restart_service):
+    def _status_for_path_from_service(self, path, reply_handler, error_handler):
         try:
             turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
             turtle.status_for_path(path,
@@ -202,8 +195,6 @@ class TurtleServiceConnector:
                         error_handler=error_handler)
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")
-            if restart_service:
-                self.restart_service()
 
     def shutdown(self):
         """ shutdown the turtle service """

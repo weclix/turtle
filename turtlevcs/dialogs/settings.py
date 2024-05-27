@@ -54,10 +54,7 @@ class SettingsWindow(Adw.PreferencesWindow):
     dialogs_stage_information = Gtk.Template.Child()
     debugging_full_trace = Gtk.Template.Child()
     service_page = Gtk.Template.Child()
-    service_pids = Gtk.Template.Child()
-    start_service = Gtk.Template.Child()
-    stop_service = Gtk.Template.Child()
-    start_service_automatically = Gtk.Template.Child()
+    service_pid = Gtk.Template.Child()
 
     open_dialog = None
 
@@ -162,12 +159,6 @@ class SettingsWindow(Adw.PreferencesWindow):
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
 
-            # service
-            self.settings.bind("start-service-automatically",
-                               self.start_service_automatically,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-
     def _on_dialogs_commit_selection_changed(self, widget, property):
         default_commit_selection = self.dialogs_commit_selection.get_selected()
         self.settings.set_enum("default-commit-selection", default_commit_selection)
@@ -223,51 +214,30 @@ class SettingsWindow(Adw.PreferencesWindow):
 
     @Gtk.Template.Callback()
     def _refresh_service_status(self, _widget=None):
-        output = check_output(["ps", "x"]).decode("utf8")
-        processes = output.split("\n")
-
         pids = []
+        container = os.getenv("container")
+        if not container:
+            output = check_output(["ps", "x"]).decode("utf8")
+            processes = output.split("\n")
 
-        for process in processes:
-            if "turtle_service" in process:
-                values = process.strip().split(" ", 1)
-                pid = values[0]
-                pids.append(pid)
+            for process in processes:
+                # check if the service runs in flatpak container
+                if "/app/bin/turtle_service" in process:
+                    values = process.strip().split(" ", 1)
+                    pid = values[0]
+                    pids.append(pid)
 
-        if len(pids) > 0:
-            self.service_pids.set_label(", ".join(pids))
-        else:
-            self.service_pids.set_label("(unavailable)")
+            if len(pids) > 0:
+                container = "flatpak, real pid: " + ",".join(pids)
 
         try:
-            is_runnig = True
             turtle_service = TurtleServiceConnector()
             current_pid = turtle_service.get_pid()
-        except Exception as _ex:
-            is_runnig = False
 
-        self.start_service.set_sensitive(not is_runnig)
-        self.stop_service.set_sensitive(is_runnig)
-
-    @Gtk.Template.Callback()
-    def _start_service(self, _widget):
-        try:
-            turtle_service = TurtleServiceConnector()
-            turtle_service.restart_service()
+            self.service_pid.set_label(
+                str(current_pid) + (" (" + container + ")" if container else ""))
         except Exception as _ex:
-            pass
-        finally:
-            GLib.timeout_add(200, self._refresh_service_status)
-
-    @Gtk.Template.Callback()
-    def _stop_service(self, _widget):
-        try:
-            turtle_service = TurtleServiceConnector()
-            turtle_service.shutdown()
-        except Exception as _ex:
-            pass
-        finally:
-            GLib.timeout_add(200, self._refresh_service_status)
+            self.service_pid.set_label("(unavailable)")
 
 
 if __name__ == "__main__":
