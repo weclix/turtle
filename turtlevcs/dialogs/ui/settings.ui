@@ -147,6 +147,25 @@
           </object>
         </child>
 
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Debugging</property>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Exception Trace</property>
+                <property name="subtitle">Show Full Exception Trace</property>
+                <child>
+                  <object class="GtkSwitch" id="debugging_full_trace">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
       </object>
     </child>
 
@@ -212,68 +231,6 @@
                 <property name="subtitle">Show Information Dialog</property>
                 <child>
                   <object class="GtkSwitch" id="dialogs_stage_information">
-                    <property name="valign">center</property>
-                  </object>
-                </child>
-              </object>
-            </child>
-
-          </object>
-        </child>
-
-      </object>
-    </child>
-
-    <child>
-      <object class="AdwPreferencesPage">
-        <property name="title">Tools</property>
-        <property name="icon-name">preferences-other-symbolic</property>
-
-        <child>
-          <object class="AdwPreferencesGroup">
-            <property name="title">External Tools</property>
-            <!-- TODO implement external tools -->
-            <property name="sensitive">0</property>
-
-            <child>
-              <object class="AdwEntryRow">
-                <property name="title">Diff Tool</property>
-                <property name="text">meld</property>
-                <child>
-                  <object class="GtkButton">
-                    <property name="icon-name">folder-open-symbolic</property>
-                    <property name="valign">center</property>
-                    <!-- <signal name="state-set" handler="diff_tool_open" /> -->
-                  </object>
-                </child>
-              </object>
-            </child>
-            <child>
-              <object class="AdwEntryRow">
-                <property name="title">Resolve Tool</property>
-                <child>
-                  <object class="GtkButton">
-                    <property name="icon-name">folder-open-symbolic</property>
-                    <property name="valign">center</property>
-                    <!-- <signal name="state-set" handler="resolve_tool_open" /> -->
-                  </object>
-                </child>
-              </object>
-            </child>
-
-          </object>
-        </child>
-
-        <child>
-          <object class="AdwPreferencesGroup">
-            <property name="title">Debugging</property>
-
-            <child>
-              <object class="AdwActionRow">
-                <property name="title">Exception Trace</property>
-                <property name="subtitle">Show Full Exception Trace</property>
-                <child>
-                  <object class="GtkSwitch" id="debugging_full_trace">
                     <property name="valign">center</property>
                   </object>
                 </child>
