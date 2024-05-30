@@ -118,8 +118,8 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
                         self.turtle.revert(item.path)
                         total += 1
                 else:
-                    if (item.status == pygit2.GIT_STATUS_INDEX_DELETED or
-                        item.status == pygit2.GIT_STATUS_WT_DELETED):
+                    if (item.status == pygit2.enums.FileStatus.INDEX_DELETED or
+                        item.status == pygit2.enums.FileStatus.WT_DELETED):
                         deleted_files.append(item.path)
                     else:
                         files.append(item.path)

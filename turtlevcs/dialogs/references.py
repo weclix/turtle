@@ -114,7 +114,7 @@ class ReferenceDetailsDialog(Adw.MessageDialog):
         elif name.startswith("refs/remotes/"):
             ref_type = "remote branch"
         elif name.startswith("refs/tags/"):
-            if ref_object.type == pygit2.GIT_OBJ_TAG:
+            if ref_object.type == pygit2.enums.ObjectType.TAG:
                 ref_type = "annotated tag"
                 annotation = ref_object.message
             else:

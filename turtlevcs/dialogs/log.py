@@ -812,7 +812,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
                 if reference_name.startswith("refs/tags"):
                     color = get_theme_color_by_index(1)
                     ref = self.turtle.repo.revparse_single(reference_name)
-                    if ref.type == pygit2.GIT_OBJ_TAG:
+                    if ref.type == pygit2.enums.ObjectType.TAG:
                         label_branch.set_tooltip_text(f"Annotation:\n{ref.message.strip()}")
                 else:
                     color = get_theme_color_by_index(3 if name == self.current_branch else 0)

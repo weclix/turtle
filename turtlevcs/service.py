@@ -39,7 +39,7 @@ class TurtleStatusChecker:
 
     def check_folder(self):
         """ check status of folder """
-        status = pygit2.GIT_STATUS_CURRENT
+        status = pygit2.enums.FileStatus.CURRENT
         try:
             current_folder = self.repo.workdir
             new_repo_status = {}
@@ -52,10 +52,10 @@ class TurtleStatusChecker:
                 repo_status = self.repo.status(ignored=True)
 
                 for key, value in repo_status.items():
-                    if value == pygit2.GIT_STATUS_IGNORED:
+                    if value == pygit2.enums.FileStatus.IGNORED:
                         if current_folder.startswith(key):
                             # folder is ignored so we can return value already
-                            return pygit2.GIT_STATUS_IGNORED
+                            return pygit2.enums.FileStatus.IGNORED
                         else:
                             ignored_folders.append(key)
                     elif key.startswith(current_folder):
@@ -69,35 +69,35 @@ class TurtleStatusChecker:
         return status
 
     def __check_specific_folder(self, repo_status, current_folder, ignored_folders):
-        status = pygit2.GIT_STATUS_CURRENT
+        status = pygit2.enums.FileStatus.CURRENT
 
         if len(repo_status) > 0 or len(ignored_folders) > 0:
             if current_folder in repo_status:
-                if repo_status[current_folder] == pygit2.GIT_STATUS_IGNORED:
+                if repo_status[current_folder] == pygit2.enums.FileStatus.STATUS_IGNORED:
                     # folder is ignored, we can return at once
-                    return pygit2.GIT_STATUS_IGNORED
+                    return pygit2.enums.FileStatus.STATUS_IGNORED
 
             status_modified = [
-                pygit2.GIT_STATUS_CONFLICTED,
-                pygit2.GIT_STATUS_WT_TYPECHANGE,
-                pygit2.GIT_STATUS_WT_MODIFIED,
+                pygit2.enums.FileStatus.CONFLICTED,
+                pygit2.enums.FileStatus.WT_TYPECHANGE,
+                pygit2.enums.FileStatus.WT_MODIFIED,
                 # we treat index changed status as regular wt changed status inside a folder
-                pygit2.GIT_STATUS_INDEX_TYPECHANGE,
-                pygit2.GIT_STATUS_INDEX_MODIFIED,
+                pygit2.enums.FileStatus.INDEX_TYPECHANGE,
+                pygit2.enums.FileStatus.INDEX_MODIFIED,
             ]
 
             try:
                 values = repo_status.values()
                 if any(status in status_modified for status in values):
-                    status = pygit2.GIT_STATUS_WT_MODIFIED
+                    status = pygit2.enums.FileStatus.WT_MODIFIED
                 else:
                     wt_new_files = 0
                     index_new_files = 0
                     has_ignored_files = False
-                    if pygit2.GIT_STATUS_WT_NEW in values:
-                        wt_new_files = sum(i == pygit2.GIT_STATUS_WT_NEW for i in values)
-                    if pygit2.GIT_STATUS_INDEX_NEW in values:
-                        index_new_files = sum(i == pygit2.GIT_STATUS_INDEX_NEW for i in values)
+                    if pygit2.enums.FileStatus.WT_NEW in values:
+                        wt_new_files = sum(i == pygit2.enums.FileStatus.WT_NEW for i in values)
+                    if pygit2.enums.FileStatus.INDEX_NEW in values:
+                        index_new_files = sum(i == pygit2.enums.FileStatus.INDEX_NEW for i in values)
 
                     if wt_new_files > 0 or index_new_files > 0 or len(ignored_folders) > 0:
                         files_in_folder = []
@@ -120,17 +120,17 @@ class TurtleStatusChecker:
                         # only set new / ignored status if there are no other files in the folder
                         if wt_new_files + index_new_files == len(files_in_folder):
                             if index_new_files > 0:
-                                status = pygit2.GIT_STATUS_INDEX_NEW
+                                status = pygit2.enums.FileStatus.INDEX_NEW
                             elif wt_new_files > 0:
-                                status = pygit2.GIT_STATUS_WT_NEW
+                                status = pygit2.enums.FileStatus.WT_NEW
                             elif has_ignored_files:
-                                status = pygit2.GIT_STATUS_IGNORED
+                                status = pygit2.enums.FileStatus.IGNORED
             except Exception as _ex:
                 pass
         else:
             content = os.listdir(current_folder)
             if len(content) == 0:
-                status = pygit2.GIT_STATUS_INDEX_NEW
+                status = pygit2.enums.FileStatus.INDEX_NEW
 
         return status
 

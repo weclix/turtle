@@ -74,19 +74,19 @@ delta_status_icon_map = {
 VERSION = "0.8"
 TURTLE_APP_ID = "de.philippun1.turtle"
 
-STATUS_WT_BITMAP = (pygit2.GIT_STATUS_CONFLICTED +
-                    pygit2.GIT_STATUS_WT_DELETED +
-                    pygit2.GIT_STATUS_WT_MODIFIED +
-                    pygit2.GIT_STATUS_WT_NEW +
-                    pygit2.GIT_STATUS_WT_RENAMED +
-                    pygit2.GIT_STATUS_WT_TYPECHANGE +
-                    pygit2.GIT_STATUS_WT_UNREADABLE)
+STATUS_WT_BITMAP = (pygit2.enums.FileStatus.CONFLICTED +
+                    pygit2.enums.FileStatus.WT_DELETED +
+                    pygit2.enums.FileStatus.WT_MODIFIED +
+                    pygit2.enums.FileStatus.WT_NEW +
+                    pygit2.enums.FileStatus.WT_RENAMED +
+                    pygit2.enums.FileStatus.WT_TYPECHANGE +
+                    pygit2.enums.FileStatus.WT_UNREADABLE)
 
-STATUS_INDEX_BITMAP = (pygit2.GIT_STATUS_INDEX_DELETED +
-                       pygit2.GIT_STATUS_INDEX_MODIFIED +
-                       pygit2.GIT_STATUS_INDEX_NEW +
-                       pygit2.GIT_STATUS_INDEX_RENAMED +
-                       pygit2.GIT_STATUS_INDEX_TYPECHANGE)
+STATUS_INDEX_BITMAP = (pygit2.enums.FileStatus.INDEX_DELETED +
+                       pygit2.enums.FileStatus.INDEX_MODIFIED +
+                       pygit2.enums.FileStatus.INDEX_NEW +
+                       pygit2.enums.FileStatus.INDEX_RENAMED +
+                       pygit2.enums.FileStatus.INDEX_TYPECHANGE)
 
 def has_index_status(status):
     """ check if a status contains an index status """

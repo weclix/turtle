@@ -140,7 +140,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             item = self.listview.model.get_worktree_item(i)
             i += 1
             if item.selected:
-                if item.status == pygit2.GIT_STATUS_WT_DELETED:
+                if item.status == pygit2.enums.FileStatus.WT_DELETED:
                     deleted_files.append(item.path)
                 else:
                     files.append(item.path)
