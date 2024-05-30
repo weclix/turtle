@@ -29,7 +29,6 @@ dist = setup(
     install_requires=
     [
         "pygit2==1.14.1",
-        "python-gnupg==0.5.2",
         "dbus-python==1.3.2"
     ],
     packages=find_packages(),

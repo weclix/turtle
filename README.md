@@ -50,19 +50,18 @@ turtle_cli log ~/Projects/turtle
 - libadwaita        >= 1.2
 - python3-pygit2
 - python3-gi-cairo
-- python3-gnupg
 
 Nautilus plugin
 - nautilus-python   >= 4.0
 
 On Ubuntu/Debian you can run
 ```
-sudo apt install python3-pygit2 python3-gi-cairo python3-gnupg python3-nautilus meld
+sudo apt install python3-pygit2 python3-gi-cairo python3-nautilus meld
 ```
 
 On Fedora you can run
 ```
-sudo dnf install python3-pygit2 python3-gnupg nautilus-python meld
+sudo dnf install python3-pygit2 nautilus-python meld
 ```
 
 ## Setup

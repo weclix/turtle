@@ -22,7 +22,7 @@ import configparser
 import pygit2
 import gi
 from turtlevcs.colors import get_theme_colors, get_theme_color_by_index
-from turtlevcs.turtle import PullAction
+from turtlevcs.turtle import PullAction, verify_message
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
 from turtlevcs.dialogs.commit_table import CommitTable
@@ -60,18 +60,8 @@ class LogListModelEntry(GObject.Object):
         self.message = self.message_full.split("\n")[0]
         self.author = author
         if gpg_signature and gpg_signature[0] and gpg_signature[1]:
-            from gnupg import GPG
-            from io import BytesIO
-            from tempfile import NamedTemporaryFile
-            gpg = GPG()
-            with NamedTemporaryFile() as f:
-                f.write(gpg_signature[1])
-                f.seek(0)
-                verified = gpg.verify_file(BytesIO(gpg_signature[0]), f.name)
-                self.gpg_signature = (
-                    f"signed by \"{verified.username}\"\n"
-                    f"using key \"{verified.fingerprint}\"\n"
-                    f"[{verified.trust_text}]")
+            signer = verify_message(gpg_signature[1].decode(), gpg_signature[0].decode())
+            self.gpg_signature = f"signed by \"{signer}\"\n" if signer else "invalid signature\n"
         if date:
             timestamp = datetime.fromtimestamp(date, timezone.utc).astimezone()
             time_diff = datetime.now(timezone.utc).astimezone() - timestamp

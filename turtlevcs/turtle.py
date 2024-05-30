@@ -182,7 +182,7 @@ class Turtle():
                 elif gpg_sign:
                     commit_string = self.repo.create_commit_string(
                         signature, signature, message, tree, parents)
-                    signed_string = self.sign_message(commit_string, gpg_key)
+                    signed_string = sign_message(commit_string, gpg_key)
                     commit = self.repo.create_commit_with_signature(commit_string, signed_string)
                     self.repo.head.set_target(commit)
                 else:
@@ -876,36 +876,6 @@ class Turtle():
 
         return message, title
 
-    def sign_message(self, message, gpg_key=None, gpg_password=None) -> str:
-        import dbus
-        bus = dbus.SessionBus()
-        seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/crypto')
-        crypto = dbus.Interface(seahorse, 'org.gnome.seahorse.CryptoService')
-
-        if gpg_key:
-            gpg_key = f"openpgp:{gpg_key}"
-        else:
-            seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/keys/openpgp')
-            keys = dbus.Interface(seahorse, 'org.gnome.seahorse.Keys')
-            list = keys.ListKeys()
-
-            for key in list:
-                key_string = str(key)
-                if len(key_string.split(":")) == 2:
-                    gpg_key = key_string
-                    break
-
-        if gpg_key is None:
-            raise Exception("no gpg key available")
-
-        signed = crypto.SignText(gpg_key, 0, message)
-
-        signed_message = str(signed)
-        pos = signed_message.find("-----BEGIN PGP SIGNATURE-----")
-        signed_message = signed_message[pos:]
-
-        return signed_message
-
     def _do_merge_commit(self, index, merge_head, merge_head_name):
         signature = turtlevcs.get_author(self.repo)
         tree = index.write_tree()
@@ -939,3 +909,48 @@ def init(path, bare):
         bare,
         pygit2.enums.RepositoryInitFlag.MKPATH | pygit2.enums.RepositoryInitFlag.NO_REINIT)
     return repo
+
+def sign_message(message, gpg_key=None, gpg_password=None) -> str:
+    import dbus
+    bus = dbus.SessionBus()
+    seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/crypto')
+    crypto = dbus.Interface(seahorse, 'org.gnome.seahorse.CryptoService')
+
+    if gpg_key:
+        gpg_key = f"openpgp:{gpg_key}"
+    else:
+        seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/keys/openpgp')
+        keys = dbus.Interface(seahorse, 'org.gnome.seahorse.Keys')
+        list = keys.ListKeys()
+
+        for key in list:
+            key_string = str(key)
+            if len(key_string.split(":")) == 2:
+                gpg_key = key_string
+                break
+
+    if gpg_key is None:
+        raise Exception("no gpg key available")
+
+    signed = crypto.SignText(gpg_key, 0, message)
+
+    signed_message = str(signed)
+    pos = signed_message.find("-----BEGIN PGP SIGNATURE-----")
+    signed_message = signed_message[pos:]
+
+    return signed_message
+
+def verify_message(message, signed_message):
+    import dbus
+    bus = dbus.SessionBus()
+    seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/crypto')
+    crypto = dbus.Interface(seahorse, 'org.gnome.seahorse.CryptoService')
+
+    full_signed_message = (
+        "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\n" +
+        message + "\n" +
+        signed_message)
+
+    _verified, signer = crypto.VerifyText("openpgp", 1, full_signed_message)
+
+    return signer
