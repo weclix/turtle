@@ -21,6 +21,7 @@ from sys import argv
 import gi
 import turtlevcs
 from turtlevcs.dialogs import Notification
+from turtlevcs.dialogs.base import DialogBase
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
@@ -44,14 +45,17 @@ class TurtleApp(Adw.Application):
 
     def _on_activate(self, app):
         try:
-            if len(argv) > 1:
-                path = argv[1]
+            if issubclass(self.window_class, DialogBase):
+                if len(argv) > 1:
+                    path = argv[1]
+                else:
+                    path = os.getcwd()
+                if self.parameter:
+                    window = self.window_class(path, self.parameter)
+                else:
+                    window = self.window_class(path)
             else:
-                path = os.getcwd()
-            if self.parameter:
-                window = self.window_class(path, self.parameter)
-            else:
-                window = self.window_class(path)
+                window = self.window_class()
         except Exception as ex:
             settings = turtlevcs.get_settings()
             full_trace = settings.get_boolean("full-exception-trace")

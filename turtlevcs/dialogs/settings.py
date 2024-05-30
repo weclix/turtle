@@ -20,14 +20,15 @@ from subprocess import check_output
 import gi
 import pygit2
 import turtlevcs
-from turtlevcs.dialogs import Notification, Information
+from turtlevcs.dialogs import Notification, Information, Question
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.service import TurtleServiceConnector
+from turtlevcs.dialogs.plugin_installer import PluginInstaller
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio, GLib
+from gi.repository import Gtk, Gio, Gdk, GLib
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/settings.ui")
@@ -48,6 +49,7 @@ class SettingsWindow(Adw.PreferencesWindow):
     plugins_enable_everywhere = Gtk.Template.Child()
     plugins_show_emblems = Gtk.Template.Child()
     plugins_show_compare = Gtk.Template.Child()
+    plugins_install_row = Gtk.Template.Child()
     dialogs_commit_selection = Gtk.Template.Child()
     dialogs_commit_unversioned = Gtk.Template.Child()
     dialogs_commit_ignored = Gtk.Template.Child()
@@ -86,6 +88,10 @@ class SettingsWindow(Adw.PreferencesWindow):
         except Exception as ex:
             window = Notification(str(ex), title="Could not get author information", parent=self)
             window.set_visible(True)
+
+        container = os.getenv("container")
+        if not container:
+            self.plugins_install_row.set_visible(False)
 
         self._init_settings()
 
@@ -185,6 +191,11 @@ class SettingsWindow(Adw.PreferencesWindow):
 
         information = Information(title="Emblems", content=grid, parent=self)
         information.set_visible(True)
+
+    @Gtk.Template.Callback()
+    def _install_files_plugin(self, _widget):
+        installer = PluginInstaller(self)
+        installer.present()
 
     @Gtk.Template.Callback()
     def _credential_type_changed_handler(self, _widget):
