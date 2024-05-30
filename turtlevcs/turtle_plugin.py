@@ -27,8 +27,6 @@ from turtlevcs.service import TurtleServiceConnector
 class TurtlePlugin(TurtleServiceConnector):
     """ turtle plugin """
 
-    turtle_cli = None
-
     repo = None
     file = None
 
@@ -42,7 +40,6 @@ class TurtlePlugin(TurtleServiceConnector):
         self.menu_item_creator = menu_item_creator
         self.menu_creator = menu_creator
         self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
-        self.turtle_cli = f"flatpak run {turtlevcs.TURTLE_APP_ID}" if flatpak else "turtle_cli"
 
         try:
             self._get_bus()
@@ -50,7 +47,7 @@ class TurtlePlugin(TurtleServiceConnector):
             print(f"cannot connect to dbus service: {str(ex)}")
 
     def _open_turtle(self, module, path):
-        os.system(f"{self.turtle_cli} '{module}' '{path}' &")
+        os.system(f"turtle_cli '{module}' '{path}' &")
 
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)
@@ -73,7 +70,7 @@ class TurtlePlugin(TurtleServiceConnector):
             status = self.repo.status()
             file = path.removeprefix(self.repo.workdir)
             if file in status:
-                if status[file] & pygit2.GIT_STATUS_WT_MODIFIED > 0:
+                if status[file] & pygit2.enums.FileStatus.WT_MODIFIED > 0:
                     diff_file = self.menu_item_creator(
                         name=self.__create_menu_item_name("Diff", additional),
                         label="Diff")
@@ -324,12 +321,6 @@ class TurtlePlugin(TurtleServiceConnector):
                 True
             )
         except Exception as _ex:
-            pass
-
-        try:
-            if handle in self.timers:
-                del self.timers[handle]
-        except Exception:
             pass
 
     def _check_folder_async_error(self, error):

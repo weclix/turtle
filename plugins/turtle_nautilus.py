@@ -15,7 +15,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
-import os
 import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Nautilus, GObject
@@ -29,8 +28,7 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
         self.turtle = TurtlePlugin(
             self.__create_menu_item,
             self.__create_menu,
-            Nautilus.info_provider_update_complete_invoke,
-            flatpak="flatpak" in os.path.basename(__file__))
+            Nautilus.info_provider_update_complete_invoke)
 
     def __create_menu_item(self, name, label, tip="", icon=""):
         item = Nautilus.MenuItem(

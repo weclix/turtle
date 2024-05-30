@@ -159,9 +159,6 @@ TURTLE_NAUTILUS_COMPARE_PY = "turtle_nautilus_compare.py"
 TURTLE_CAJA_PY = "turtle_caja.py"
 TURTLE_NEMO_PY = "turtle_nemo.py"
 TURTLE_THUNAR_PY = "turtle_thunar.py"
-TURTLE_PLUGIN_PY = "turtle_plugin.py"
-SERVICE_PY = "service.py"
-INIT_PY = "__init__.py"
 TURTLEVCS = "turtlevcs"
 TURTLE_CLI = "turtle_cli"
 TURTLE_SERVICE = "turtle_service"
@@ -204,14 +201,8 @@ else:
 if arguments.subparser == "install":
     if arguments.flatpak:
         if selected_plugin == NAUTILUS:
-            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_PY,
+            _copy_or_link(FILE_PATH / "plugins" / TURTLE_NAUTILUS_FLATPAK_PY,
                     plugin_path / TURTLE_NAUTILUS_FLATPAK_PY)
-            _copy_or_link(FILE_PATH / TURTLEVCS / TURTLE_PLUGIN_PY,
-                    site_packages / TURTLEVCS / TURTLE_PLUGIN_PY)
-            _copy_or_link(FILE_PATH / TURTLEVCS / SERVICE_PY,
-                    site_packages / TURTLEVCS / SERVICE_PY)
-            _copy_or_link(FILE_PATH / TURTLEVCS / INIT_PY,
-                    site_packages / TURTLEVCS / INIT_PY)
         else:
             print("Currently only nautilus plugin is supported with flatpak")
     else:
