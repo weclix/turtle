@@ -925,9 +925,12 @@ def sign_message(message, gpg_key=None, gpg_password=None) -> str:
 
         for key in list:
             key_string = str(key)
-            if len(key_string.split(":")) == 2:
-                gpg_key = key_string
-                break
+            has, value = keys.GetKeyField(key, "flags")
+            if has:
+                flag = int(value)
+                if flag & 4 > 0:
+                    gpg_key = key_string
+                    break
 
     if gpg_key is None:
         raise Exception("no gpg key available")
