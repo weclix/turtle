@@ -18,6 +18,22 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2024-05-31" version="0.9">
+      <description>
+        <ul>
+          <li>Add functionality to sign commits via seahorse and show signatures in log</li>
+          <li>Flatpak version now also utilizes turtle service for faster emblem calculations</li>
+          <li>Add nautilus plugin installer dialog to install the plugin from within flatpak</li>
+          <li>Update flatpak runtime version to 46</li>
+          <li>Minor fixes</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/40">Can't install</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/41">Platform 44 is end-of-life</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/42">Create signed commits</issue>
+      </issues>
+    </release>
     <release date="2024-05-03" version="0.8">
       <description>
         <ul>
@@ -184,15 +200,19 @@
   </releases>
   <screenshots>
     <screenshot type="default">
-      <caption>Turtle dialogs</caption>
+      <caption>Some dialogs</caption>
       <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/9f8a7a35ff265dca14aba83ac0a7b20ac3073cf5/img/dialogs.png</image>
     </screenshot>
     <screenshot type="default">
-      <caption>Turtle emblem overview</caption>
+      <caption>Install files plugin</caption>
+      <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/9b6371f4836a725964ed2fc0c925b7c967be331c/img/plugin-install.png</image>
+    </screenshot>
+    <screenshot type="default">
+      <caption>Emblem overview</caption>
       <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/9f8a7a35ff265dca14aba83ac0a7b20ac3073cf5/img/emblems-overview.png</image>
     </screenshot>
     <screenshot type="default">
-      <caption>Turtle emblems</caption>
+      <caption>Emblems in action</caption>
       <image>https://gitlab.gnome.org/philippun1/turtle/-/raw/9f8a7a35ff265dca14aba83ac0a7b20ac3073cf5/img/emblems.png</image>
     </screenshot>
   </screenshots>
