@@ -102,7 +102,7 @@ def get_full_version():
     """ get full version string of turtle """
     try:
         repo = pygit2.Repository(os.path.realpath(__file__))
-        return f"{VERSION}-{repo.get(repo.head.target.hex).short_id}"
+        return f"{VERSION}-{repo.get(str(repo.head.target)).short_id}"
     except Exception:
         pass
     return VERSION

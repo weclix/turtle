@@ -86,7 +86,7 @@ class Turtle():
 
     def get_current_commit_hex(self):
         """ get hex of the currently checked out commit """
-        return self.repo.head.target.hex
+        return str(self.repo.head.target)
 
     def get_current_branch_name(self):
         """ get name of the currently checked out branch """
@@ -225,8 +225,8 @@ class Turtle():
         try:
             branch = self.repo.branches.get(branch_name)
 
-            latest_commit_id = branch.target
-            latest_commit = self.repo.revparse_single(latest_commit_id.hex)
+            latest_commit_id = str(branch.target)
+            latest_commit = self.repo.revparse_single(latest_commit_id)
 
             if remote_name is not None:
                 try:
@@ -374,8 +374,8 @@ class Turtle():
                 add_target_to_list(head_id, skip_head=False)
 
         else:
-            latest_commit_id = self.repo.head.target
-            latest_commit = self.repo.revparse_single(latest_commit_id.hex)
+            latest_commit_id = str(self.repo.head.target)
+            latest_commit = self.repo.revparse_single(latest_commit_id)
             walker = self.repo.walk(latest_commit.id, pygit2.enums.SortMode.TOPOLOGICAL)
             for commit in walker:
                 commit_list.append(commit)
@@ -434,7 +434,7 @@ class Turtle():
     def get_file_from_previous_commit(self, file):
         """ store content of file from previous commit into a tmp file and return temp file object """
         prev_commit = self.repo.revparse_single(self.repo.head.name)
-        hex = prev_commit.hex
+        hex = str(prev_commit.id)
 
         return self.get_file_from_commit(hex, file)
 
@@ -444,10 +444,10 @@ class Turtle():
 
         def add_branch_to_dict(branch):
             if not isinstance(branch.target, str):
-                if branch.target.hex in branch_dict:
-                    branch_dict[branch.target.hex].append((branch.name, branch_name))
+                if str(branch.target) in branch_dict:
+                    branch_dict[str(branch.target)].append((branch.name, branch_name))
                 else:
-                    branch_dict[branch.target.hex] = [(branch.name, branch_name)]
+                    branch_dict[str(branch.target)] = [(branch.name, branch_name)]
 
         if not hide_local:
             for branch_name in self.repo.branches.local:
@@ -467,11 +467,11 @@ class Turtle():
         for ref_name in self.repo.references:
             if regex.match(ref_name):
                 ref = self.repo.references[ref_name]
-                commit = ref.peel()
-                if commit.hex in tag_dict:
-                    tag_dict[commit.hex].append((ref.name, ref.shorthand))
+                commit = str(ref.target)
+                if commit in tag_dict:
+                    tag_dict[commit].append((ref.name, ref.shorthand))
                 else:
-                    tag_dict[commit.hex] = [(ref.name, ref.shorthand)]
+                    tag_dict[commit] = [(ref.name, ref.shorthand)]
 
         return tag_dict
 
@@ -546,10 +546,10 @@ class Turtle():
             callbacks = TurtleCallbacks(credentials=keypair)
 
         submodules = repo.listall_submodules()
-        repo.init_submodules(submodules=submodules)
-        repo.update_submodules(submodules=submodules, callbacks=callbacks)
+        repo.submodules.init(submodules=submodules)
+        repo.submodules.update(submodules=submodules, callbacks=callbacks)
         for submodule_path in submodules:
-            submodule = repo.lookup_submodule(submodule_path)
+            submodule = repo.submodules[submodule_path]
             submodule_repo = submodule.open()
             self.init_submodules(callbacks=callbacks, repo=submodule_repo)
 
@@ -557,9 +557,9 @@ class Turtle():
         """ create a tag based on HEAD, branch or commit """
         commit_hex = base
         if source is CreateFrom.HEAD:
-            commit_hex = self.repo.head.target.hex
+            commit_hex = str(self.repo.head.target)
         elif source is CreateFrom.BRANCH:
-            commit_hex = self.repo.branches[base].target.hex
+            commit_hex = str(self.repo.branches[base].target)
 
         if annotation is None:
             self.repo.references.create(f"refs/tags/{name}", commit_hex)
@@ -575,9 +575,9 @@ class Turtle():
         """ create a branch based on HEAD, branch or commit """
         commit_hex = base
         if source is CreateFrom.HEAD:
-            commit_hex = self.repo.head.target.hex
+            commit_hex = str(self.repo.head.target)
         elif source is CreateFrom.BRANCH:
-            commit_hex = self.repo.branches[base].target.hex
+            commit_hex = str(self.repo.branches[base].target)
 
         commit = self.repo.revparse_single(commit_hex)
         self.repo.branches.create(name, commit, force)
@@ -637,7 +637,7 @@ class Turtle():
     def get_revision_by_branch(self, name):
         """ get revision object by branch name """
         branch = self.repo.branches[name]
-        hex = branch.target.hex
+        hex = str(branch.target)
         return self.repo.revparse_single(hex)
 
     def get_submodules(self):
@@ -649,7 +649,7 @@ class Turtle():
         """ add a new submodule """
         keypair = turtlevcs.get_keypair()
         callbacks = TurtleCallbacks(credentials=keypair)
-        self.repo.add_submodule(repo, path, callbacks=callbacks)
+        self.repo.submodules.add(repo, path, callbacks=callbacks)
 
     def remove_path(self, path):
         """ remove a path from the index """

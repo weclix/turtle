@@ -215,7 +215,7 @@ class LogCalculator():
         for commit in commit_list:
             entry = LogListModelEntry(
                 short_id=commit.short_id,
-                hex=commit.hex,
+                hex=str(commit.id),
                 message=commit.message,
                 author=commit.author.name,
                 date=commit.commit_time,
@@ -281,7 +281,7 @@ class LogCalculator():
 
             model_list.append(entry)
 
-            if commit.hex == self.selected_commit_hex and len(model_list) > 0:
+            if str(commit.id) == self.selected_commit_hex and len(model_list) > 0:
                 self.last_selected_commit = len(model_list) - 1
 
         return maximum
@@ -293,7 +293,7 @@ class LogCalculator():
                 for patch in diff:
                     diffs.append((
                         patch.delta.status,
-                        commit.hex,
+                        str(commit.id),
                         parent_hex,
                         patch.delta.new_file.path,
                         patch.delta.old_file.path))
@@ -305,7 +305,7 @@ class LogCalculator():
         if len(commit.parents) > 0:
             for parent in commit.parents:
                 diffs = []
-                parent_hex = parent.hex
+                parent_hex = str(parent.id)
                 diff = parent.tree.diff_to_tree(commit.tree)
                 add_diff_to_list(diff, diffs)
                 list_of_diffs.append(diffs)

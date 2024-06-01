@@ -164,8 +164,8 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                     if patch.delta.new_file.path.startswith(path) or patch.delta.old_file.path.startswith(path):
                         diff_list.append((
                             patch.delta.status,
-                            revision1.hex,
-                            revision2.hex,
+                            str(revision1.id),
+                            str(revision2.id),
                             patch.delta.new_file.path,
                             patch.delta.old_file.path))
 
