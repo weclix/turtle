@@ -17,7 +17,7 @@ def create_menu_item(name, label, tip="", icon=""):
 def create_menu():
     return MenuMock()
 
-def info_provider_update_complete_invoke(closure, provider, handle, result):
+def finished_callback():
     global MAIN_LOOP
     MAIN_LOOP.quit()
 
@@ -80,14 +80,14 @@ class TestTurtlePlugin(TestBase):
         """ test creating emblems i.e. for nautilus """
         plugin = TurtlePlugin(
             create_menu_item,
-            create_menu,
-            info_provider_update_complete_invoke)
+            create_menu)
+        plugin.finished_callback = finished_callback
 
         nautilus_file = FileInfoMock(path)
 
         start = time.time()
 
-        if not plugin.update_file_info_full(None, None, None, nautilus_file):
+        if plugin.update_file_info(nautilus_file):
             # start a GLib event loop
             global MAIN_LOOP
             MAIN_LOOP = GLib.MainLoop.new(None, True)
@@ -104,8 +104,7 @@ class TestTurtlePlugin(TestBase):
         """ test creating menus i.e. for nautilus """
         plugin = TurtlePlugin(
             create_menu_item,
-            create_menu,
-            info_provider_update_complete_invoke)
+            create_menu)
 
         nautilus_file = FileInfoMock(path)
 

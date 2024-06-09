@@ -30,45 +30,47 @@ TURTLE_OBJECT_PATH = "/Service"
 class TurtleStatusChecker:
     """ turtle status checker """
 
-    path = None
-    repo = None
+    def __init__(self):
+        pass
 
-    def __init__(self, path):
-        self.path = path
-        self.repo = pygit2.Repository(path)
-
-    def check_folder(self):
-        """ check status of folder """
+    def check_path(self, path):
+        """ check status of path """
         status = pygit2.enums.FileStatus.CURRENT
         try:
-            current_folder = self.repo.workdir
+            repo = pygit2.Repository(path)
+
+            current_folder = repo.workdir
             new_repo_status = {}
             ignored_folders = []
 
-            if Path(self.path) == Path(self.repo.workdir):
-                new_repo_status = self.repo.status(ignored=True)
+            if os.path.isfile(path):
+                file_path = path.removeprefix(repo.workdir)
+                status = repo.status_file(file_path)
             else:
-                current_folder = str(Path(self.path).relative_to(self.repo.workdir)) + "/"
-                repo_status = self.repo.status(ignored=True)
+                if Path(path) == Path(repo.workdir):
+                    new_repo_status = repo.status(ignored=True)
+                else:
+                    current_folder = str(Path(path).relative_to(repo.workdir)) + "/"
+                    repo_status = repo.status(ignored=True)
 
-                for key, value in repo_status.items():
-                    if value == pygit2.enums.FileStatus.IGNORED:
-                        if current_folder.startswith(key):
-                            # folder is ignored so we can return value already
-                            return pygit2.enums.FileStatus.IGNORED
-                        else:
-                            ignored_folders.append(key)
-                    elif key.startswith(current_folder):
-                        # item is in current folder
-                        new_repo_status[key] = value
+                    for key, value in repo_status.items():
+                        if value == pygit2.enums.FileStatus.IGNORED:
+                            if current_folder.startswith(key):
+                                # folder is ignored so we can return value already
+                                return pygit2.enums.FileStatus.IGNORED
+                            else:
+                                ignored_folders.append(key)
+                        elif key.startswith(current_folder):
+                            # item is in current folder
+                            new_repo_status[key] = value
 
-            status = self.__check_specific_folder(new_repo_status, current_folder, ignored_folders)
+                status = self.__check_specific_folder(path, repo, new_repo_status, current_folder, ignored_folders)
         except Exception as _ex:
-            pass
+            status = -1
 
         return status
 
-    def __check_specific_folder(self, repo_status, current_folder, ignored_folders):
+    def __check_specific_folder(self, path, repo, repo_status, current_folder, ignored_folders):
         status = pygit2.enums.FileStatus.CURRENT
 
         if len(repo_status) > 0 or len(ignored_folders) > 0:
@@ -101,10 +103,10 @@ class TurtleStatusChecker:
 
                     if wt_new_files > 0 or index_new_files > 0 or len(ignored_folders) > 0:
                         files_in_folder = []
-                        for current_path, subdirs, files in os.walk(self.path):
+                        for current_path, subdirs, files in os.walk(path):
                             # do not consider ignored folders
                             current_path_relative = str(Path(current_path)
-                                                        .relative_to(self.repo.workdir)) + "/"
+                                                        .relative_to(repo.workdir)) + "/"
                             if current_path_relative not in ignored_folders and not any(
                                 current_path_relative
                                 .endswith(ignored_folder) for ignored_folder in ignored_folders):
@@ -128,7 +130,7 @@ class TurtleStatusChecker:
             except Exception as _ex:
                 pass
         else:
-            content = os.listdir(current_folder)
+            content = os.listdir(path)
             if len(content) == 0:
                 status = pygit2.enums.FileStatus.INDEX_NEW
 
@@ -138,34 +140,49 @@ class TurtleStatusChecker:
 class TurtleService(dbus.service.Object):
     """ turtle dbus service """
 
+    checker = None
+
     def __init__(self, connection, object_path):
         dbus.service.Object.__init__(self, connection, object_path)
+        self.checker = TurtleStatusChecker()
 
-    @dbus.service.method(TURTLE_APP_ID,
-                         in_signature='s', out_signature='i')
-    def status_for_path(self, path):
+    @dbus.service.method(TURTLE_APP_ID, in_signature="xsbb", out_signature="xibb")
+    def status_for_path(self, key, path, show_turtle_emblem, show_status_emblem):
         """ calculate git status for path """
         try:
-            checker = TurtleStatusChecker(path)
-            status = checker.check_folder()
-            return status
+            status = -1
+            if show_status_emblem:
+                status = self.checker.check_path(path)
+            return key, status, show_turtle_emblem, show_status_emblem
         except Exception as _ex:
-            return -1
+            return -1, -1, show_turtle_emblem, show_status_emblem
 
-    @dbus.service.method(TURTLE_APP_ID,
-                         out_signature='i')
+    @dbus.service.method(TURTLE_APP_ID, out_signature="i")
     def get_pid(self):
         """ retrieve the pid of this process """
         return os.getpid()
-    
-    @dbus.service.method(TURTLE_APP_ID,
-                         in_signature='s', out_signature='b')
-    def get_setting_bool(self, setting):
-        """ retrieve the pid of this process """
-        settings = get_settings()
-        value = settings.get_boolean(setting)
-        return value
 
+    @dbus.service.method(TURTLE_APP_ID, out_signature="b")
+    def enable_everywhere(self):
+        """ retrieve flag if menus enabled everywhere """
+        try:
+            settings = get_settings()
+            value = settings.get_boolean("enable-everywhere")
+            return value
+        except Exception as _ex:
+            return False
+
+    @dbus.service.method(TURTLE_APP_ID, out_signature="bbb")
+    def show_emblems(self):
+        """ retrieve flag if emblems are shown """
+        try:
+            settings = get_settings()
+            emblems = settings.get_boolean("show-emblems")
+            turtle_emblem = settings.get_boolean("show-turtle-emblem")
+            status_emblem = settings.get_boolean("show-status-emblem")
+            return emblems, turtle_emblem, status_emblem
+        except Exception as _ex:
+            return False, False, False
 
 class TurtleServiceConnector:
     """ turtle dbus service connector """
@@ -179,12 +196,19 @@ class TurtleServiceConnector:
         turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
         return turtle.get_pid(dbus_interface=TURTLE_APP_ID)
 
-    def get_setting_bool(self, setting):
-        """ get pid of current turtle service process """
+    def enable_everywhere(self):
+        """ retrieve flag if menus enabled everywhere """
         self._get_bus()
 
         turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-        return turtle.get_setting_bool(setting, dbus_interface=TURTLE_APP_ID)
+        return turtle.enable_everywhere( dbus_interface=TURTLE_APP_ID)
+
+    def show_emblems(self):
+        """ retrieve flag if emblems are shown """
+        self._get_bus()
+
+        turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
+        return turtle.show_emblems(dbus_interface=TURTLE_APP_ID)
 
     def _get_bus(self):
         if self.session_bus is None:
@@ -192,12 +216,19 @@ class TurtleServiceConnector:
             self.session_bus = dbus.SessionBus()
         _turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
 
-    def _status_for_path_from_service(self, path, reply_handler, error_handler):
+    def _status_for_path_from_service(self, key, path, show_turtle_emblem, show_status_emblem, reply_handler, error_handler):
         try:
             turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-            turtle.status_for_path(path,
-                        dbus_interface=TURTLE_APP_ID,
-                        reply_handler=reply_handler,
-                        error_handler=error_handler)
+            turtle.status_for_path(
+                key,
+                path,
+                show_turtle_emblem,
+                show_status_emblem,
+                dbus_interface=TURTLE_APP_ID,
+                reply_handler=reply_handler,
+                error_handler=error_handler)
+            
+            return True
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")
+            return False

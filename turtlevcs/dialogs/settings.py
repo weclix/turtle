@@ -24,6 +24,7 @@ from turtlevcs.dialogs import Notification, Information, Question
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.service import TurtleServiceConnector
 from turtlevcs.dialogs.plugin_installer import PluginInstaller
+from turtlevcs.dialogs.base import DialogBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -32,7 +33,7 @@ from gi.repository import Gtk, Gio, Gdk, GLib
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/settings.ui")
-class SettingsWindow(Adw.PreferencesWindow):
+class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     """ settings dialog """
     __gtype_name__ = "SettingsWindow"
 
@@ -48,6 +49,9 @@ class SettingsWindow(Adw.PreferencesWindow):
     git_gpg_key = Gtk.Template.Child()
     plugins_enable_everywhere = Gtk.Template.Child()
     plugins_show_emblems = Gtk.Template.Child()
+    plugins_show_turtle_emblem = Gtk.Template.Child()
+    plugins_show_status_emblem_row = Gtk.Template.Child()
+    plugins_show_status_emblem = Gtk.Template.Child()
     plugins_show_compare = Gtk.Template.Child()
     plugins_install_row = Gtk.Template.Child()
     dialogs_commit_selection = Gtk.Template.Child()
@@ -60,24 +64,23 @@ class SettingsWindow(Adw.PreferencesWindow):
 
     open_dialog = None
 
-    in_repo = False
     repo = None
     settings = None
 
     def __init__(self, path=None):
         Adw.PreferencesWindow.__init__(self)
+        DialogBase.__init__(self, path, no_turtle=True)
 
         self.settings = turtlevcs.get_settings()
 
         try:
             if path is not None:
-                self.in_repo = True
                 self.repo = pygit2.Repository(path)
         except Exception:
-            self.in_repo = False
+            pass
 
         try:
-            if self.in_repo:
+            if self.repo:
                 author = turtlevcs.get_author(self.repo)
                 self.git_name.set_text(author.name)
                 self.git_mail.set_text(author.email)
@@ -133,10 +136,19 @@ class SettingsWindow(Adw.PreferencesWindow):
                                self.plugins_show_emblems,
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind("show-turtle-emblem",
+                               self.plugins_show_turtle_emblem,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind("show-status-emblem",
+                               self.plugins_show_status_emblem,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
             self.settings.bind("show-compare",
                                self.plugins_show_compare,
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
+
             # defaults
             # commit
             self.settings.bind("commit-show-unversioned",

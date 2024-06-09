@@ -98,7 +98,6 @@
           <object class="AdwPreferencesGroup">
             <property name="title">Files Plugins</property>
 
-            
             <child>
               <object class="AdwActionRow">
                 <property name="title">Show Emblems</property>
@@ -116,6 +115,28 @@
                 </child>
                 <child>
                   <object class="GtkSwitch" id="plugins_show_emblems">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show turtle emblem</property>
+                <property name="subtitle">Show turtle emblem on repository base folder</property>
+                <child>
+                  <object class="GtkSwitch" id="plugins_show_turtle_emblem">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow" id="plugins_show_status_emblem_row">
+                <property name="title">Show repo status emblem</property>
+                <property name="subtitle">Show status emblem on repository base folder</property>
+                <child>
+                  <object class="GtkSwitch" id="plugins_show_status_emblem">
                     <property name="valign">center</property>
                   </object>
                 </child>

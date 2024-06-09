@@ -23,6 +23,20 @@
         Show emblems in nautilus plugin
       </description>
     </key>
+    <key name="show-turtle-emblem" type="b">
+      <default>true</default>
+      <summary>Show turtle emblem</summary>
+      <description>
+        Show turtle emblem on repository root folder in nautilus plugin
+      </description>
+    </key>
+    <key name="show-status-emblem" type="b">
+      <default>false</default>
+      <summary>Show repo status emblem</summary>
+      <description>
+        Show status emblem on repository root folder in nautilus plugin
+      </description>
+    </key>
     <key name="show-compare" type="b">
       <default>true</default>
       <summary>Show compare</summary>

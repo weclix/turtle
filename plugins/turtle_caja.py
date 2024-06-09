@@ -25,7 +25,7 @@ class TurtleMenuProvider(GObject.GObject, Caja.MenuProvider, Caja.InfoProvider):
     """ menu provider class for caja """
 
     def __init__(self):
-        self.turtle = TurtlePlugin(self.__create_menu_item, self.__create_menu, Caja.info_provider_update_complete_invoke)
+        self.turtle = TurtlePlugin(self.__create_menu_item, self.__create_menu)
 
     def __create_menu_item(self, name, label, tip="", icon=""):
         item = Caja.MenuItem(name=name,
@@ -49,7 +49,5 @@ class TurtleMenuProvider(GObject.GObject, Caja.MenuProvider, Caja.InfoProvider):
 
         return items
 
-    def update_file_info_full(self, provider, handle, closure, file):
-        complete = self.turtle.update_file_info_full(provider, handle, closure, file)
-
-        return Caja.OperationResult.COMPLETE if complete else Caja.OperationResult.IN_PROGRESS
+    def update_file_info(self, file):
+        self.turtle.update_file_info(file)

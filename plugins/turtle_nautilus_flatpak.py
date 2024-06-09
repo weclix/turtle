@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import time
-import pathlib
 import pygit2
 import dbus
 import dbus.service
@@ -45,7 +44,6 @@ status_icon_map = {
     pygit2.enums.FileStatus.CONFLICTED: "software-update-urgent",
 }
 
-VERSION = "0.8"
 TURTLE_APP_ID = "de.philippun1.turtle"
 
 STATUS_WT_BITMAP = (pygit2.enums.FileStatus.CONFLICTED +
@@ -87,12 +85,19 @@ class TurtleServiceConnector:
         turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
         return turtle.get_pid(dbus_interface=TURTLE_APP_ID)
 
-    def get_setting_bool(self, setting):
-        """ get pid of current turtle service process """
+    def enable_everywhere(self):
+        """ retrieve flag if menus enabled everywhere """
         self._get_bus()
 
         turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-        return turtle.get_setting_bool(setting, dbus_interface=TURTLE_APP_ID)
+        return turtle.enable_everywhere( dbus_interface=TURTLE_APP_ID)
+
+    def show_emblems(self):
+        """ retrieve flag if emblems are shown """
+        self._get_bus()
+
+        turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
+        return turtle.show_emblems(dbus_interface=TURTLE_APP_ID)
 
     def _get_bus(self):
         if self.session_bus is None:
@@ -100,33 +105,37 @@ class TurtleServiceConnector:
             self.session_bus = dbus.SessionBus()
         _turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
 
-    def _status_for_path_from_service(self, path, reply_handler, error_handler):
+    def _status_for_path_from_service(self, key, path, show_turtle_emblem, show_status_emblem, reply_handler, error_handler):
         try:
             turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-            turtle.status_for_path(path,
-                        dbus_interface=TURTLE_APP_ID,
-                        reply_handler=reply_handler,
-                        error_handler=error_handler)
+            turtle.status_for_path(
+                key,
+                path,
+                show_turtle_emblem,
+                show_status_emblem,
+                dbus_interface=TURTLE_APP_ID,
+                reply_handler=reply_handler,
+                error_handler=error_handler)
+            
+            return True
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")
+            return False
 
 
 class TurtlePlugin(TurtleServiceConnector):
     """ turtle plugin """
 
     repo = None
-    file = None
 
     menu_item_creator = None
     menu_creator = None
-    info_provider_update_complete_invoke = None
 
-    current_data = None
+    handles = {}
 
-    def __init__(self, menu_item_creator, menu_creator, info_provider_update_complete_invoke):
+    def __init__(self, menu_item_creator, menu_creator):
         self.menu_item_creator = menu_item_creator
         self.menu_creator = menu_creator
-        self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
 
         try:
             self._get_bus()
@@ -337,76 +346,65 @@ class TurtlePlugin(TurtleServiceConnector):
                 submenu = self.__create_submenu(path, additional, is_file)
                 menu_items = menu_entries + [submenu]
         except Exception as _ex:
-            if self.get_setting_bool("enable-everywhere"):
+            if self.enable_everywhere():
                 submenu = self.__create_submenu(path, additional, non_repo=True)
                 menu_items = [submenu]
 
         return menu_items
 
-    def update_file_info_full(self, provider, handle, closure, file):
-        """ update_file_info_full from Nautilus.InfoProvider """
-        if not self.get_setting_bool("show-emblems"):
-            return True
+    def update_file_info(self, file):
+        """ update_file_info from Nautilus.InfoProvider """
+        called_service = False
+        show_emblems, show_turtle_emblem, show_status_emblem = self.show_emblems()
+        if not show_emblems:
+            return called_service
 
         try:
             uri = file.get_uri()
             # only use local files for now
             if uri.startswith("file://"):
                 path = file.get_location().get_path()
-                self.repo = pygit2.Repository(path)
 
                 try:
-                    dot_git_path = pathlib.Path(self.repo.workdir) / ".git"
-                    if path.startswith(str(dot_git_path)):
-                        if dot_git_path.samefile(path):
-                            self._set_emblem_for_status(file, pygit2.enums.FileStatus.IGNORED)
-                        return True
-                    elif os.path.isfile(path):
-                        file_path = path.removeprefix(self.repo.workdir)
-                        status = self.repo.status_file(file_path)
-                        self._set_emblem_for_status(file, status)
-                        return True
-                    else:
-                        # calculate folder emblem recursively in a separate process
-                        self.file = file
-                        # print(f"starting process:\t{time.time()}")
-                        self._check_folder_async(path, provider, handle, closure)
-                        return False
+                    repo_base = False
+                    if os.path.exists(path + "/.git"):
+                        repo_base = True
+                        if not show_status_emblem and not show_turtle_emblem:
+                            return called_service
+
+                    key = id(file)
+                    self.handles[key] = file
+
+                    called_service = self._status_for_path_from_service(
+                        key,
+                        path,
+                        repo_base and show_turtle_emblem,
+                        not repo_base or show_status_emblem,
+                        self._check_folder_async_finished,
+                        self._check_folder_async_error)
                 except Exception as _ex:
                     pass
         except Exception as _ex:
             pass
 
-        return True
+        return called_service
 
-    def cancel_update(self, provider, handle):
-        """ cancel_update from Nautilus.InfoProvider """
-        # print(f"cancel {handle}")
-        self.current_data = None
-
-    def _check_folder_async(self, path, provider, handle, closure):
-        self.current_data = handle, provider, closure
-
-        self._status_for_path_from_service(
-            path,
-            self._check_folder_async_finished,
-            self._check_folder_async_error)
-
-    def _check_folder_async_finished(self, status):
+    def _check_folder_async_finished(self, key, status, show_turtle_emblem, show_status_emblem):
         try:
             # print(f"process finished:\t{time.time()}")
 
-            status = int(status)
+            file = self.handles.pop(key, None)
 
-            self._set_emblem_for_status(self.file, status)
-
-            handle, provider, closure = self.current_data
-            self.info_provider_update_complete_invoke(
-                closure,
-                provider,
-                handle,
-                True
-            )
+            if file is not None:
+                if show_turtle_emblem:
+                    file.add_emblem("de.philippun1.turtle-symbolic")
+                if show_status_emblem:
+                    status = int(status)
+                    if status > -1:
+                        self._set_emblem_for_status(file, status)
+            
+            if self.finished_callback:
+                self.finished_callback()
         except Exception as _ex:
             pass
 
@@ -438,8 +436,7 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
     def __init__(self):
         self.turtle = TurtlePlugin(
             self.__create_menu_item,
-            self.__create_menu,
-            Nautilus.info_provider_update_complete_invoke)
+            self.__create_menu)
 
     def __create_menu_item(self, name, label, tip="", icon=""):
         item = Nautilus.MenuItem(
@@ -466,15 +463,6 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
 
         return items
 
-    def update_file_info_full(self, provider, handle, closure, file):
-        """ update_file_info_full from Nautilus.InfoProvider """
-        complete = self.turtle.update_file_info_full(provider, handle, closure, file)
-
-        if complete:
-            return Nautilus.OperationResult.COMPLETE
-
-        return Nautilus.OperationResult.IN_PROGRESS
-
-    def cancel_update(self, provider, handle):
-        """ cancel_update from Nautilus.InfoProvider """
-        self.turtle.cancel_update(provider, handle)
+    def update_file_info(self, file):
+        """ update_file_info from Nautilus.InfoProvider """
+        self.turtle.update_file_info(file)
