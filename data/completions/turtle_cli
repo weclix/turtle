@@ -1,2 +1,2 @@
 #/usr/bin/env bash
-complete -W "about add checkout clone commit create_branch create_tag diff_file diff init log merge pull push references remotes resolve revert settings stage submodules sync unstage update --help -h" turtle_cli
+complete -W "about add checkout clone commit create_branch create_tag diff_file diff init log merge plugin_installer pull push references remotes resolve revert settings stage submodules sync unstage update --help -h" turtle_cli

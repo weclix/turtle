@@ -171,6 +171,7 @@ def create_parser(program, description):
         "init": "Create an empty repository",
         "log": "Show commit logs",
         "merge": "Merge a branch or commit into current HEAD",
+        "plugin_installer": "Install the nautilus plugin from the flatpak",
         "pull": "Pull the current branch",
         "push": "Push a branch",
         "references": "Show references",
