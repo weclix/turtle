@@ -45,36 +45,14 @@ Available modules would be every python file in the `turtlevcs/dialogs` folder. 
 turtle_cli log ~/Projects/turtle
 ```
 
-## System Requirements
-- gtk4
-- libadwaita        >= 1.2
-- python3-pygit2
-- python3-gi-cairo
-
-Nautilus plugin
-- nautilus-python   >= 4.0
-
-On Ubuntu/Debian you can run
-```
-sudo apt install python3-pygit2 python3-gi-cairo python3-nautilus meld
-```
-
-On Fedora you can run
-```
-sudo dnf install python3-pygit2 nautilus-python meld
-```
-
 ## Setup
 
-### Turtle Installation
-You can install all the relevant files onto your system directly with the install.py script
+### Flatpak
+There is a flatpak on flathub
 ```
-python install.py install [--user]
+sudo flatpak install flathub de.philippun1.turtle
 ```
-To remove it again you can use
-```
-python install.py uninstall [--user]
-```
+To use the nautilus plugin with flatpak you can install it directly inside the turtle settings dialog.
 
 ### Ubuntu
 For Ubuntu 24.04 there is a PPA available
@@ -84,14 +62,14 @@ sudo apt update
 sudo apt install turtle-cli turtle-nautilus
 ```
 
-### Flatpak
-There is a flatpak on flathub
+### Turtle Installation
+You can install all the relevant files onto your system directly with the install.py script
 ```
-sudo flatpak install flathub de.philippun1.turtle
+python install.py install [--user]
 ```
-To use the nautilus plugin with flatpak you have to clone this repository and install it with
+To remove it again you can use
 ```
-sudo python install.py install --flatpak
+python install.py uninstall [--user]
 ```
 
 ### Turtle Python Package
@@ -111,4 +89,22 @@ If you change the nautilus plugin, you have to restart nautilus with
 ```
 nautilus -q
 nautilus --no-desktop
+```
+
+## System Requirements
+The system requirements are only relevant if you install turtle manually.
+- gtk4
+- libadwaita        >= 1.2
+- python3-pygit2
+- python3-gi-cairo
+- nautilus-python   >= 4.0
+
+On Ubuntu/Debian you can run
+```
+sudo apt install python3-pygit2 python3-gi-cairo python3-nautilus meld
+```
+
+On Fedora you can run
+```
+sudo dnf install python3-pygit2 nautilus-python meld
 ```
