@@ -120,7 +120,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             else:
                 self.message.set_text(self.original_message)
 
-        can_commit = self.listview.update_model_with_status(status, preselection=preselection, preselection_list=self.file_list)
+        can_commit = self.listview.update_model_with_status(
+            status, preselection=preselection, preselection_list=self.file_list)
 
         self.commit_button.set_sensitive(can_commit or amend)
 
@@ -147,7 +148,8 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
         settings = turtlevcs.get_settings()
         gpg_key = settings.get_string("gpg-key")
-        total, error = self.turtle.commit(message, amend, files, deleted_files, self.gpg_sign.get_active(), gpg_key)
+        total, error = self.turtle.commit(
+            message, amend, files, deleted_files, self.gpg_sign.get_active(), gpg_key)
 
         if total > 0:
             summary = "Commited"
@@ -182,7 +184,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         self.banner.set_visible(False)
 
     @Gtk.Template.Callback()
-    def _message_entry_button_handler(self, widget):
+    def _message_entry_button_handler(self, _widget):
         dialog = MultilineInput(
             message=self.message.get_text(),
             callback=self._on_multiline_message_response,
@@ -190,15 +192,15 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
         dialog.present()
 
     @Gtk.Template.Callback()
-    def _amend_toggle_handler(self, widget):
+    def _amend_toggle_handler(self, _widget):
         self.__update(amend_changed=True)
 
     @Gtk.Template.Callback()
-    def _show_unversioned_toggle_handler(self, widget):
+    def _show_unversioned_toggle_handler(self, _widget):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _show_ignored_toggle_handler(self, widget):
+    def _show_ignored_toggle_handler(self, _widget):
         self.__update()
 
 

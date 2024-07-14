@@ -15,19 +15,10 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
-import os
-import subprocess
-import pygit2
 import gi
-import turtlevcs
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import DialogBase
-
-gi.require_version("Gtk", "4.0")
-gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, Gio
 
 
 class UnstageConfirmDialog(Question, DialogBase):

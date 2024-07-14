@@ -105,7 +105,8 @@ class TurtleServiceConnector:
             self.session_bus = dbus.SessionBus()
         _turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
 
-    def _status_for_path_from_service(self, key, path, show_turtle_emblem, show_status_emblem, reply_handler, error_handler):
+    def _status_for_path_from_service(
+            self, key, path, show_turtle_emblem, show_status_emblem, reply_handler, error_handler):
         try:
             turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
             turtle.status_for_path(
@@ -116,7 +117,7 @@ class TurtleServiceConnector:
                 dbus_interface=TURTLE_APP_ID,
                 reply_handler=reply_handler,
                 error_handler=error_handler)
-            
+
             return True
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")
@@ -402,7 +403,7 @@ class TurtlePlugin(TurtleServiceConnector):
                     status = int(status)
                     if status > -1:
                         self._set_emblem_for_status(file, status)
-            
+
             if self.finished_callback:
                 self.finished_callback()
         except Exception as _ex:

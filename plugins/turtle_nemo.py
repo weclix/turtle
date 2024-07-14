@@ -16,9 +16,9 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import gi
+from turtlevcs.turtle_plugin import TurtlePlugin
 gi.require_version("Gtk", "3.0")
 from gi.repository import Nemo, GObject
-from turtlevcs.turtle_plugin import TurtlePlugin
 
 
 class TurtleMenuProvider(GObject.GObject, Nemo.MenuProvider, Nemo.InfoProvider):
@@ -34,20 +34,23 @@ class TurtleMenuProvider(GObject.GObject, Nemo.MenuProvider, Nemo.InfoProvider):
                                    icon=icon)
 
         return item
-    
+
     def __create_menu(self):
         return Nemo.Menu()
 
-    def get_file_items(self, window, files):
+    def get_file_items(self, _window, files):
+        """ get_file_items """
         if len(files) > 0:
             items = self.turtle.create_menus(files, "file")
 
             return items
 
-    def get_background_items(self, window, file):
+    def get_background_items(self, _window, file):
+        """ get_background_items """
         items = self.turtle.create_menus([file], "background")
 
         return items
 
     def update_file_info(self, file):
+        """ update_file_info """
         self.turtle.update_file_info(file)

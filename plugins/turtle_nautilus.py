@@ -16,9 +16,9 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import gi
+from turtlevcs.turtle_plugin import TurtlePlugin
 gi.require_version("Gtk", "4.0")
 from gi.repository import Nautilus, GObject
-from turtlevcs.turtle_plugin import TurtlePlugin
 
 
 class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):

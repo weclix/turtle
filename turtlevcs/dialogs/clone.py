@@ -17,8 +17,8 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import pathlib
-import turtlevcs.turtle
 import gi
+import turtlevcs.turtle
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase
 
@@ -94,11 +94,11 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
         message = ""
         try:
             new_repo = turtlevcs.turtle.clone(
-                url=self.url,
-                path=self.directory,
-                recursive=recursive,
-                bare=bare,
-                progress_callback=self._progress_callback)
+                self.url,
+                self.directory,
+                recursive,
+                bare,
+                self._progress_callback)
         except Exception as ex:
             message = str(ex)
 
@@ -118,7 +118,7 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
         self.__clone()
 
     @Gtk.Template.Callback()
-    def _url_changed(self, widget):
+    def _url_changed(self, _widget):
         url = self.url_entry.get_text()
         directory = self.directory_entry.get_text()
         if len(directory) == 0 and url.startswith("git@") or url.startswith("https://"):
@@ -129,11 +129,11 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _directory_changed(self, widget):
+    def _directory_changed(self, _widget):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _directory_entry_button_handler(self, widget):
+    def _directory_entry_button_handler(self, _widget):
         self.__get_entry_texts()
         if not self.open_dialog:
             self.open_dialog = Gtk.FileChooserNative.new(

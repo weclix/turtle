@@ -66,7 +66,7 @@ class RemoteDialog(Adw.MessageDialog):
 
         self._update()
 
-    def _update(self, widget=None):
+    def _update(self, _widget=None):
         valid = (len(self.entry_name.get_text()) > 0 and
             len(self.entry_fetch.get_text()) > 0 )
 
@@ -132,7 +132,7 @@ class RemotesWindow(Adw.ApplicationWindow, DialogBase):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _add_clicked(self, widget):
+    def _add_clicked(self, _widget):
         dialog = RemoteDialog(self, "Add Remote")
         dialog.connect("response", self._add_callback)
         dialog.present()
@@ -146,7 +146,7 @@ class RemotesWindow(Adw.ApplicationWindow, DialogBase):
 
     def __delete_clicked(self, widget):
         name = widget.get_name()
-        
+
         question = Question(
                 "Delete Remote?",
                 message=f"The remote '{name}' will be deleted.",

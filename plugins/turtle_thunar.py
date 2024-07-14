@@ -16,9 +16,9 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import gi
+from turtlevcs.turtle_plugin import TurtlePlugin
 gi.require_version("Gtk", "3.0")
 from gi.repository import Thunarx, GObject
-from turtlevcs.turtle_plugin import TurtlePlugin
 
 
 class TurtleMenuProvider(GObject.GObject, Thunarx.MenuProvider):
@@ -27,8 +27,7 @@ class TurtleMenuProvider(GObject.GObject, Thunarx.MenuProvider):
     def __init__(self):
         self.turtle = TurtlePlugin(
             self.__create_menu_item,
-            self.__create_menu,
-            None)
+            self.__create_menu)
 
     def __create_menu_item(self, name, label, tip="", icon=""):
         item = Thunarx.MenuItem(
@@ -42,14 +41,15 @@ class TurtleMenuProvider(GObject.GObject, Thunarx.MenuProvider):
     def __create_menu(self):
         return Thunarx.Menu()
 
-    def get_file_menu_items(self, window, files):
+    def get_file_menu_items(self, _window, files):
+        """ get_file_menu_items """
         if len(files) > 0:
             items = self.turtle.create_menus(files, "file")
 
             return items
 
-    def get_folder_menu_items(self, window, file):
+    def get_folder_menu_items(self, _window, file):
+        """ get_folder_menu_items """
         items = self.turtle.create_menus([file], "background")
 
         return items
-

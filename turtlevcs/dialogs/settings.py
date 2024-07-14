@@ -20,7 +20,7 @@ from subprocess import check_output
 import gi
 import pygit2
 import turtlevcs
-from turtlevcs.dialogs import Notification, Information, Question
+from turtlevcs.dialogs import Notification, Information
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.service import TurtleServiceConnector
 from turtlevcs.dialogs.plugin_installer import PluginInstaller
@@ -29,7 +29,7 @@ from turtlevcs.dialogs.base import DialogBase
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio, Gdk, GLib
+from gi.repository import Gtk, Gio
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/settings.ui")
@@ -177,7 +177,7 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
 
-    def _on_dialogs_commit_selection_changed(self, widget, property):
+    def _on_dialogs_commit_selection_changed(self, _widget, _property):
         default_commit_selection = self.dialogs_commit_selection.get_selected()
         self.settings.set_enum("default-commit-selection", default_commit_selection)
 
@@ -215,7 +215,8 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
         self.git_ssh_key.set_sensitive(is_ssh)
         self.git_agent.set_sensitive(not is_ssh)
 
-        self.git_selected_credentials.set_subtitle("Selected credentials: " + ("ssh" if is_ssh else "user agent"))
+        self.git_selected_credentials.set_subtitle(
+            "Selected credentials: " + ("ssh" if is_ssh else "user agent"))
 
     @Gtk.Template.Callback()
     def _search_ssh_key(self, _widget):

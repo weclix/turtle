@@ -17,8 +17,8 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import tempfile
-import gi
 from enum import Enum
+import gi
 import turtlevcs
 from turtlevcs.dialogs import Notification, Question, Subprocess
 from turtlevcs.dialogs.base import PopoverBase
@@ -26,7 +26,6 @@ from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
 from gi.repository import Gtk, Gio, GObject
 
 class CommitSelection(Enum):
@@ -56,10 +55,10 @@ class CommitListModelEntry(CommitListModelEntryBase):
     is_staged = False
     controller = None
 
-    def __init__(self, path, status, hex=None, parent_hex=None, is_committed=False):
+    def __init__(self, path, status, commit_hex=None, parent_hex=None, is_committed=False):
         CommitListModelEntryBase.__init__(self, path)
         self.status = status
-        self.hex = hex
+        self.hex = commit_hex
         self.parent_hex = parent_hex
         self.is_committed = is_committed
 
@@ -168,10 +167,12 @@ class CommitListModel(GObject.Object, Gio.ListModel):
         self.items_changed(0, n_old, 0)
 
     def select_all(self, select):
+        """ select all items """
         for item in self.items:
             item.selected = select
 
     def all_selected(self):
+        """ check if all items are selected """
         for item in self.items:
             if isinstance(item, CommitListModelEntry) and not item.selected:
                 return False
@@ -203,7 +204,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             parent_window._add_action("action-revert-file", self._revert_file_from_popover)
             parent_window._add_action("action-stage-file", self._stage_file_from_popover)
 
-        # TODO implement selection model to make headers non selectable, or use header-factory introduced in Gtk 4.12
+        # TODO implement selection model to make headers non selectable,
+        # or use header-factory introduced in Gtk 4.12
         self.selection_model.set_model(self.model)
 
         # TODO find a better way to do this
@@ -212,7 +214,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             child = self.get_first_child()
             while child is not None:
                 name = child.__class__.__name__
-                if name == "GtkColumnViewRowWidget" or name == "GtkListItemWidget":
+                if name in ["GtkColumnViewRowWidget", "GtkListItemWidget"]:
                     row_title = child.get_first_child()
                     box = row_title.get_first_child()
                     label = box.get_first_child()
@@ -229,7 +231,11 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         except Exception as _ex:
             pass
 
-    def update_model_with_status(self, status, hide_staged=False, preselection=CommitSelection.NONE, preselection_list=None):
+    def update_model_with_status(self,
+            status,
+            hide_staged=False,
+            preselection=CommitSelection.NONE,
+            preselection_list=None):
         """ set the current commits from a status list """
         self.model.is_diff_model = False
 
@@ -253,7 +259,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                 if preselection != CommitSelection.NONE:
                     if preselection == CommitSelection.SELECTED:
                         # get selection state from preselection list
-                        if preselection_list is not None and any(file.startswith(p) for p in preselection_list):
+                        if preselection_list is not None and \
+                            any(file.startswith(p) for p in preselection_list):
                             entry.selected = True
                     else:
                         entry.selected = True
@@ -285,20 +292,20 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         for diff in diffs:
             if show_headers:
                 try:
-                    (_, _, hex, _, _) = diff[0]
-                    self.model.add(CommitListModelEntryBase(f"Diff to {hex}"))
+                    (_, _, commit_hex, _, _) = diff[0]
+                    self.model.add(CommitListModelEntryBase(f"Diff to {commit_hex}"))
                 except Exception:
                     pass
-            for status, hex, parent_hex, new_path, __old_path in diff:
+            for status, commit_hex, parent_hex, new_path, __old_path in diff:
                 entry = CommitListModelEntry(
                     path=new_path,
                     status=status,
-                    hex=hex,
+                    commit_hex=commit_hex,
                     parent_hex=parent_hex,
                     is_committed=is_committed)
                 self.model.add(entry)
 
-    def _select_all(self, gesture, _n_press, _x, _y):
+    def _select_all(self, _gesture, _n_press, _x, _y):
         self.select_all_checkbox.activate()
         self.model.select_all(self.select_all_checkbox.get_active())
         self.parent_window.update()

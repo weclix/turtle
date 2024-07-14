@@ -63,14 +63,14 @@ class InitWindow(Adw.ApplicationWindow, DialogBase):
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
-        dir = self.directory_entry.get_text()
+        directory = self.directory_entry.get_text()
         bare = self.bare_checkbutton.get_active()
 
-        message = f"Created repo at {dir}"
+        message = f"Created repo at {directory}"
         title = "Init Done"
 
         try:
-            turtlevcs.turtle.init(dir, bare)
+            turtlevcs.turtle.init(directory, bare)
         except Exception as ex:
             title = "Init Failed"
             message = str(ex)
@@ -85,15 +85,15 @@ class InitWindow(Adw.ApplicationWindow, DialogBase):
         pass
 
     @Gtk.Template.Callback()
-    def _directory_entry_button_handler(self, widget):
-        dir = self.directory_entry.get_text()
+    def _directory_entry_button_handler(self, _widget):
+        directory = self.directory_entry.get_text()
         if not self.open_dialog:
             self.open_dialog = Gtk.FileChooserNative.new(
                 title="Choose a directory",
                 parent=self, action=Gtk.FileChooserAction.SELECT_FOLDER)
             self.open_dialog.connect("response", self._open_directory_callback)
-        if len(dir) > 0 and os.path.exists(dir):
-            self.open_dialog.set_current_folder(Gio.File.new_for_path(dir))
+        if len(directory) > 0 and os.path.exists(directory):
+            self.open_dialog.set_current_folder(Gio.File.new_for_path(directory))
         else:
             self.open_dialog.set_current_folder(Gio.File.new_for_path(self.path))
         self.open_dialog.show()

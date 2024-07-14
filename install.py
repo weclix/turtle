@@ -63,7 +63,7 @@ def _remove(src):
         except Exception as ex:
             print(f"removing failed: {str(ex)}")
 
-def _detect_plugin(predefined_plugin="auto") -> (str, str, str):
+def _detect_plugin(predefined_plugin="auto") -> tuple[str, str, str]:
     plugin = predefined_plugin
 
     if plugin == "auto":
@@ -92,7 +92,7 @@ def _detect_plugin(predefined_plugin="auto") -> (str, str, str):
     elif plugin == THUNAR:
         return THUNAR, "thunarx-python/extensions", TURTLE_THUNAR_PY
 
-    raise Exception(f"plugin detection error ({plugin})")
+    raise RuntimeError(f"plugin detection error ({plugin})")
 
 FILE_PATH = Path(__file__).parent.resolve()
 

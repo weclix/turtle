@@ -28,7 +28,7 @@ class About():
     """ about dialog """
     window = None
 
-    def __init__(self, path=None):
+    def __init__(self, _path=None):
         self.window = Adw.AboutWindow()
 
         authors = ["Philipp Unger"]

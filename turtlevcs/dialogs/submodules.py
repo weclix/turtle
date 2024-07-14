@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import shutil
-import configparser
 import pathlib
 import gi
 from turtlevcs.turtle_app import TurtleApp
@@ -55,17 +54,18 @@ class AddSubmoduleDialog(Adw.MessageDialog):
 
         self._update()
 
-    def _update(self, widget=None):
+    def _update(self, _widget=None):
         valid = (len(self.entry_repo.get_text()) > 0 and
             len(self.entry_path.get_text()) > 0 )
 
         self.set_response_enabled("ok", valid)
 
-    def response(self, dialog, response):
-        pass
+    def response(self, _dialog, _response):
+        """ response """
 
 
-@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/dialogs/remove_submodule.ui")
+@Gtk.Template(
+    filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/dialogs/remove_submodule.ui")
 class RemoveSubmoduleDialog(Adw.MessageDialog):
     """ remove submodule dialog """
     __gtype_name__ = "RemoveSubmoduleDialog"
@@ -142,7 +142,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
             # remove from .git/modules if selected
             if dialog.complete_removal.get_active():
                 try:
-                    path = pathlib.Path(self.turtle.repo.path) / "modules" / dialog.name 
+                    path = pathlib.Path(self.turtle.repo.path) / "modules" / dialog.name
                     shutil.rmtree(str(path))
                 except Exception:
                     pass # ignore missing modules folder
@@ -150,7 +150,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
             # remove from .gitmodules
             path = str(self.turtle.get_full_file_path(".gitmodules"))
             # config.read_file(path)
-            gitmodules = open(path, "r")
+            gitmodules = open(path, "r", encoding="utf8")
             if gitmodules is not None:
                 lines = gitmodules.readlines()
                 new_lines = []
@@ -161,13 +161,13 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
                         trimmed = trimmed.removeprefix("[submodule \"")
                         trimmed = trimmed.removesuffix("\"]")
                         is_current = trimmed == dialog.name
-                    
+
                     if not is_current:
                         new_lines.append(line)
 
                 gitmodules.close()
-            
-            gitmodules = open(path, "w")
+
+            gitmodules = open(path, "w", encoding="utf8")
             if gitmodules is not None:
                 gitmodules.writelines(new_lines)
                 gitmodules.close()
@@ -183,7 +183,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
                 path = self.turtle.get_full_file_path(dialog.name)
                 shutil.rmtree(str(path))
             except Exception:
-                    pass # ignore missing modules folder
+                pass # ignore missing modules folder
 
         self.__update()
 
@@ -194,13 +194,13 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _add_clicked(self, widget):
+    def _add_clicked(self, _widget):
         dialog = AddSubmoduleDialog(self, self.turtle)
         dialog.connect("response", self._add_callback)
         dialog.present()
 
     @Gtk.Template.Callback()
-    def _update_clicked(self, widget):
+    def _update_clicked(self, _widget):
         selected = []
         for path, checkbutton in self.submodule_selections:
             try:
@@ -233,7 +233,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
         dialog.connect("response", self._delete_callback)
         dialog.present()
 
-    def __update(self, quick=False):
+    def __update(self, _quick=False):
         self.add_button.set_sensitive(False)
 
         child = self.submodules.get_first_child()
@@ -284,4 +284,3 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
 
 if __name__ == "__main__":
     TurtleApp(SubmodulesWindow).run()
-                

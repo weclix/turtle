@@ -19,13 +19,12 @@ import os
 import gi
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.turtle import PullAction
-from turtlevcs.dialogs import Notification
 from turtlevcs.dialogs.base import DialogBase, PullBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio
+from gi.repository import Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/pull.ui")

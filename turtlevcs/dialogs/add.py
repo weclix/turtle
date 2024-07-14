@@ -88,7 +88,7 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
         self.add_button.set_sensitive(False)
 
         status, _ = self.turtle.get_commit_info(
-            False if self.revert_instead_of_add else True,
+            not self.revert_instead_of_add,
             False,
             False)
 
@@ -118,8 +118,8 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
                         self.turtle.revert(item.path)
                         total += 1
                 else:
-                    if (item.status == pygit2.enums.FileStatus.INDEX_DELETED or
-                        item.status == pygit2.enums.FileStatus.WT_DELETED):
+                    if item.status in [
+                        pygit2.enums.FileStatus.INDEX_DELETED, pygit2.enums.FileStatus.WT_DELETED]:
                         deleted_files.append(item.path)
                     else:
                         files.append(item.path)
@@ -148,11 +148,11 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
 
 if __name__ == "__main__":
     args = sys.argv
-    is_file = False
+    IS_FILE = False
 
     if len(args) > 1:
-        path = args[1]
-        if os.path.isfile(path):
-            is_file = True
+        PATH = args[1]
+        if os.path.isfile(PATH):
+            IS_FILE = True
 
-    TurtleApp(AddFileDialog if is_file else AddWindow).run()
+    TurtleApp(AddFileDialog if IS_FILE else AddWindow).run()

@@ -58,13 +58,13 @@ class TurtleStatusChecker:
                             if current_folder.startswith(key):
                                 # folder is ignored so we can return value already
                                 return pygit2.enums.FileStatus.IGNORED
-                            else:
-                                ignored_folders.append(key)
+                            ignored_folders.append(key)
                         elif key.startswith(current_folder):
                             # item is in current folder
                             new_repo_status[key] = value
 
-                status = self.__check_specific_folder(path, repo, new_repo_status, current_folder, ignored_folders)
+                status = self.__check_specific_folder(
+                    path, repo, new_repo_status, current_folder, ignored_folders)
         except Exception as _ex:
             status = -1
 
@@ -94,14 +94,14 @@ class TurtleStatusChecker:
                     status = pygit2.enums.FileStatus.WT_MODIFIED
                 else:
                     wt_new_files = 0
-                    index_new_files = 0
+                    idx_new_files = 0
                     has_ignored_files = False
                     if pygit2.enums.FileStatus.WT_NEW in values:
                         wt_new_files = sum(i == pygit2.enums.FileStatus.WT_NEW for i in values)
                     if pygit2.enums.FileStatus.INDEX_NEW in values:
-                        index_new_files = sum(i == pygit2.enums.FileStatus.INDEX_NEW for i in values)
+                        idx_new_files = sum(i == pygit2.enums.FileStatus.INDEX_NEW for i in values)
 
-                    if wt_new_files > 0 or index_new_files > 0 or len(ignored_folders) > 0:
+                    if wt_new_files > 0 or idx_new_files > 0 or len(ignored_folders) > 0:
                         files_in_folder = []
                         for current_path, subdirs, files in os.walk(path):
                             # do not consider ignored folders
@@ -120,8 +120,8 @@ class TurtleStatusChecker:
                                 has_ignored_files = True
 
                         # only set new / ignored status if there are no other files in the folder
-                        if wt_new_files + index_new_files == len(files_in_folder):
-                            if index_new_files > 0:
+                        if wt_new_files + idx_new_files == len(files_in_folder):
+                            if idx_new_files > 0:
                                 status = pygit2.enums.FileStatus.INDEX_NEW
                             elif wt_new_files > 0:
                                 status = pygit2.enums.FileStatus.WT_NEW
@@ -216,7 +216,10 @@ class TurtleServiceConnector:
             self.session_bus = dbus.SessionBus()
         _turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
 
-    def _status_for_path_from_service(self, key, path, show_turtle_emblem, show_status_emblem, reply_handler, error_handler):
+    def _status_for_path_from_service(
+            self, key, path,
+            show_turtle_emblem, show_status_emblem,
+            reply_handler, error_handler):
         try:
             turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
             turtle.status_for_path(
@@ -227,7 +230,7 @@ class TurtleServiceConnector:
                 dbus_interface=TURTLE_APP_ID,
                 reply_handler=reply_handler,
                 error_handler=error_handler)
-            
+
             return True
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")

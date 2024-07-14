@@ -79,7 +79,9 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         self.override_button.set_sensitive(new_branch)
 
         based_on_valid = self._is_based_on_valid()
-        branch_valid = self.new_branch_button.get_active() is False or len(self.new_branch_entry.get_text()) > 0
+        branch_valid = \
+            self.new_branch_button.get_active() is False \
+                or len(self.new_branch_entry.get_text()) > 0
 
         # TODO maybe hide or not allow to checkout current branch / commit
 
@@ -135,18 +137,20 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         self.__checkout()
 
     @Gtk.Template.Callback()
-    def _based_on_changed_handler(self, widget):
+    def _based_on_changed_handler(self, _widget):
         self._based_on_changed()
         self.__update()
 
     @Gtk.Template.Callback()
-    def _commit_entry_changed_handler(self, widget):
+    def _commit_entry_changed_handler(self, _widget):
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
-    def _commit_search_button_handler(self, widget):
+    def _commit_search_button_handler(self, _widget):
+        # pylint: disable=C0415
         # avoid circular dependency
         from turtlevcs.dialogs.log import LogWindow
+        # pylint: enable=C0415
         log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
         log.connect("commit-selected", self._commit_search_response)
         log.set_transient_for(self)
@@ -154,7 +158,7 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         log.set_visible(True)
 
     @Gtk.Template.Callback()
-    def _new_branch_toggled_handler(self, widget):
+    def _new_branch_toggled_handler(self, _widget):
         self.__update(quickupdate=True)
 
 

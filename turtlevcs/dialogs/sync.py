@@ -19,7 +19,6 @@ import os
 import gi
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.turtle import PullAction
-from turtlevcs.dialogs import Notification
 from turtlevcs.dialogs.base import DialogBase, PushBase, PullBase
 
 gi.require_version("Gtk", "4.0")
@@ -77,7 +76,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
     def _on_refresh_clicked(self):
         self.__refresh()
 
-    def _button_action_handler(self, action, data):
+    def _button_action_handler(self, action, _data):
         if action.get_name() == "action-pull":
             self.pull_button.set_label("Pull")
         elif action.get_name() == "action-fetch":
@@ -98,7 +97,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
         self.push_button.set_sensitive(can_push)
 
     @Gtk.Template.Callback()
-    def _pull_clicked(self, widget):
+    def _pull_clicked(self, _widget):
         pull_action = PullAction.FETCH_AND_MERGE
         label = self.pull_button.get_label()
         if label == "Pull":
@@ -111,7 +110,7 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
         self._pull(pull_action=pull_action)
 
     @Gtk.Template.Callback()
-    def _push_clicked(self, widget):
+    def _push_clicked(self, _widget):
         self._push()
 
     @Gtk.Template.Callback()
@@ -119,14 +118,14 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
         self.__refresh()
 
     @Gtk.Template.Callback()
-    def _branch_changed_handler(self, widget, property):
+    def _branch_changed_handler(self, _widget, _property):
         self.updating_model_from_signal = True
         self._branch_or_upstream_changed()
         self.__refresh()
         self.updating_model_from_signal = False
 
     @Gtk.Template.Callback()
-    def _upstream_changed_handler(self, widget, property):
+    def _upstream_changed_handler(self, _widget, _property):
         self.updating_model_from_signal = True
         self._branch_or_upstream_changed()
         self.__refresh()

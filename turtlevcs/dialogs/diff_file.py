@@ -28,7 +28,7 @@ class DiffFile(Subprocess, DialogBase):
         DialogBase.__init__(self, path)
 
         if not os.path.isfile(path):
-            raise Exception("diff_file only works with files")
+            raise AttributeError("diff_file only works with files")
 
         relative_path = self.turtle.get_relative_file_path(path)
         temp2 = self.turtle.get_file_from_index(relative_path)

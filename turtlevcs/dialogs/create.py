@@ -207,8 +207,10 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     @Gtk.Template.Callback()
     def _commit_search_button_handler(self, _widget):
+        # pylint: disable=C0415
         # avoid circular dependency
         from turtlevcs.dialogs.log import LogWindow
+        # pylint: enable=C0415
         log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
         log.connect("commit-selected", self._commit_search_response)
         log.set_transient_for(self)

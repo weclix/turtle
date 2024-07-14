@@ -17,17 +17,10 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import sys
-import gi
-import pygit2
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs.add import AddWindow
-
-gi.require_version("Gtk", "4.0")
-gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk
 
 
 

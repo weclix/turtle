@@ -15,8 +15,8 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
-import gi
 import pathlib
+import gi
 from turtlevcs.turtle import TurtleBase, PullAction, CreateFrom
 from turtlevcs.dialogs.push_table import PushTable
 from turtlevcs.dialogs import Progress
@@ -74,7 +74,7 @@ class DialogBase(TurtleBase):
         # get_application might return None (i.e. in response callback of message dilaog)
         self.app = self.get_application()
 
-    def _key_press_event(self, controller, keyval, keycode, state):
+    def _key_press_event(self, _controller, keyval, _keycode, state):
         if keyval == Gdk.KEY_Escape:
             self._on_cancel_clicked()
 
@@ -118,7 +118,7 @@ class DialogBase(TurtleBase):
             if details is not None:
                 self.progress.set_body(details)
 
-    def _on_close_by_progress(self, widget, response):
+    def _on_close_by_progress(self, _widget, _response):
         if self.close_by_progress:
             self.close()
 
@@ -350,11 +350,15 @@ class BasedOnBase():
 
     def _is_based_on_valid(self, second_source=False):
         if second_source:
-            commit_valid = not self.commit_button2.get_active() or len(self.commit_row2.get_text()) > 0
-            branch_valid = not self.branch_button2.get_active() or self.branch_row2.get_selected_item()
+            commit_valid = \
+                not self.commit_button2.get_active() or len(self.commit_row2.get_text()) > 0
+            branch_valid = \
+                not self.branch_button2.get_active() or self.branch_row2.get_selected_item()
         else:
-            commit_valid = not self.commit_button.get_active() or len(self.commit_row.get_text()) > 0
-            branch_valid = not self.branch_button.get_active() or self.branch_row.get_selected_item()
+            commit_valid = \
+                not self.commit_button.get_active() or len(self.commit_row.get_text()) > 0
+            branch_valid = \
+                not self.branch_button.get_active() or self.branch_row.get_selected_item()
 
         return commit_valid and branch_valid
 
@@ -371,8 +375,8 @@ class BasedOnBase():
         source = self.source2 if second_source else self.source
 
         if source is CreateFrom.HEAD:
-            hex = self.turtle.get_current_commit_hex()
-            revision = self.turtle.get_revision_by_commit(hex)
+            commit_hex = self.turtle.get_current_commit_hex()
+            revision = self.turtle.get_revision_by_commit(commit_hex)
         elif source is CreateFrom.BRANCH:
             if second_source:
                 branch_name =  self.branch_row2.get_selected_item().get_string()
@@ -380,7 +384,8 @@ class BasedOnBase():
                 branch_name =  self.branch_row.get_selected_item().get_string()
             revision = self.turtle.get_revision_by_branch(branch_name)
         elif source is CreateFrom.COMMIT:
-            hex = self.commit_row2.get_text() if second_source else self.commit_row.get_text()
-            revision = self.turtle.get_revision_by_commit(hex)
+            commit_hex = \
+                self.commit_row2.get_text() if second_source else self.commit_row.get_text()
+            revision = self.turtle.get_revision_by_commit(commit_hex)
 
         return revision

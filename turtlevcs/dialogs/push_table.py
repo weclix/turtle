@@ -18,7 +18,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 from datetime import datetime, timezone
 import gi
-from turtlevcs.turtle import Turtle
 
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gio, GObject

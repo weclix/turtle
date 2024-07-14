@@ -135,7 +135,7 @@ class Question(Adw.MessageDialog):
         self.add_response("no", "No")
         self.connect("response", self._on_response)
 
-    def _on_response(self, widget, response):
+    def _on_response(self, _widget, response):
         confirm = response == "yes"
         if self.callback:
             if self.data:
@@ -194,7 +194,8 @@ class Subprocess(Progress):
             self.start()
 
     def _run_subprocess(self):
-        self.set_body(f"Subprocess '{self.process_args[0]}' still running, waiting for it to close.")
+        self.set_body(
+            f"Subprocess '{self.process_args[0]}' still running, waiting for it to close.")
         subprocess.run(self.process_args, check=False)
 
         if self.temp_file1 is not None:
@@ -227,7 +228,7 @@ def _on_activate(app):
         notification.set_visible(True)
 
 if __name__ == "__main__":
-    app = Adw.Application()
-    app.set_application_id(turtlevcs.TURTLE_APP_ID)
-    app.connect('activate', _on_activate)
-    app.run()
+    APP = Adw.Application()
+    APP.set_application_id(turtlevcs.TURTLE_APP_ID)
+    APP.connect('activate', _on_activate)
+    APP.run()

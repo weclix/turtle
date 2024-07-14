@@ -42,10 +42,11 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
 
     push_result_callback = None
 
-    def push_update_reference(self, refname, message):
+    def push_update_reference(self, _refname, message):
         self.push_result_callback(message)
 
     def transfer_progress(self, stats):
+        """ transfer_progress """
         # TODO show progress
         return super().transfer_progress(stats)
 
@@ -274,7 +275,7 @@ class Turtle():
             if pull_action is PullAction.FETCH_ONLY and len(self.repo.remotes) == 1:
                 remote_name = self.repo.remotes[0].name
             else:
-                raise Exception("HEAD is detached")
+                raise RuntimeError("HEAD is detached")
 
         else:
             if not branch_name:
@@ -398,8 +399,8 @@ class Turtle():
         index = self.repo.index
         index.read()
         try:
-            id = index[file].id
-            blob = self.repo[id]
+            identifier = index[file].id
+            blob = self.repo[identifier]
 
             temp.write(blob.data)
             temp.flush()
@@ -408,20 +409,20 @@ class Turtle():
 
         return temp
 
-    def get_file_from_commit(self, hex, file):
+    def get_file_from_commit(self, commit_hex, file):
         """ store content of file from a commit into a tmp file and return temp file object """
 
         temp = None
         try:
             index = pygit2.Index()
-            commit = self.repo.revparse_single(hex)
+            commit = self.repo.revparse_single(commit_hex)
 
             file_path = file.split("/")[-1]
             temp = tempfile.NamedTemporaryFile(suffix=f"__{commit.short_id}_{file_path}")
 
             index.read_tree(commit.tree)
-            id = index[file].id
-            blob = self.repo[id]
+            identifier = index[file].id
+            blob = self.repo[identifier]
 
             temp.write(blob.data)
             temp.flush()
@@ -432,11 +433,11 @@ class Turtle():
         return temp
 
     def get_file_from_previous_commit(self, file):
-        """ store content of file from previous commit into a tmp file and return temp file object """
+        """ store content of file from previous commit into a tmp file and return file object """
         prev_commit = self.repo.revparse_single(self.repo.head.name)
-        hex = str(prev_commit.id)
+        commit_hex = str(prev_commit.id)
 
-        return self.get_file_from_commit(hex, file)
+        return self.get_file_from_commit(commit_hex, file)
 
     def get_branch_commit_dictionary(self, ignored_remotes=[], hide_local=False):
         """ get a dictionary [commit] = branch """
@@ -502,7 +503,8 @@ class Turtle():
             override=False):
         """ checkout a branch, tag or commit """
 
-        strategy = pygit2.enums.CheckoutStrategy.FORCE if force else pygit2.enums.CheckoutStrategy.SAFE
+        strategy = \
+            pygit2.enums.CheckoutStrategy.FORCE if force else pygit2.enums.CheckoutStrategy.SAFE
         is_remote_branch = False
 
         if name.startswith("refs/"):
@@ -637,8 +639,8 @@ class Turtle():
     def get_revision_by_branch(self, name):
         """ get revision object by branch name """
         branch = self.repo.branches[name]
-        hex = str(branch.target)
-        return self.repo.revparse_single(hex)
+        commit_hex = str(branch.target)
+        return self.repo.revparse_single(commit_hex)
 
     def get_submodules(self):
         """ get list of submodules """
@@ -658,7 +660,7 @@ class Turtle():
         index.remove(path)
         index.write()
 
-    def get_conflicts(self, path=None):
+    def get_conflicts(self, _path=None):
         """ get list of conflicts """
         conflicts = []
 
@@ -738,11 +740,12 @@ class Turtle():
 
             if file in status:
                 has_wt_status, file_status = turtlevcs.has_worktree_status(status[file])
-                if has_wt_status and file_status in [pygit2.enums.FileStatus.WT_MODIFIED, pygit2.enums.FileStatus.WT_NEW]:
+                if has_wt_status and file_status in \
+                [pygit2.enums.FileStatus.WT_MODIFIED, pygit2.enums.FileStatus.WT_NEW]:
                     return True, file_status == pygit2.enums.FileStatus.WT_NEW
 
         if raise_ex:
-            raise Exception(f"The file '{file}' cannot be staged.")
+            raise RuntimeError(f"The file '{file}' cannot be staged.")
 
         return False, False
 
@@ -753,7 +756,7 @@ class Turtle():
 
     def stage_file_as_index(self, file_path, index_path):
         """ stage contents of a given file as a specific index, i.e. for staging hunks """
-        with open(file_path, "r") as file:
+        with open(file_path, "r", encoding="utf8") as file:
             file_contents = file.read()
             new_id = self.repo.write(pygit2.enums.ObjectType.BLOB, file_contents)
             index = pygit2.IndexEntry(index_path, new_id, pygit2.enums.FileMode.BLOB)
@@ -769,7 +772,7 @@ class Turtle():
             return has_wt_status, wt_status == pygit2.enums.FileStatus.WT_NEW
 
         if raise_ex:
-            raise Exception(f"The file '{file_path}' cannot be staged.")
+            raise RuntimeError(f"The file '{file_path}' cannot be staged.")
 
         return False, False
 
@@ -800,7 +803,7 @@ class Turtle():
                     return True
 
         if raise_ex:
-            raise Exception(f"The file '{file}' cannot be unstaged.")
+            raise RuntimeError(f"The file '{file}' cannot be unstaged.")
 
         return False
 
@@ -820,7 +823,7 @@ class Turtle():
         """ merge a branch or commit into the current branch """
 
         if ff_only and no_ff:
-            raise Exception("Cannot use both fast forward only and no fast forward")
+            raise RuntimeError("Cannot use both fast forward only and no fast forward")
 
         if branch_name.startswith("refs/"):
             branch_name = branch_name.split("/", 2)[-1]
@@ -889,7 +892,7 @@ class Turtle():
         self.repo.state_cleanup()
 
 
-def clone(url, path, recursive, bare, progress_callback):
+def clone(url, path, recursive, bare, _progress_callback):
     """ clone repository from url into local path """
     keypair = turtlevcs.get_keypair()
     callbacks = TurtleCallbacks(credentials=keypair)
@@ -910,8 +913,11 @@ def init(path, bare):
         pygit2.enums.RepositoryInitFlag.MKPATH | pygit2.enums.RepositoryInitFlag.NO_REINIT)
     return repo
 
-def sign_message(message, gpg_key=None, gpg_password=None) -> str:
+def sign_message(message, gpg_key=None, _gpg_password=None) -> str:
+    """ sign a message with seahorse """
+    # pylint: disable=C0415
     import dbus
+    # pylint: enable=C0415
     bus = dbus.SessionBus()
     seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/crypto')
     crypto = dbus.Interface(seahorse, 'org.gnome.seahorse.CryptoService')
@@ -921,9 +927,9 @@ def sign_message(message, gpg_key=None, gpg_password=None) -> str:
     else:
         seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/keys/openpgp')
         keys = dbus.Interface(seahorse, 'org.gnome.seahorse.Keys')
-        list = keys.ListKeys()
+        keys = keys.ListKeys()
 
-        for key in list:
+        for key in keys:
             key_string = str(key)
             has, value = keys.GetKeyField(key, "flags")
             if has:
@@ -933,7 +939,7 @@ def sign_message(message, gpg_key=None, gpg_password=None) -> str:
                     break
 
     if gpg_key is None:
-        raise Exception("no gpg key available")
+        raise RuntimeError("no gpg key available")
 
     signed = crypto.SignText(gpg_key, 0, message)
 
@@ -944,7 +950,10 @@ def sign_message(message, gpg_key=None, gpg_password=None) -> str:
     return signed_message
 
 def verify_message(message, signed_message):
+    """ verify signed message with seahorse """
+    # pylint: disable=C0415
     import dbus
+    # pylint: enable=C0415
     bus = dbus.SessionBus()
     seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/crypto')
     crypto = dbus.Interface(seahorse, 'org.gnome.seahorse.CryptoService')

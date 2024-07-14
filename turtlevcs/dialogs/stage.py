@@ -15,9 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
-import os
 import subprocess
-import pygit2
 import gi
 import turtlevcs
 from turtlevcs.turtle_app import TurtleApp
@@ -25,8 +23,6 @@ from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import DialogBase
 
 gi.require_version("Gtk", "4.0")
-gi.require_version("Adw", "1")
-from gi.repository import Adw
 from gi.repository import Gtk, Gio
 
 
@@ -62,7 +58,8 @@ class StageDialog(Notification, DialogBase):
         parent = self.get_parent()
         if parent is None:
             parent = self
-        confirm = StageConfirmDialog(self.path, parent=parent, show_confirmation=self.show_confirmation)
+        confirm = StageConfirmDialog(
+            self.path, parent=parent, show_confirmation=self.show_confirmation)
         self.show_new_window(confirm)
 
 class StageConfirmDialog(Question, DialogBase):
@@ -89,10 +86,10 @@ class StageConfirmDialog(Question, DialogBase):
             if self.file_path is not None:
                 completed = subprocess.run(["meld", path, self.file_path.name], check=False)
                 if completed.returncode != 0:
-                    raise Exception(f"failed to run process {completed.args[0]}")
+                    raise RuntimeError(f"failed to run process {completed.args[0]}")
                 self.set_body(f"Do you want to stage '{file}' as saved?")
             else:
-                raise Exception("Index not valid")
+                raise IndexError("Index not valid")
 
     def _on_response(self, _dialog, response):
         if response == "yes":

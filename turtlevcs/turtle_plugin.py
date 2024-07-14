@@ -305,7 +305,7 @@ class TurtlePlugin(TurtleServiceConnector):
                     status = int(status)
                     if status > -1:
                         self._set_emblem_for_status(file, status)
-            
+
             if self.finished_callback:
                 self.finished_callback()
         except Exception as _ex:

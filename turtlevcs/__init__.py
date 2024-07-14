@@ -114,7 +114,7 @@ def launch_dialog(module, args):
 
     executable = sys.executable
     if os.path.exists(path):
-        if "PYTHON" in list(os.environ.keys()):
+        if "PYTHON" in list(os.environ):
             executable = os.environ["PYTHON"]
         subprocess.run([executable, path] + args, cwd=os.getcwd(), check=False)
 
@@ -129,6 +129,7 @@ def get_author(repo):
     """ get the author signature """
     if isinstance(repo, pygit2.Repository):
         return repo.default_signature
+    return None
 
 
 def get_keypair():

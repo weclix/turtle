@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
-from turtlevcs.turtle import Turtle
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PushBase
 
@@ -84,11 +83,11 @@ class PushWindow(Adw.ApplicationWindow, DialogBase, PushBase):
         self.__refresh()
 
     @Gtk.Template.Callback()
-    def _branch_changed_handler(self, widget, property):
+    def _branch_changed_handler(self, _widget, _property):
         self._branch_or_upstream_changed()
 
     @Gtk.Template.Callback()
-    def _upstream_changed_handler(self, widget, property):
+    def _upstream_changed_handler(self, _widget, _property):
         self._branch_or_upstream_changed()
 
 

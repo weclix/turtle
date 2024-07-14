@@ -16,7 +16,6 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-from enum import Enum
 import gi
 from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, BasedOnBase
@@ -38,7 +37,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     refresh_button = Gtk.Template.Child()
     scolled_window = Gtk.Template.Child()
-    
+
     path_entry = Gtk.Template.Child()
     file_open_button = Gtk.Template.Child()
     folder_open_button = Gtk.Template.Child()
@@ -78,7 +77,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     open_dialog = None
 
-    def __init__(self, path, commit=None):
+    def __init__(self, path, _commit=None):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
         BasedOnBase.__init__(self)
@@ -161,7 +160,8 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
             diff_list = []
             if diff:
                 for patch in diff:
-                    if patch.delta.new_file.path.startswith(path) or patch.delta.old_file.path.startswith(path):
+                    if patch.delta.new_file.path.startswith(path) \
+                        or patch.delta.old_file.path.startswith(path):
                         diff_list.append((
                             patch.delta.status,
                             str(revision1.id),
@@ -178,7 +178,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     def _refresh_clicked(self, widget):
         self._on_refresh_clicked()
 
-    def _path_changed(self, widget):
+    def _path_changed(self, _widget):
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
@@ -216,34 +216,36 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                     pass # TODO maybe show a toast
 
     @Gtk.Template.Callback()
-    def _based_on_changed_handler(self, widget):
+    def _based_on_changed_handler(self, _widget):
         self._based_on_changed()
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
-    def _based_on_changed_handler2(self, widget):
+    def _based_on_changed_handler2(self, _widget):
         self._based_on_changed(second_source=True)
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
-    def _branch_changed_handler(self, widget, property):
+    def _branch_changed_handler(self, _widget, _property):
         self._based_on_changed()
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
-    def _branch_changed_handler2(self, widget, property):
+    def _branch_changed_handler2(self, _widget, _property):
         self._based_on_changed(second_source=True)
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
-    def _commit_entry_changed_handler(self, widget):
+    def _commit_entry_changed_handler(self, _widget):
         self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
     def _commit_search_button_handler(self, widget):
         self.second_source_log = widget == self.commit_row_button2
+        # pylint: disable=C0415
         # avoid circular dependency
         from turtlevcs.dialogs.log import LogWindow
+        # pylint: enable=C0415
         log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
         log.connect("commit-selected", self._commit_search_response)
         log.set_transient_for(self)

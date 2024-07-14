@@ -12,12 +12,15 @@ from gi.repository import Gio, GLib
 MAIN_LOOP = None
 
 def create_menu_item(name, label, tip="", icon=""):
+    """ create_menu_item mock """
     return MenuItemMock(name, label, tip, icon)
 
 def create_menu():
+    """ create_menu mock"""
     return MenuMock()
 
 def finished_callback():
+    """ finished_callback """
     global MAIN_LOOP
     MAIN_LOOP.quit()
 
@@ -30,15 +33,19 @@ class FileInfoMock():
         self.path = Gio.File.new_for_path(path)
 
     def get_location(self):
+        """ get_location """
         return self.path
 
     def get_file_type(self):
+        """ get_file_type """
         return self.path.query_file_type(Gio.FileQueryInfoFlags.NONE, None)
-    
+
     def get_uri(self):
+        """ get_uri """
         return self.path.get_uri()
 
     def add_emblem(self, emblem):
+        """ add_emblem """
         self.emblems.append(emblem)
 
 class MenuMock():
@@ -49,6 +56,7 @@ class MenuMock():
         pass
 
     def append_item(self, item):
+        """ append_item """
         self.items.append(item)
 
 class MenuItemMock():
@@ -67,10 +75,11 @@ class MenuItemMock():
         self.icon = icon
 
     def set_submenu(self, submenu):
+        """ set_submenu """
         self.submenu = submenu
 
     def connect(self, name, callback, *data):
-        pass
+        """ connect """
 
 @pytest.mark.usefixtures("path")
 class TestTurtlePlugin(TestBase):

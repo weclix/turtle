@@ -51,10 +51,10 @@ class LogListModelEntry(GObject.Object):
     color = -1
     controller = None
 
-    def __init__(self, short_id, hex, message, author, date, gpg_signature=None):
+    def __init__(self, short_id, commit_hex, message, author, date, gpg_signature=None):
         GObject.Object.__init__(self)
         self.short_id = short_id
-        self.hex = hex
+        self.hex = commit_hex
         # strip potential newlines from message
         self.message_full = message.strip()
         self.message = self.message_full.split("\n")[0]
@@ -73,9 +73,11 @@ class LogListModelEntry(GObject.Object):
                 self.date = timestamp.strftime("%Y-%m-%d")
 
     def set_diff(self, diff):
+        """ set_diff """
         self.diff = diff
 
     def set_line_data(self, node, lines, old_lines, color):
+        """ set_line_data """
         self.node = node
         self.lines = lines
         self.old_lines = old_lines
@@ -215,7 +217,7 @@ class LogCalculator():
         for commit in commit_list:
             entry = LogListModelEntry(
                 short_id=commit.short_id,
-                hex=str(commit.id),
+                commit_hex=str(commit.id),
                 message=commit.message,
                 author=commit.author.name,
                 date=commit.commit_time,
@@ -494,13 +496,15 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
     def _rebase_branch_from_popover(self, _widget, data):
         # TODO implement rebase from log
-        name = data.get_string()
-        notification = Notification(f"rebase from log not implemented yet", parent=self)
+        _name = data.get_string()
+        notification = Notification("rebase from log not implemented yet", parent=self)
         notification.set_visible(True)
 
     def _create_branch_at(self, _widget, data):
-        # avoid circurlar dependency
+        # pylint: disable=C0415
+        # avoid circular dependency
         from turtlevcs.dialogs.create_branch import CreateWindow
+        # pylint: enable=C0415
         name = data.get_string()
         create_branch = CreateWindow(self.turtle.repo.workdir, commit=name)
         create_branch.set_transient_for(self)
@@ -509,8 +513,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         create_branch.set_visible(True)
 
     def _create_tag_at(self, _widget, data):
-        # avoid circurlar dependency
+        # pylint: disable=C0415
+        # avoid circular dependency
         from turtlevcs.dialogs.create_branch import CreateWindow, CreateType
+        # pylint: enable=C0415
         name = data.get_string()
         create_tag = CreateWindow(
             self.turtle.repo.workdir,
@@ -552,7 +558,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         try:
             commit = self.model.get_item(self.selection_model.get_selected())
             self.selected_commit_hex = commit.hex
-        except Exception as __ex:
+        except Exception as _ex:
             self.selected_commit_hex = None
         self.model.set_items([])
         self._show_progress_window("Loading", self._do_refresh)
@@ -569,7 +575,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         else:
             self.selection_model.set_selected(self.last_selected_commit)
             try:
-                self.listview.scroll_to(self.last_selected_commit, None, Gtk.ListScrollFlags.NONE, None)
+                self.listview.scroll_to(
+                    self.last_selected_commit, None, Gtk.ListScrollFlags.NONE, None)
             except Exception as _ex:
                 pass # scroll_to only available in gtk 4.12
 
@@ -590,7 +597,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         if not self.select_mode:
             entry = LogListModelEntry(
                     short_id=None,
-                    hex=None,
+                    commit_hex=None,
                     message="Current working changes",
                     author=None,
                     date=None)
@@ -637,7 +644,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
             config["remotes"] = {}
             config["remotes"]["hidden"] = ",".join(self.hidden_remotes)
             config["remotes"]["hide_local"] = str(self.hide_local).lower()
-            with open(self.config_path, "w") as config_file:
+            with open(self.config_path, "w", encoding="utf8") as config_file:
                 config.write(config_file)
 
 
@@ -810,7 +817,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
                 label_branch.set_markup(reference_text)
                 label_branch.set_name(reference_name)
 
-                def gesture_pressed_branch_or_tag(gesture, n_press, x, y):
+                def gesture_pressed_branch_or_tag(gesture, _n_press, _x, _y):
                     label = gesture.get_widget()
                     current_name = label.get_text()
                     current_reference_name = label.get_name()
@@ -823,20 +830,35 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
                     entries.extend(
                         [
-                            (f"Checkout {current_name}", "win.action-checkout-reference", current_reference_name),
-                            (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
+                            (
+                                f"Checkout {current_name}",
+                                "win.action-checkout-reference",
+                                current_reference_name),
+                            (
+                                f"Checkout {item.short_id}",
+                                "win.action-checkout-commit",
+                                item.hex),
                         ])
 
                     if not is_tag:
                         entries.extend(
                         [
-                            (f"Merge {current_name}", "win.action-merge-branch", current_reference_name),
-                            (f"Rebase onto {current_name}", "win.action-rebase-branch", current_reference_name),
+                            (
+                                f"Merge {current_name}",
+                                "win.action-merge-branch",
+                                current_reference_name),
+                            (
+                                f"Rebase onto {current_name}",
+                                "win.action-rebase-branch",
+                                current_reference_name),
                         ])
 
                     entries.extend(
                         [
-                            (f"Delete {current_name}", "win.delete-reference", current_reference_name),
+                            (
+                                f"Delete {current_name}",
+                                "win.delete-reference",
+                                current_reference_name),
                         ])
 
                     self._create_popover(label, entries)

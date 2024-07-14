@@ -1,8 +1,8 @@
 """ tests for turtle log """
 import sys
 import time
-import pytest
 from pathlib import Path
+import pytest
 from test_base import TestBase
 from turtlevcs.turtle import Turtle
 from turtlevcs.dialogs.log import LogCalculator
@@ -15,7 +15,6 @@ class TestTurtleLog(TestBase):
         """ test the speed of log computation """
 
         try:
-
             repo = Path.home() / "Projects" / "gnome-shell"
             turtle = Turtle(repo)
 

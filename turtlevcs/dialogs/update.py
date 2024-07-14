@@ -24,7 +24,7 @@ from turtlevcs.dialogs.base import DialogBase, PullBase
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio, GObject
+from gi.repository import Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/update.ui")
@@ -94,12 +94,12 @@ class UpdateWindow(Adw.ApplicationWindow, DialogBase, PullBase):
         self.__refresh()
 
     @Gtk.Template.Callback()
-    def _branch_changed_handler(self, widget, property):
+    def _branch_changed_handler(self, _widget, _property):
         if not self.is_updating:
             self.__refresh_on_change()
 
     @Gtk.Template.Callback()
-    def _upstream_changed_handler(self, widget, property):
+    def _upstream_changed_handler(self, _widget, _property):
         if not self.is_updating:
             self.__refresh_on_change()
 
