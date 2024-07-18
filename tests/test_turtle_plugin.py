@@ -21,7 +21,6 @@ def create_menu():
 
 def finished_callback():
     """ finished_callback """
-    global MAIN_LOOP
     MAIN_LOOP.quit()
 
 class FileInfoMock():

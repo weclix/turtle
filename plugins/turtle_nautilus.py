@@ -22,7 +22,7 @@ from gi.repository import Nautilus, GObject
 
 
 class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):
-    """ menu provider class for nautilus """
+    """ menu and info provider class for nautilus """
 
     def __init__(self):
         self.turtle = TurtlePlugin(

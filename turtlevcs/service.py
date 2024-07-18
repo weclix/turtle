@@ -146,92 +146,66 @@ class TurtleService(dbus.service.Object):
         dbus.service.Object.__init__(self, connection, object_path)
         self.checker = TurtleStatusChecker()
 
-    @dbus.service.method(TURTLE_APP_ID, in_signature="xsbb", out_signature="xibb")
-    def status_for_path(self, key, path, show_turtle_emblem, show_status_emblem):
+    @dbus.service.method(TURTLE_APP_ID, in_signature="xsb", out_signature="xibbbb")
+    def status_for_path(self, key, path, is_repo_base):
         """ calculate git status for path """
+        status = -1
+        show_emblems = False
+        show_turtle_emblem = False
+        show_status_emblem = False
+        enable_everywhere = False
         try:
-            status = -1
-            if show_status_emblem:
+            settings = get_settings()
+            show_emblems = settings.get_boolean("show-emblems")
+            show_turtle_emblem = settings.get_boolean("show-turtle-emblem")
+            show_status_emblem = settings.get_boolean("show-status-emblem")
+            enable_everywhere = settings.get_boolean("enable-everywhere")
+
+            if show_emblems and show_status_emblem or not is_repo_base:
                 status = self.checker.check_path(path)
-            return key, status, show_turtle_emblem, show_status_emblem
+
+            return key, status, show_emblems, show_turtle_emblem, show_status_emblem, enable_everywhere
         except Exception as _ex:
-            return -1, -1, show_turtle_emblem, show_status_emblem
+            print(f"exception {str(_ex)}")
+            return -1, status, show_emblems, show_turtle_emblem, show_status_emblem, enable_everywhere
 
     @dbus.service.method(TURTLE_APP_ID, out_signature="i")
     def get_pid(self):
         """ retrieve the pid of this process """
         return os.getpid()
 
-    @dbus.service.method(TURTLE_APP_ID, out_signature="b")
-    def enable_everywhere(self):
-        """ retrieve flag if menus enabled everywhere """
-        try:
-            settings = get_settings()
-            value = settings.get_boolean("enable-everywhere")
-            return value
-        except Exception as _ex:
-            return False
-
-    @dbus.service.method(TURTLE_APP_ID, out_signature="bbb")
-    def show_emblems(self):
-        """ retrieve flag if emblems are shown """
-        try:
-            settings = get_settings()
-            emblems = settings.get_boolean("show-emblems")
-            turtle_emblem = settings.get_boolean("show-turtle-emblem")
-            status_emblem = settings.get_boolean("show-status-emblem")
-            return emblems, turtle_emblem, status_emblem
-        except Exception as _ex:
-            return False, False, False
 
 class TurtleServiceConnector:
     """ turtle dbus service connector """
 
     session_bus = None
+    turtle = None
 
     def get_pid(self):
         """ get pid of current turtle service process """
         self._get_bus()
 
-        turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-        return turtle.get_pid(dbus_interface=TURTLE_APP_ID)
-
-    def enable_everywhere(self):
-        """ retrieve flag if menus enabled everywhere """
-        self._get_bus()
-
-        turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-        return turtle.enable_everywhere( dbus_interface=TURTLE_APP_ID)
-
-    def show_emblems(self):
-        """ retrieve flag if emblems are shown """
-        self._get_bus()
-
-        turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-        return turtle.show_emblems(dbus_interface=TURTLE_APP_ID)
+        return self.turtle.get_pid(dbus_interface=TURTLE_APP_ID)
 
     def _get_bus(self):
         if self.session_bus is None:
             DBusGMainLoop(set_as_default=True)
             self.session_bus = dbus.SessionBus()
-        _turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
+        if self.turtle is None:
+            self.turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
 
     def _status_for_path_from_service(
-            self, key, path,
-            show_turtle_emblem, show_status_emblem,
+            self, key, path, is_repo_base,
             reply_handler, error_handler):
         try:
-            turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
-            turtle.status_for_path(
+            self._get_bus()
+
+            self.turtle.status_for_path(
                 key,
                 path,
-                show_turtle_emblem,
-                show_status_emblem,
+                is_repo_base,
                 dbus_interface=TURTLE_APP_ID,
                 reply_handler=reply_handler,
                 error_handler=error_handler)
-
-            return True
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")
-            return False

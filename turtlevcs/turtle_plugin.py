@@ -16,7 +16,6 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-import time
 import pygit2
 from gi.repository import Gio
 import turtlevcs
@@ -32,6 +31,12 @@ class TurtlePlugin(TurtleServiceConnector):
     menu_creator = None
 
     handles = {}
+
+    # store current settings
+    show_emblems = False
+    show_turtle_emblem = False
+    show_status_emblem = False
+    enable_everywhere = False
 
     # will be used by pytest
     finished_callback = None
@@ -249,7 +254,7 @@ class TurtlePlugin(TurtleServiceConnector):
                 submenu = self.__create_submenu(path, additional, is_file)
                 menu_items = menu_entries + [submenu]
         except Exception as _ex:
-            if self.enable_everywhere():
+            if self.enable_everywhere:
                 submenu = self.__create_submenu(path, additional, non_repo=True)
                 menu_items = [submenu]
 
@@ -257,10 +262,6 @@ class TurtlePlugin(TurtleServiceConnector):
 
     def update_file_info(self, file):
         """ update_file_info from Nautilus.InfoProvider """
-        called_service = False
-        show_emblems, show_turtle_emblem, show_status_emblem = self.show_emblems()
-        if not show_emblems:
-            return called_service
 
         try:
             uri = file.get_uri()
@@ -269,20 +270,19 @@ class TurtlePlugin(TurtleServiceConnector):
                 path = file.get_location().get_path()
 
                 try:
-                    repo_base = False
+                    is_repo_base = False
                     if os.path.exists(path + "/.git"):
-                        repo_base = True
-                        if not show_status_emblem and not show_turtle_emblem:
-                            return called_service
+                        is_repo_base = True
+                        if not self.show_status_emblem and not self.show_turtle_emblem:
+                            return
 
                     key = id(file)
-                    self.handles[key] = file
+                    self.handles[key] = (file, is_repo_base)
 
-                    called_service = self._status_for_path_from_service(
+                    self._status_for_path_from_service(
                         key,
                         path,
-                        repo_base and show_turtle_emblem,
-                        not repo_base or show_status_emblem,
+                        is_repo_base,
                         self._check_folder_async_finished,
                         self._check_folder_async_error)
                 except Exception as _ex:
@@ -290,18 +290,24 @@ class TurtlePlugin(TurtleServiceConnector):
         except Exception as _ex:
             pass
 
-        return called_service
+    def _check_folder_async_finished(
+            self, key, status,
+            show_emblems, show_turtle_emblem,
+            show_status_emblem, enable_everywhere):
+        # store settings locally to avoid unnecessary dbus calls
+        # (which might end up as bottle neck)
+        self.show_emblems = show_emblems
+        self.show_turtle_emblem = show_turtle_emblem
+        self.show_status_emblem = show_status_emblem
+        self.enable_everywhere = enable_everywhere
 
-    def _check_folder_async_finished(self, key, status, show_turtle_emblem, show_status_emblem):
         try:
-            # print(f"process finished:\t{time.time()}")
+            (file, is_repo_base) = self.handles.pop(key, None)
 
-            file = self.handles.pop(key, None)
-
-            if file is not None:
-                if show_turtle_emblem:
+            if show_emblems and file is not None:
+                if self.show_turtle_emblem and is_repo_base:
                     file.add_emblem("de.philippun1.turtle-symbolic")
-                if show_status_emblem:
+                if self.show_status_emblem or not is_repo_base:
                     status = int(status)
                     if status > -1:
                         self._set_emblem_for_status(file, status)
