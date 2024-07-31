@@ -40,6 +40,8 @@ class About():
         self.window.set_artists(artists)
         self.window.set_license_type(Gtk.License.GPL_3_0)
         self.window.set_application_icon(turtlevcs.TURTLE_APP_ID)
+        self.window.set_website("https://gitlab.gnome.org/philippun1/turtle")
+        self.window.set_issue_url("https://gitlab.gnome.org/philippun1/turtle/-/issues")
 
 if __name__ == "__main__":
     TurtleApp(About).run()
