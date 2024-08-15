@@ -162,6 +162,7 @@ class DialogBase(TurtleBase):
 
             index = 0
             i = 0
+            index_origin = 0
             current = self.upstream.get_selected_item()
             if current:
                 index = self.upstream.get_selected()
@@ -170,7 +171,6 @@ class DialogBase(TurtleBase):
                 while self.upstream_model.get_n_items() > 0:
                     self.upstream_model.remove(0)
 
-                index_origin = 0
                 for remote in remotes:
                     if current_remote is None:
                         if prefer_origin and remote.name == "origin":
