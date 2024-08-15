@@ -35,7 +35,6 @@
         "install -D turtle_nautilus_flatpak.py /app/share/nautilus-python/extensions/turtle_nautilus_flatpak.py",
         "install -D de.philippun1.turtle.svg /app/share/icons/hicolor/scalable/apps/de.philippun1.turtle.svg",
         "install -D de.philippun1.turtle-symbolic.svg /app/share/icons/hicolor/symbolic/apps/de.philippun1.turtle-symbolic.svg",
-        "install -D package_information.py /app/package_information.py",
         "pip3 install --prefix=/app ."
       ],
       "sources": [
@@ -50,10 +49,6 @@
         {
           "type": "file",
           "path": "setup.py"
-        },
-        {
-          "type": "file",
-          "path": "package_information.py"
         },
         {
           "type": "file",

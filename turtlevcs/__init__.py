@@ -20,73 +20,79 @@ import sys
 import subprocess
 import argparse
 import textwrap
-import pygit2
 from gi.repository import Gio
+from turtlevcs.package_information import VERSION
 
-status_icon_map = {
-    pygit2.enums.FileStatus.CURRENT: "emblem-default",
-    pygit2.enums.FileStatus.INDEX_NEW: "emblem-new",
-    pygit2.enums.FileStatus.INDEX_MODIFIED: "emblem-important",
-    pygit2.enums.FileStatus.INDEX_DELETED: "edit-delete",
-    pygit2.enums.FileStatus.INDEX_RENAMED: "emblem-symbolic-link",
-    pygit2.enums.FileStatus.INDEX_TYPECHANGE: "dialog-question",
-    pygit2.enums.FileStatus.WT_NEW: "dialog-question",
-    pygit2.enums.FileStatus.WT_MODIFIED: "emblem-important",
-    pygit2.enums.FileStatus.WT_DELETED: "edit-delete",
-    pygit2.enums.FileStatus.WT_TYPECHANGE: "dialog-question",
-    pygit2.enums.FileStatus.WT_RENAMED: "emblem-symbolic-link",
-    pygit2.enums.FileStatus.WT_UNREADABLE: "emblem-readonly",
-    pygit2.enums.FileStatus.IGNORED: "emblem-dropbox-selsync",
-    pygit2.enums.FileStatus.CONFLICTED: "software-update-urgent",
-}
-
-status_friendly_name_map = {
-    pygit2.enums.FileStatus.CURRENT: "normal",
-    pygit2.enums.FileStatus.INDEX_NEW: "new (staged)",
-    pygit2.enums.FileStatus.INDEX_MODIFIED: "modified (staged)",
-    pygit2.enums.FileStatus.INDEX_DELETED: "deleted (staged)",
-    pygit2.enums.FileStatus.INDEX_RENAMED: "renamed (staged)",
-    pygit2.enums.FileStatus.INDEX_TYPECHANGE: "type changed (staged)",
-    pygit2.enums.FileStatus.WT_NEW: "new",
-    pygit2.enums.FileStatus.WT_MODIFIED: "modified",
-    pygit2.enums.FileStatus.WT_DELETED: "deleted",
-    pygit2.enums.FileStatus.WT_TYPECHANGE: "type changed",
-    pygit2.enums.FileStatus.WT_RENAMED: "renamed",
-    pygit2.enums.FileStatus.WT_UNREADABLE: "unreadable",
-    pygit2.enums.FileStatus.IGNORED: "ignored",
-    pygit2.enums.FileStatus.CONFLICTED: "conflicted",
-}
-
-delta_status_icon_map = {
-    pygit2.enums.DeltaStatus.ADDED: "emblem-new",
-    pygit2.enums.DeltaStatus.CONFLICTED: "software-update-urgent",
-    pygit2.enums.DeltaStatus.COPIED: "emblem-symbolic-link",
-    pygit2.enums.DeltaStatus.DELETED: "edit-delete",
-    pygit2.enums.DeltaStatus.IGNORED: "emblem-dropbox-selsync",
-    pygit2.enums.DeltaStatus.MODIFIED: "emblem-important",
-    pygit2.enums.DeltaStatus.RENAMED: "emblem-dropbox-selsync",
-    pygit2.enums.DeltaStatus.TYPECHANGE: "dialog-question",
-    pygit2.enums.DeltaStatus.UNMODIFIED: "emblem-default",
-    pygit2.enums.DeltaStatus.UNREADABLE: "emblem-readonly",
-    pygit2.enums.DeltaStatus.UNTRACKED: "dialog-question",
-}
-
-VERSION = "0.8"
 TURTLE_APP_ID = "de.philippun1.turtle"
 
-STATUS_WT_BITMAP = (pygit2.enums.FileStatus.CONFLICTED +
-                    pygit2.enums.FileStatus.WT_DELETED +
-                    pygit2.enums.FileStatus.WT_MODIFIED +
-                    pygit2.enums.FileStatus.WT_NEW +
-                    pygit2.enums.FileStatus.WT_RENAMED +
-                    pygit2.enums.FileStatus.WT_TYPECHANGE +
-                    pygit2.enums.FileStatus.WT_UNREADABLE)
+try:
+    import pygit2
 
-STATUS_INDEX_BITMAP = (pygit2.enums.FileStatus.INDEX_DELETED +
-                       pygit2.enums.FileStatus.INDEX_MODIFIED +
-                       pygit2.enums.FileStatus.INDEX_NEW +
-                       pygit2.enums.FileStatus.INDEX_RENAMED +
-                       pygit2.enums.FileStatus.INDEX_TYPECHANGE)
+    status_icon_map = {
+        pygit2.enums.FileStatus.CURRENT: "emblem-default",
+        pygit2.enums.FileStatus.INDEX_NEW: "emblem-new",
+        pygit2.enums.FileStatus.INDEX_MODIFIED: "emblem-important",
+        pygit2.enums.FileStatus.INDEX_DELETED: "edit-delete",
+        pygit2.enums.FileStatus.INDEX_RENAMED: "emblem-symbolic-link",
+        pygit2.enums.FileStatus.INDEX_TYPECHANGE: "dialog-question",
+        pygit2.enums.FileStatus.WT_NEW: "dialog-question",
+        pygit2.enums.FileStatus.WT_MODIFIED: "emblem-important",
+        pygit2.enums.FileStatus.WT_DELETED: "edit-delete",
+        pygit2.enums.FileStatus.WT_TYPECHANGE: "dialog-question",
+        pygit2.enums.FileStatus.WT_RENAMED: "emblem-symbolic-link",
+        pygit2.enums.FileStatus.WT_UNREADABLE: "emblem-readonly",
+        pygit2.enums.FileStatus.IGNORED: "emblem-dropbox-selsync",
+        pygit2.enums.FileStatus.CONFLICTED: "software-update-urgent",
+    }
+
+    status_friendly_name_map = {
+        pygit2.enums.FileStatus.CURRENT: "normal",
+        pygit2.enums.FileStatus.INDEX_NEW: "new (staged)",
+        pygit2.enums.FileStatus.INDEX_MODIFIED: "modified (staged)",
+        pygit2.enums.FileStatus.INDEX_DELETED: "deleted (staged)",
+        pygit2.enums.FileStatus.INDEX_RENAMED: "renamed (staged)",
+        pygit2.enums.FileStatus.INDEX_TYPECHANGE: "type changed (staged)",
+        pygit2.enums.FileStatus.WT_NEW: "new",
+        pygit2.enums.FileStatus.WT_MODIFIED: "modified",
+        pygit2.enums.FileStatus.WT_DELETED: "deleted",
+        pygit2.enums.FileStatus.WT_TYPECHANGE: "type changed",
+        pygit2.enums.FileStatus.WT_RENAMED: "renamed",
+        pygit2.enums.FileStatus.WT_UNREADABLE: "unreadable",
+        pygit2.enums.FileStatus.IGNORED: "ignored",
+        pygit2.enums.FileStatus.CONFLICTED: "conflicted",
+    }
+
+    delta_status_icon_map = {
+        pygit2.enums.DeltaStatus.ADDED: "emblem-new",
+        pygit2.enums.DeltaStatus.CONFLICTED: "software-update-urgent",
+        pygit2.enums.DeltaStatus.COPIED: "emblem-symbolic-link",
+        pygit2.enums.DeltaStatus.DELETED: "edit-delete",
+        pygit2.enums.DeltaStatus.IGNORED: "emblem-dropbox-selsync",
+        pygit2.enums.DeltaStatus.MODIFIED: "emblem-important",
+        pygit2.enums.DeltaStatus.RENAMED: "emblem-dropbox-selsync",
+        pygit2.enums.DeltaStatus.TYPECHANGE: "dialog-question",
+        pygit2.enums.DeltaStatus.UNMODIFIED: "emblem-default",
+        pygit2.enums.DeltaStatus.UNREADABLE: "emblem-readonly",
+        pygit2.enums.DeltaStatus.UNTRACKED: "dialog-question",
+    }
+
+    STATUS_WT_BITMAP = (
+        pygit2.enums.FileStatus.CONFLICTED +
+        pygit2.enums.FileStatus.WT_DELETED +
+        pygit2.enums.FileStatus.WT_MODIFIED +
+        pygit2.enums.FileStatus.WT_NEW +
+        pygit2.enums.FileStatus.WT_RENAMED +
+        pygit2.enums.FileStatus.WT_TYPECHANGE +
+        pygit2.enums.FileStatus.WT_UNREADABLE)
+
+    STATUS_INDEX_BITMAP = (
+        pygit2.enums.FileStatus.INDEX_DELETED +
+        pygit2.enums.FileStatus.INDEX_MODIFIED +
+        pygit2.enums.FileStatus.INDEX_NEW +
+        pygit2.enums.FileStatus.INDEX_RENAMED +
+        pygit2.enums.FileStatus.INDEX_TYPECHANGE)
+except Exception as _ex:
+    pass
 
 def has_index_status(status):
     """ check if a status contains an index status """

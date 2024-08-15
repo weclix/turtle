@@ -16,7 +16,7 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 from setuptools import setup, find_packages
-import package_information as info
+import turtlevcs.package_information as info
 
 dist = setup(
     name=info.PYTHON_PACKAGE_NAME,

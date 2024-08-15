@@ -21,7 +21,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from argparse import ArgumentParser
-import package_information as info
+import turtlevcs.package_information as info
 
 DRY_RUN = False
 DEVELOPMENT = False
