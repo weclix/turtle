@@ -47,11 +47,11 @@
 
 
     <!-- git -->
-    <key name="ssh-instead-agent" type="b">
-      <default>true</default>
-      <summary>Git credentials type</summary>
+    <key name="specific-ssh-key" type="b">
+      <default>false</default>
+      <summary>Use specific SSH key</summary>
       <description>
-        Git credentials type remote operations, ssh or agent
+        Use specific SSH key instead of SSH agent
       </description>
     </key>
     <key name="agent" type="s">
@@ -66,6 +66,13 @@
       <summary>SSH key</summary>
       <description>
         SSH key to use for remote operations
+      </description>
+    </key>
+    <key name="enable-store-passwords" type="b">
+      <default>false</default>
+      <summary>Enable password storage</summary>
+      <description>
+        Enable password storage in keyring, i.e. gnome-keyring.
       </description>
     </key>
     <key name="gpg-auto-sign" type="b">
@@ -97,6 +104,13 @@
       <summary>Show ignored files</summary>
       <description>
         Show ignored files in commit dialog
+      </description>
+    </key>
+    <key name="credentials-store-password" type="b">
+      <default>false</default>
+      <summary>Store passwords in keyring</summary>
+      <description>
+        Store passwords in keyring, i.e. gnome-keyring.
       </description>
     </key>
     <key name="default-commit-selection" enum="de.philippun1.turtle.commit_selection">

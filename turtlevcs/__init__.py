@@ -20,6 +20,8 @@ import sys
 import subprocess
 import argparse
 import textwrap
+from threading import Condition
+import pygit2
 from gi.repository import Gio
 from turtlevcs.package_information import VERSION
 
@@ -142,16 +144,47 @@ def get_keypair():
     """ get the ssh keypair """
     settings = get_settings()
     if settings:
-        if settings.get_boolean("ssh-instead-agent"):
+        if settings.get_boolean("specific-ssh-key"):
             key = settings.get_string("ssh-key")
             if len(key) > 0 and os.path.exists(key):
-                return pygit2.Keypair("git", f"{key}.pub", key, "")
+                return pygit2.Keypair(None, f"{key}.pub", key, None)
         else:
             agent = settings.get_string("agent")
             if len(agent) > 0:
                 return pygit2.KeypairFromAgent(agent)
 
     raise UserWarning("no credentials available")
+
+def can_store_password():
+    """
+    password can only be stored if secretstorage is available
+    and the application is not running in a flatpak
+    """
+    has_storage = False
+    try:
+        import secretstorage
+        has_storage = True
+    except ImportError:
+        pass
+
+    return has_storage and not is_flatpak()
+
+def get_credentials_from_dialog(url, username_from_url):
+    """ open a dialog to get credentials """
+    condition = Condition()
+
+    from turtlevcs.dialogs.enter_credentials import EnterCredentials
+
+    credentials = EnterCredentials(
+        parent=None,
+        url=url,
+        username_from_url=username_from_url,
+        condition=condition)
+
+    with condition:
+        condition.wait()
+
+    return credentials.get_credentials()
 
 def get_settings():
     """ get the gio settings object """
@@ -162,6 +195,10 @@ def get_settings():
         return settings
 
     return None
+
+def is_flatpak():
+    """ check if the application is running in a flatpak """
+    return os.getenv("container") is not None
 
 def create_parser(program, description):
     """ create a parser for the command line """

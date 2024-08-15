@@ -28,8 +28,9 @@ dist = setup(
     url=info.URL,
     install_requires=
     [
-        "pygit2==1.14.1",
-        "dbus-python==1.3.2"
+        "pygit2>=1.14.1",
+        "dbus-python>=1.3.2",
+        "secretstorage>=3.3.0",
     ],
     packages=find_packages(),
     package_data=

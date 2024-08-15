@@ -40,15 +40,88 @@ class CreateFrom(Enum):
 class TurtleCallbacks(pygit2.RemoteCallbacks):
     """ callback class for remote actions """
 
+    agent = False
     push_result_callback = None
+    user_pass = None
+    storage_searched = None
+    url = None
+    store_password = False
+
+    def credentials(self, url, username_from_url, allowed_types):
+        if pygit2.enums.CredentialType.USERPASS_PLAINTEXT in allowed_types:
+            settings = turtlevcs.get_settings()
+            storage_enabled = settings.get_boolean("enable-store-passwords")
+            if self.storage_searched is False and storage_enabled:
+                # we only try to search the credentials once
+                self.storage_searched = True
+                if turtlevcs.can_store_password():
+                    self.user_pass = self._search_credentials_for_url(url, username_from_url)
+                    if self.user_pass is not None:
+                        return self.user_pass
+
+            user, password, self.store_password = turtlevcs.get_credentials_from_dialog(
+                url, username_from_url)
+
+            self.user_pass = pygit2.credentials.UserPass(user, password)
+            self.url = url
+
+            return self.user_pass
+        elif pygit2.enums.CredentialType.SSH_KEY in allowed_types:
+            return turtlevcs.get_keypair()
+        else:
+            raise RuntimeError("Unsupported credential type")
 
     def push_update_reference(self, _refname, message):
         self.push_result_callback(message)
 
-    def transfer_progress(self, stats):
+    def transfer_progress(self, _stats):
         """ transfer_progress """
         # TODO show progress
-        return super().transfer_progress(stats)
+
+    def save(self):
+        """ save used credentials """
+        if self.store_password and self.user_pass is not None:
+            settings = turtlevcs.get_settings()
+            storage_enabled = settings.get_boolean("enable-store-passwords")
+            if not turtlevcs.can_store_password() or not storage_enabled:
+                return
+
+            try:
+                import secretstorage
+                conn = secretstorage.dbus_init()
+                collection = secretstorage.get_default_collection(conn)
+
+                user, password = self.user_pass.credential_tuple
+
+                _item = collection.create_item(label=f"Turtle UserPass {self.url}", attributes={
+                    "application": turtlevcs.TURTLE_APP_ID,
+                    "url": self.url,
+                    "user": user,
+                    }, secret=password)
+            except ImportError:
+                pass
+
+    def _search_credentials_for_url(self, url, user):
+        try:
+            import secretstorage
+            conn = secretstorage.dbus_init()
+            collection = secretstorage.get_default_collection(conn)
+
+            search_map = {
+                "application": turtlevcs.TURTLE_APP_ID,
+                "url": url
+            }
+            if user is not None:
+                search_map["user"] = user
+
+            items = collection.search_items(search_map)
+
+            for item in items:
+                # we take the first available item matching the search criteria
+                user, password = item.get_attributes()["user"], item.get_secret().decode()
+                return pygit2.UserPass(user, password)
+        except ImportError:
+            pass
 
 
 class TurtleBase():
@@ -256,11 +329,12 @@ class Turtle():
         remote = self.repo.remotes[remote_name]
         branch = self.repo.branches[branch_name]
         refspec = f"{branch.name}:{branch.name}"
-        keypair = turtlevcs.get_keypair()
-        callbacks = TurtleCallbacks(credentials=keypair)
+        callbacks = TurtleCallbacks()
         callbacks.push_result_callback = result_callback
         remote.push([refspec], callbacks)
         # TODO set remote tracking branch
+
+        callbacks.save()
 
     def get_branch_upstream(self, branch_name):
         """ get the upstream branch to local branch, i.e. to check if it can be pulled """
@@ -286,9 +360,10 @@ class Turtle():
                 remote_name = branch.upstream.remote_name
 
         remote = self.repo.remotes[remote_name]
-        keypair = turtlevcs.get_keypair()
-        callbacks = TurtleCallbacks(credentials=keypair)
+        callbacks = TurtleCallbacks()
         remote.fetch(callbacks=callbacks)
+
+        callbacks.save()
 
         if pull_action is not PullAction.FETCH_ONLY:
             branch = self.repo.branches[branch_name]
@@ -538,14 +613,13 @@ class Turtle():
             new_ref = self.repo.lookup_reference(new_branch.name)
             self.repo.checkout(refname=new_ref, strategy=strategy)
 
-    def init_submodules(self, callbacks=None, repo=None):
+    def init_submodules(self, external_callbacks=None, repo=None):
         """ init all submodules recursively """
         # TODO not tested yet
         if repo is None:
             repo=self.repo
-        if callbacks is None:
-            keypair = turtlevcs.get_keypair()
-            callbacks = TurtleCallbacks(credentials=keypair)
+
+        callbacks = external_callbacks if external_callbacks else TurtleCallbacks()
 
         submodules = repo.listall_submodules()
         repo.submodules.init(submodules=submodules)
@@ -553,7 +627,10 @@ class Turtle():
         for submodule_path in submodules:
             submodule = repo.submodules[submodule_path]
             submodule_repo = submodule.open()
-            self.init_submodules(callbacks=callbacks, repo=submodule_repo)
+            self.init_submodules(external_callbacks=callbacks, repo=submodule_repo)
+
+        if external_callbacks is None:
+            callbacks.save()
 
     def create_tag(self, name, source, base, annotation=None):
         """ create a tag based on HEAD, branch or commit """
@@ -649,9 +726,10 @@ class Turtle():
 
     def add_submodule(self, repo, path):
         """ add a new submodule """
-        keypair = turtlevcs.get_keypair()
-        callbacks = TurtleCallbacks(credentials=keypair)
+        callbacks = TurtleCallbacks()
         self.repo.submodules.add(repo, path, callbacks=callbacks)
+
+        callbacks.save()
 
     def remove_path(self, path):
         """ remove a path from the index """
@@ -894,9 +972,10 @@ class Turtle():
 
 def clone(url, path, recursive, bare, _progress_callback):
     """ clone repository from url into local path """
-    keypair = turtlevcs.get_keypair()
-    callbacks = TurtleCallbacks(credentials=keypair)
+    callbacks = TurtleCallbacks()
     new_repo = pygit2.clone_repository(url, path, bare, callbacks=callbacks)
+
+    callbacks.save()
 
     if recursive:
         # TODO not tested yet

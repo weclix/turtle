@@ -97,14 +97,15 @@ The system requirements are only relevant if you install turtle manually.
 - libadwaita        >= 1.2
 - python3-pygit2    >= 1.14
 - python3-gi-cairo
+- python3-secretstorage
 - nautilus-python   >= 4.0
 
 On Ubuntu/Debian you can run
 ```
-sudo apt install python3-pygit2 python3-gi-cairo python3-nautilus meld
+sudo apt install python3-pygit2 python3-gi-cairo python3-secretstorage python3-nautilus meld
 ```
 
 On Fedora you can run
 ```
-sudo dnf install python3-pygit2 nautilus-python meld
+sudo dnf install python3-pygit2 python3-secretstorage nautilus-python meld
 ```

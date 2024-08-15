@@ -18,6 +18,7 @@ class TestTurtleArgparse(TestBase):
             "base.py",
             "commit_table.py",
             "create.py",
+            "enter_credentials.py",
             "push_table.py",
         ]
         module_path = os.path.dirname(turtlevcs.dialogs.__file__)

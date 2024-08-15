@@ -30,23 +30,29 @@
             <child>
               <object class="AdwExpanderRow" id="git_selected_credentials">
                 <property name="title">Credentials</property>
+                <property name="subtitle">Credential Information for SSH and HTTPS</property>
                 <child>
                   <object class="AdwActionRow">
                     <property name="title">Credential Type</property>
-                    <property name="subtitle">Choose Credential Type</property>
+                    <property name="subtitle">Choose Credential Type for SSH</property>
                     <child>
-                      <object class="GtkCheckButton" id="git_credential_ssh">
-                        <property name="label">SSH Key</property>
+                      <object class="GtkCheckButton" id="git_credential_ssh_agent">
+                        <property name="label">SSH Agent</property>
                         <property name="active">1</property>
                         <signal name="toggled" handler="_credential_type_changed_handler" />
                       </object>
                     </child>
                     <child>
-                      <object class="GtkCheckButton" id="git_credential_agent">
-                        <property name="label">User Agent</property>
-                        <property name="group">git_credential_ssh</property>
+                      <object class="GtkCheckButton" id="git_credential_ssh_key">
+                        <property name="label">SSH Key</property>
+                        <property name="group">git_credential_ssh_agent</property>
                       </object>
                     </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwEntryRow" id="git_agent">
+                    <property name="title">SSH Agent Name</property>
                   </object>
                 </child>
                 <child>
@@ -62,8 +68,14 @@
                   </object>
                 </child>
                 <child>
-                  <object class="AdwEntryRow" id="git_agent">
-                    <property name="title">User Agent Name</property>
+                  <object class="AdwActionRow" id="git_https_password_row">
+                    <property name="title">Store HTTPS password</property>
+                    <property name="subtitle">Use secretstorage to store HTTPS password</property>
+                    <child>
+                      <object class="GtkSwitch" id="git_https_store_password">
+                        <property name="valign">center</property>
+                      </object>
+                    </child>
                   </object>
                 </child>
               </object>
@@ -249,6 +261,25 @@
                     </items>
                   </object>
                 </property>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwPreferencesGroup" id="credentials_group">
+            <property name="title">Credentials</property>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Store Passwords</property>
+                <property name="subtitle">Store HTTPS passwords in keyring</property>
+                <child>
+                  <object class="GtkSwitch" id="git_store_password">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
               </object>
             </child>
 

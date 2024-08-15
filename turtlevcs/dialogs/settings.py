@@ -41,12 +41,14 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     git_name = Gtk.Template.Child()
     git_mail = Gtk.Template.Child()
     git_selected_credentials = Gtk.Template.Child()
-    git_credential_ssh = Gtk.Template.Child()
-    git_credential_agent = Gtk.Template.Child()
-    git_ssh_key = Gtk.Template.Child()
+    git_credential_ssh_agent = Gtk.Template.Child()
+    git_credential_ssh_key = Gtk.Template.Child()
     git_agent = Gtk.Template.Child()
+    git_ssh_key = Gtk.Template.Child()
     git_gpg_sign = Gtk.Template.Child()
     git_gpg_key = Gtk.Template.Child()
+    git_https_password_row = Gtk.Template.Child()
+    git_https_store_password = Gtk.Template.Child()
     plugins_enable_everywhere = Gtk.Template.Child()
     plugins_show_emblems = Gtk.Template.Child()
     plugins_show_turtle_emblem = Gtk.Template.Child()
@@ -58,6 +60,8 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     dialogs_commit_unversioned = Gtk.Template.Child()
     dialogs_commit_ignored = Gtk.Template.Child()
     dialogs_stage_information = Gtk.Template.Child()
+    git_store_password = Gtk.Template.Child()
+    credentials_group = Gtk.Template.Child()
     debugging_full_trace = Gtk.Template.Child()
     service_page = Gtk.Template.Child()
     service_pid = Gtk.Template.Child()
@@ -92,9 +96,12 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
             window = Notification(str(ex), title="Could not get author information", parent=self)
             window.set_visible(True)
 
-        container = os.getenv("container")
-        if not container:
+        if not turtlevcs.is_flatpak():
             self.plugins_install_row.set_visible(False)
+
+        if not turtlevcs.can_store_password():
+            self.git_https_password_row.set_visible(False)
+            self.credentials_group.set_visible(False)
 
         self._init_settings()
 
@@ -103,29 +110,39 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     def _init_settings(self):
         if self.settings:
             # git
-            self.settings.bind("ssh-key",
-                               self.git_ssh_key,
-                               "text",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("ssh-instead-agent",
-                               self.git_credential_ssh,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("agent",
-                               self.git_agent,
-                               "text",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("gpg-auto-sign",
-                               self.git_gpg_sign,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("gpg-key",
-                               self.git_gpg_key,
-                               "text",
-                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "ssh-key",
+                self.git_ssh_key,
+                "text",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "agent",
+                self.git_agent,
+                "text",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "specific-ssh-key",
+                self.git_credential_ssh_key,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "enable-store-passwords",
+                self.git_https_store_password,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "gpg-auto-sign",
+                self.git_gpg_sign,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "gpg-key",
+                self.git_gpg_key,
+                "text",
+                Gio.SettingsBindFlags.DEFAULT)
 
-            self.git_credential_agent.set_active(not self.settings.get_boolean("ssh-instead-agent"))
-            self._credential_type_changed_handler(self.git_credential_ssh)
+            self.git_credential_ssh_key.set_active(self.settings.get_boolean("specific-ssh-key"))
+            self._credential_type_changed_handler(self.git_credential_ssh_key)
 
             # plugins
             self.settings.bind("enable-everywhere",
@@ -157,6 +174,10 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
                                Gio.SettingsBindFlags.DEFAULT)
             self.settings.bind("commit-show-ignored",
                                self.dialogs_commit_ignored,
+                               "active",
+                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind("credentials-store-password",
+                               self.git_store_password,
                                "active",
                                Gio.SettingsBindFlags.DEFAULT)
             # cannot bind enum to AdwComboRow, sync it manually
@@ -211,12 +232,9 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
 
     @Gtk.Template.Callback()
     def _credential_type_changed_handler(self, _widget):
-        is_ssh = self.git_credential_ssh.get_active()
-        self.git_ssh_key.set_sensitive(is_ssh)
-        self.git_agent.set_sensitive(not is_ssh)
-
-        self.git_selected_credentials.set_subtitle(
-            "Selected credentials: " + ("ssh" if is_ssh else "user agent"))
+        is_agent = self.git_credential_ssh_agent.get_active()
+        self.git_agent.set_sensitive(is_agent)
+        self.git_ssh_key.set_sensitive(not is_agent)
 
     @Gtk.Template.Callback()
     def _search_ssh_key(self, _widget):
