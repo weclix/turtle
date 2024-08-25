@@ -145,41 +145,49 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
             self._credential_type_changed_handler(self.git_credential_ssh_key)
 
             # plugins
-            self.settings.bind("enable-everywhere",
-                               self.plugins_enable_everywhere,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("show-emblems",
-                               self.plugins_show_emblems,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("show-turtle-emblem",
-                               self.plugins_show_turtle_emblem,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("show-status-emblem",
-                               self.plugins_show_status_emblem,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("show-compare",
-                               self.plugins_show_compare,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "enable-everywhere",
+                self.plugins_enable_everywhere,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "show-emblems",
+                self.plugins_show_emblems,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "show-turtle-emblem",
+                self.plugins_show_turtle_emblem,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "show-status-emblem",
+                self.plugins_show_status_emblem,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "show-compare",
+                self.plugins_show_compare,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
 
             # defaults
             # commit
-            self.settings.bind("commit-show-unversioned",
-                               self.dialogs_commit_unversioned,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("commit-show-ignored",
-                               self.dialogs_commit_ignored,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind("credentials-store-password",
-                               self.git_store_password,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "commit-show-unversioned",
+                self.dialogs_commit_unversioned,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "commit-show-ignored",
+                self.dialogs_commit_ignored,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "credentials-store-password",
+                self.git_store_password,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
             # cannot bind enum to AdwComboRow, sync it manually
             default_commit_selection = self.settings.get_enum("default-commit-selection")
             self.dialogs_commit_selection.set_selected(default_commit_selection)
@@ -187,16 +195,18 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
                 "notify::selected",
                 self._on_dialogs_commit_selection_changed)
             # stage
-            self.settings.bind("stage-show-information",
-                               self.dialogs_stage_information,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "stage-show-information",
+                self.dialogs_stage_information,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
 
             # debugging
-            self.settings.bind("full-exception-trace",
-                               self.debugging_full_trace,
-                               "active",
-                               Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "full-exception-trace",
+                self.debugging_full_trace,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
 
     def _on_dialogs_commit_selection_changed(self, _widget, _property):
         default_commit_selection = self.dialogs_commit_selection.get_selected()
