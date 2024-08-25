@@ -95,7 +95,7 @@ nautilus --no-desktop
 The system requirements are only relevant if you install turtle manually.
 - gtk4
 - libadwaita        >= 1.2
-- python3-pygit2    >= 1.4
+- python3-pygit2    >= 1.14
 - python3-gi-cairo
 - nautilus-python   >= 4.0
 
