@@ -60,8 +60,11 @@ class LogListModelEntry(GObject.Object):
         self.message = self.message_full.split("\n")[0]
         self.author = author
         if gpg_signature and gpg_signature[0] and gpg_signature[1]:
-            signer = verify_message(gpg_signature[1].decode(), gpg_signature[0].decode())
-            self.gpg_signature = f"signed by \"{signer}\"\n" if signer else "invalid signature\n"
+            try:
+                signer = verify_message(gpg_signature[1].decode(), gpg_signature[0].decode())
+                self.gpg_signature = f"signed by \"{signer}\"\n" if signer else "invalid signature\n"
+            except Exception as _ex:
+                pass # dbus/seahorse might not be installed
         if date:
             timestamp = datetime.fromtimestamp(date, timezone.utc).astimezone()
             time_diff = datetime.now(timezone.utc).astimezone() - timestamp
