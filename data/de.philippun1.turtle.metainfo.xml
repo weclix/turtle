@@ -18,6 +18,27 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2024-09-06" version="0.10">
+      <description>
+        <ul>
+          <li>ssh-agent is now used by default for ssh repos</li>
+          <li>add userpass dialog for better https repo support</li>
+          <li>fix a bottleneck in the file-manager plugin and service communication</li>
+          <li>no longer use update_file_info_full in file-manager plugin due to crashes</li>
+          <li>show a turtle emblem on repo main folder, status emblem can be enabled in the settings</li>
+          <li>add website and issue-url to about dialog</li>
+          <li>minor fixes and refactoring</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/43">AttributeError: '_pygit2.Oid' object has no attribute 'hex'</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/46">Different icons for repository roots</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/49">Nautilus lag with many git directories</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/51">Pull / Fetch requires credentials</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/52">Mismatching version number in about dialog</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/53">ServiceUnknown Error when trying to use the Log function</issue>
+      </issues>
+    </release>
     <release date="2024-05-31" version="0.9">
       <description>
         <ul>
