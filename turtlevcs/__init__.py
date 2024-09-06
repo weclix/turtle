@@ -21,7 +21,6 @@ import subprocess
 import argparse
 import textwrap
 from threading import Condition
-import pygit2
 from gi.repository import Gio
 from turtlevcs.package_information import VERSION
 
