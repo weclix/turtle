@@ -326,13 +326,27 @@ class Turtle():
 
     def push(self, branch_name, remote_name, result_callback):
         """ push branch to remote """
-        remote = self.repo.remotes[remote_name]
+        if branch_name is None or len(branch_name) == 0:
+            branch_name = self.repo.head.shorthand
         branch = self.repo.branches[branch_name]
-        refspec = f"{branch.name}:{branch.name}"
+        if remote_name is None or len(remote_name) == 0:
+            if branch.upstream:
+                remote_name = branch.upstream.remote_name
+            else:
+                remote_name = self.repo.remotes[0].name
+        remote = self.repo.remotes[remote_name]
+
+        if branch.upstream:
+            remote_branch_name = branch.upstream.shorthand
+            refspec = f"{branch.name}:{remote_branch_name}"
+        else:
+            refspec = branch.name
         callbacks = TurtleCallbacks()
         callbacks.push_result_callback = result_callback
         remote.push([refspec], callbacks)
-        # TODO set remote tracking branch
+
+        if branch.upstream is None:
+            branch.upstream = self.repo.branches[f"{remote_name}/{branch_name}"]
 
         callbacks.save()
 

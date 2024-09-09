@@ -405,6 +405,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
         # context menu actions
         self._add_action("action-pull-branch", self._pull_branch_from_popover)
+        self._add_action("action-push-branch", self._push_branch_from_popover)
         self._add_action("action-checkout-reference", self._checkout_reference_from_popover)
         self._add_action("action-checkout-commit", self._checkout_commit_from_popover)
         self._add_action("action-merge-branch", self._merge_branch_from_popover)
@@ -464,6 +465,14 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         message, title = self.turtle.pull(None, None, PullAction.FETCH_AND_MERGE)
         if message is not None:
             self._set_progress_message(title, message)
+
+    def _push_branch_from_popover(self, _widget, _data):
+        self.model.set_items([])
+        self._show_progress_window("Pushing", [self._do_push, self._do_refresh])
+
+    def _do_push(self):
+        self.turtle.push(None, None, PullAction.FETCH_AND_MERGE)
+        self._set_progress_message("Pushing", "")
 
     def _checkout_reference_from_popover(self, _widget, data):
         name = data.get_string()
@@ -830,6 +839,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
                     if not is_tag and current_name == self.current_branch:
                         entries.append(
                             (f"Pull {current_name}", "win.action-pull-branch", current_name))
+                        entries.append(
+                            (f"Push {current_name}", "win.action-push-branch", current_name))
 
                     entries.extend(
                         [
