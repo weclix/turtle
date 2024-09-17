@@ -412,7 +412,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         self._add_action("action-rebase-branch", self._rebase_branch_from_popover)
         self._add_action("action-create-branch-at", self._create_branch_at)
         self._add_action("action-create-tag-at", self._create_tag_at)
-        self._add_action("delete-reference", self._delete_reference)
+        self._add_action("action-delete-reference", self._delete_reference)
 
         self._set_title_repo()
 
@@ -495,10 +495,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
     def _merge_branch_from_popover(self, _widget, data):
         name = data.get_string()
         try:
-            self.turtle.merge(branch_name=name)
+            message, title = self.turtle.merge(branch_name=name)
             notification = Notification(
-                title="Merged",
-                message=f"Successfully merged {name}",
+                title="Merged" if title is None else title,
+                message=f"Successfully merged {name}" if message is None else message,
                 parent=self)
             notification.connect("response", lambda _, __: self.__refresh())
             notification.set_visible(True)
@@ -556,7 +556,11 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
     def __do_delete_reference(self, response, data):
         if response:
-            self.turtle.delete_reference(data)
+            try:
+                self.turtle.delete_reference(data)
+            except Exception as ex:
+                notification = Notification(str(ex), parent=self)
+                notification.set_visible(True)
             GLib.idle_add(self.__refresh)
 
     def _on_cancel_clicked(self):
@@ -804,14 +808,15 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
                     break
                 child = child.get_next_sibling()
 
-            self._create_popover(
-                super_box,
-                [
-                    (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
-                    (f"Create branch at {item.short_id}", "win.action-create-branch-at", item.hex),
-                    (f"Create tag at {item.short_id}", "win.action-create-tag-at", item.hex),
-                ],
-                popover)
+            if item.hex:
+                self._create_popover(
+                    super_box,
+                    [
+                        (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
+                        (f"Create branch at {item.short_id}", "win.action-create-branch-at", item.hex),
+                        (f"Create tag at {item.short_id}", "win.action-create-tag-at", item.hex),
+                    ],
+                    popover)
 
         item.controller = self._add_popover_gesture(super_box, gesture_pressed_row)
 
@@ -871,7 +876,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
                         [
                             (
                                 f"Delete {current_name}",
-                                "win.delete-reference",
+                                "win.action-delete-reference",
                                 current_reference_name),
                         ])
 

@@ -684,6 +684,9 @@ class Turtle():
 
     def delete_reference(self, name):
         """ delete a reference by name """
+        head = self.repo.head
+        if head.name == name:
+            raise RuntimeError("Cannot delete current HEAD")
         self.repo.references.delete(name)
 
     def get_remotes(self):
