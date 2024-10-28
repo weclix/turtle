@@ -219,6 +219,7 @@ def create_parser(program, description):
         "push": "Push a branch",
         "references": "Show references",
         "remotes": "Manage remotes",
+        "reset": "Reset current branch to a specific reference",
         "resolve": "Resolve conflicts in the working tree",
         "revert": "Revert changed files in the working tree",
         "settings": "Show and modify settings",

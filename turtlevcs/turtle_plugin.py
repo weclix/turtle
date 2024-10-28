@@ -203,6 +203,12 @@ class TurtlePlugin(TurtleServiceConnector):
             resolve.connect("activate", self._menu_activate_cb, "resolve", path)
             submenu.append_item(resolve)
 
+            reset = self.menu_item_creator(
+                name=self.__create_menu_item_name("Reset", additional),
+                label="Reset")
+            reset.connect("activate", self._menu_activate_cb, "reset", path)
+            submenu.append_item(reset)
+
             references = self.menu_item_creator(
                 name=self.__create_menu_item_name("References", additional),
                 label="References")

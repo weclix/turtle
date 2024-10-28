@@ -413,6 +413,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         self._add_action("action-create-branch-at", self._create_branch_at)
         self._add_action("action-create-tag-at", self._create_tag_at)
         self._add_action("action-delete-reference", self._delete_reference)
+        self._add_action("action-reset", self._reset)
 
         self._set_title_repo()
 
@@ -553,6 +554,18 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
             data=name,
             parent=self)
         question.present()
+
+    def _reset(self, _widget, data):
+        # pylint: disable=C0415
+        # avoid circular dependency
+        from turtlevcs.dialogs.reset import ResetWindow
+        # pylint: enable=C0415
+        name = data.get_string()
+        reset = ResetWindow(self.turtle.repo.workdir, commit=name)
+        reset.set_transient_for(self)
+        reset.set_modal(True)
+        reset.connect("reset", self._subdialog_finished)
+        reset.set_visible(True)
 
     def __do_delete_reference(self, response, data):
         if response:
@@ -815,6 +828,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
                         (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
                         (f"Create branch at {item.short_id}", "win.action-create-branch-at", item.hex),
                         (f"Create tag at {item.short_id}", "win.action-create-tag-at", item.hex),
+                        (f"Reset to {item.short_id}", "win.action-reset", item.hex),
                     ],
                     popover)
 

@@ -986,6 +986,11 @@ class Turtle():
             [self.repo.head.target, merge_head])
         self.repo.state_cleanup()
 
+    def reset(self, commit_hash, mode):
+        """ reset the current branch to a specific commit """
+        commit = self.repo.revparse_single(commit_hash)
+        self.repo.reset(commit.id, mode)
+
 
 def clone(url, path, recursive, bare, _progress_callback):
     """ clone repository from url into local path """
