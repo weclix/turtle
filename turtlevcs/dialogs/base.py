@@ -106,9 +106,10 @@ class DialogBase(TurtleBase):
         if close:
             self.close()
 
-    def _show_progress_window(self, message, function):
+    def _show_progress_window(self, message, function, close_on_finish=False):
         self.progress = Progress(message, function, self)
         self.progress.connect("response", self._on_close_by_progress)
+        self.progress.close_on_finish = close_on_finish
         self.progress.set_visible(True)
 
     def _set_progress_message(self, message, details=None):
@@ -211,15 +212,13 @@ class PushBase():
         self._show_progress_window("Pushing branch", self._do_push)
 
     def _do_push(self):
-        self.turtle.push(self.branch_name, self.remote_name, self._result_callback)
-
-    def _result_callback(self, message):
-        if message:
-            title = "Push Failed"
-            summary = message
-        else:
+        try:
+            self.turtle.push(self.branch_name, self.remote_name)
             title = "Pushed"
             summary = "Successfully pushed branch."
+        except Exception as ex:
+            title = "Push Failed"
+            summary = str(ex)
 
         self._set_progress_message(title, details=summary)
 

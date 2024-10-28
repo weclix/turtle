@@ -41,7 +41,6 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
     """ callback class for remote actions """
 
     agent = False
-    push_result_callback = None
     user_pass = None
     storage_searched = None
     url = None
@@ -72,7 +71,8 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
             raise RuntimeError("Unsupported credential type")
 
     def push_update_reference(self, _refname, message):
-        self.push_result_callback(message)
+        if message is not None:
+            raise RuntimeError(f"push failed: {message}")
 
     def transfer_progress(self, _stats):
         """ transfer_progress """
@@ -324,7 +324,7 @@ class Turtle():
 
         return commit_list, branch_on_remote
 
-    def push(self, branch_name, remote_name, result_callback):
+    def push(self, branch_name, remote_name):
         """ push branch to remote """
         if branch_name is None or len(branch_name) == 0:
             branch_name = self.repo.head.shorthand
@@ -336,13 +336,8 @@ class Turtle():
                 remote_name = self.repo.remotes[0].name
         remote = self.repo.remotes[remote_name]
 
-        if branch.upstream:
-            remote_branch_name = branch.upstream.shorthand
-            refspec = f"{branch.name}:{remote_branch_name}"
-        else:
-            refspec = branch.name
+        refspec = branch.name
         callbacks = TurtleCallbacks()
-        callbacks.push_result_callback = result_callback
         remote.push([refspec], callbacks)
 
         if branch.upstream is None:

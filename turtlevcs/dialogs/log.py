@@ -460,7 +460,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
     def _pull_branch_from_popover(self, _widget, _data):
         self.model.set_items([])
-        self._show_progress_window("Pulling", [self._do_pull, self._do_refresh])
+        self._show_progress_window("Pulling", [self._do_pull, self._do_refresh], True)
 
     def _do_pull(self):
         message, title = self.turtle.pull(None, None, PullAction.FETCH_AND_MERGE)
@@ -469,11 +469,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
     def _push_branch_from_popover(self, _widget, _data):
         self.model.set_items([])
-        self._show_progress_window("Pushing", [self._do_push, self._do_refresh])
+        self._show_progress_window("Pushing", [self._do_push, self._do_refresh], True)
 
     def _do_push(self):
-        self.turtle.push(None, None, PullAction.FETCH_AND_MERGE)
-        self._set_progress_message("Pushing", "")
+        self.turtle.push(None, None)
 
     def _checkout_reference_from_popover(self, _widget, data):
         name = data.get_string()
@@ -522,7 +521,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         create_branch = CreateWindow(self.turtle.repo.workdir, commit=name)
         create_branch.set_transient_for(self)
         create_branch.set_modal(True)
-        create_branch.connect("branch-or-tag-created", self._create_branch_or_tag_finished)
+        create_branch.connect("branch-or-tag-created", self._subdialog_finished)
         create_branch.set_visible(True)
 
     def _create_tag_at(self, _widget, data):
@@ -537,10 +536,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
             commit=name)
         create_tag.set_transient_for(self)
         create_tag.set_modal(True)
-        create_tag.connect("branch-or-tag-created", self._create_branch_or_tag_finished)
+        create_tag.connect("branch-or-tag-created", self._subdialog_finished)
         create_tag.set_visible(True)
 
-    def _create_branch_or_tag_finished(self, _widget):
+    def _subdialog_finished(self, _widget):
         GLib.idle_add(self.__refresh)
 
     def _delete_reference(self, _widget, data):
@@ -590,7 +589,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         except Exception as _ex:
             self.selected_commit_hex = None
         self.model.set_items([])
-        self._show_progress_window("Loading", self._do_refresh)
+        self._show_progress_window("Loading", self._do_refresh, True)
 
     def __finish_update(self, model_list):
         self.model.set_items(model_list)
@@ -609,7 +608,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
             except Exception as _ex:
                 pass # scroll_to only available in gtk 4.12
 
-        self.progress.close()
+        if self.progress.close_on_finish:
+            self.progress.close()
 
     def _do_refresh(self):
         self._set_progress_message("Loading")
