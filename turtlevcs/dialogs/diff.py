@@ -80,7 +80,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     def __init__(self, path, _commit=None):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
-        BasedOnBase.__init__(self)
+        BasedOnBase.__init__(self, with_working_copy=True)
 
         self.path_entry.set_text(path)
         self.path_entry.connect("changed", self._path_changed)
@@ -149,7 +149,10 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
             revision1 = self._get_base_revision()
             revision2 = self._get_base_revision(second_source=True)
-            diff = revision2.tree.diff_to_tree(revision1.tree)
+            if revision2 is None:
+                diff = revision1.tree.diff_to_workdir()
+            else:
+                diff = revision1.tree.diff_to_tree(revision2.tree)
 
             path = self.path_entry.get_text()
             if len(path) > 0 and os.path.exists(path) and path.startswith(self.turtle.repo.workdir):
@@ -162,15 +165,24 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                 for patch in diff:
                     if patch.delta.new_file.path.startswith(path) \
                         or patch.delta.old_file.path.startswith(path):
-                        diff_list.append((
-                            patch.delta.status,
-                            str(revision1.id),
-                            str(revision2.id),
-                            patch.delta.new_file.path,
-                            patch.delta.old_file.path))
-
+                        if revision2 is None:
+                            diff_list.append((
+                                patch.delta.status,
+                                str(None),
+                                str(revision1.id),
+                                patch.delta.old_file.path,
+                                patch.delta.new_file.path))
+                        else:
+                            diff_list.append((
+                                patch.delta.status,
+                                str(revision1.id),
+                                str(revision2.id),
+                                patch.delta.new_file.path,
+                                patch.delta.old_file.path))
 
             self.diff_table.update_model_with_diff([diff_list])
+        else:
+            self.diff_table.update_model_with_diff([])
 
         self.refresh_button.set_sensitive(True)
 
@@ -216,14 +228,16 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                     pass # TODO maybe show a toast
 
     @Gtk.Template.Callback()
-    def _based_on_changed_handler(self, _widget):
-        self._based_on_changed()
-        self.__update(quickupdate=True)
+    def _based_on_changed_handler(self, widget):
+        if widget.get_active():
+            self._based_on_changed()
+            self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
-    def _based_on_changed_handler2(self, _widget):
-        self._based_on_changed(second_source=True)
-        self.__update(quickupdate=True)
+    def _based_on_changed_handler2(self, widget):
+        if widget.get_active():
+            self._based_on_changed(second_source=True)
+            self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
     def _branch_changed_handler(self, _widget, _property):

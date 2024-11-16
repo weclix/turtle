@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
+from pygit2 import enums
 import tempfile
 from enum import Enum
 import gi
@@ -62,8 +63,9 @@ class CommitListModelEntry(CommitListModelEntryBase):
         self.parent_hex = parent_hex
         self.is_committed = is_committed
 
-        is_staged, _ = turtlevcs.has_index_status(self.status)
-        self.is_staged = not self.is_committed and is_staged
+        if isinstance(self.status, enums.FileStatus):
+            is_staged, _ = turtlevcs.has_index_status(self.status)
+            self.is_staged = not self.is_committed and is_staged
         self.selected = self.is_staged
 
     def set_selected(self, widget):
@@ -379,11 +381,14 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                         temp1 = self.turtle.get_file_from_commit(item.parent_hex, item.path)
                         path1 = temp1.name
                     else:
-                        # TODO find a bette way to do this
+                        # TODO find a better way to do this
                         temp1 = tempfile.NamedTemporaryFile(suffix=f"__-_{item.path}")
                         path1 = temp1.name
-                    temp2 = self.turtle.get_file_from_commit(item.hex, item.path)
-                    path2 = temp2.name
+                    if item.hex == str(None):
+                        path2 = self.turtle.get_full_file_path(item.path)
+                    else:
+                        temp2 = self.turtle.get_file_from_commit(item.hex, item.path)
+                        path2 = temp2.name
                 else:
                     if item.is_staged:
                         temp1 = self.turtle.get_file_from_previous_commit(item.path)
@@ -504,9 +509,10 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         box = listitem.get_child()
 
         if isinstance(item, CommitListModelEntry):
-            status_map = turtlevcs.status_icon_map
-            if self.model.is_diff_model and item.hex:
+            if isinstance(item.status, enums.DeltaStatus):
                 status_map = turtlevcs.delta_status_icon_map
+            else:
+                status_map = turtlevcs.status_icon_map
 
             if item.status in status_map:
                 box.append(Gtk.Image.new_from_icon_name(status_map[item.status]))

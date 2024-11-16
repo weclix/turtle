@@ -191,9 +191,10 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         self.__update()
 
     @Gtk.Template.Callback()
-    def _based_on_changed_handler(self, _widget):
-        self._based_on_changed()
-        self.__update()
+    def _based_on_changed_handler(self, widget):
+        if widget.get_active():
+            self._based_on_changed()
+            self.__update()
 
     @Gtk.Template.Callback()
     def _tag_type_changed_handler(self, _widget):
