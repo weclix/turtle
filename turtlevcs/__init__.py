@@ -70,7 +70,7 @@ try:
         pygit2.enums.DeltaStatus.DELETED: "edit-delete",
         pygit2.enums.DeltaStatus.IGNORED: "emblem-dropbox-selsync",
         pygit2.enums.DeltaStatus.MODIFIED: "emblem-important",
-        pygit2.enums.DeltaStatus.RENAMED: "emblem-dropbox-selsync",
+        pygit2.enums.DeltaStatus.RENAMED: "emblem-symbolic-link",
         pygit2.enums.DeltaStatus.TYPECHANGE: "dialog-question",
         pygit2.enums.DeltaStatus.UNMODIFIED: "emblem-default",
         pygit2.enums.DeltaStatus.UNREADABLE: "emblem-readonly",

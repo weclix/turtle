@@ -41,11 +41,22 @@ class CommitListModelEntryBase(GObject.Object):
 
     selected = False
     path = None
+    old_path = None
 
-    def __init__(self, path):
+    def __init__(self, path, old_path=None):
         GObject.Object.__init__(self)
 
         self.path = path
+        self.old_path = old_path
+        if self.old_path is None:
+            self.old_path = self.path
+
+    def get_path(self):
+        """ get path string, including old path if renamed """
+        if self.old_path and self.path != self.old_path:
+            return f"{self.old_path} → {self.path}"
+        else:
+            return self.path
 
 class CommitListModelEntry(CommitListModelEntryBase):
     """ an entry in the commit model, which represents a single file """
@@ -56,8 +67,8 @@ class CommitListModelEntry(CommitListModelEntryBase):
     is_staged = False
     controller = None
 
-    def __init__(self, path, status, commit_hex=None, parent_hex=None, is_committed=False):
-        CommitListModelEntryBase.__init__(self, path)
+    def __init__(self, path, status, commit_hex=None, parent_hex=None, is_committed=False, old_path=None):
+        CommitListModelEntryBase.__init__(self, path, old_path)
         self.status = status
         self.hex = commit_hex
         self.parent_hex = parent_hex
@@ -298,9 +309,10 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     self.model.add(CommitListModelEntryBase(f"Diff to {commit_hex}"))
                 except Exception:
                     pass
-            for status, commit_hex, parent_hex, new_path, __old_path in diff:
+            for status, commit_hex, parent_hex, new_path, old_path in diff:
                 entry = CommitListModelEntry(
                     path=new_path,
+                    old_path=old_path,
                     status=status,
                     commit_hex=commit_hex,
                     parent_hex=parent_hex,
@@ -378,11 +390,11 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
             if isinstance(item, CommitListModelEntry):
                 if self.model.is_diff_model and item.hex:
                     if item.parent_hex:
-                        temp1 = self.turtle.get_file_from_commit(item.parent_hex, item.path)
+                        temp1 = self.turtle.get_file_from_commit(item.parent_hex, item.old_path)
                         path1 = temp1.name
                     else:
                         # TODO find a better way to do this
-                        temp1 = tempfile.NamedTemporaryFile(suffix=f"__-_{item.path}")
+                        temp1 = tempfile.NamedTemporaryFile(suffix=f"__-_{item.old_path}")
                         path1 = temp1.name
                     if item.hex == str(None):
                         path2 = self.turtle.get_full_file_path(item.path)
@@ -391,12 +403,12 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                         path2 = temp2.name
                 else:
                     if item.is_staged:
-                        temp1 = self.turtle.get_file_from_previous_commit(item.path)
+                        temp1 = self.turtle.get_file_from_previous_commit(item.old_path)
                         path1 = temp1.name
                         temp2 = self.turtle.get_file_from_index(item.path)
                         path2 = temp2.name
                     else:
-                        temp1 = self.turtle.get_file_from_index(item.path)
+                        temp1 = self.turtle.get_file_from_index(item.old_path)
                         path1 = temp1.name
                         path2 = self.turtle.get_full_file_path(item.path)
 
@@ -443,7 +455,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         item = listitem.get_item()
         box = listitem.get_child()
         label = box.get_first_child()
-        label.set_label(item.path)
+        label.set_label(item.get_path())
         if isinstance(item, CommitListModelEntry):
             if not self.model.is_diff_model:
                 def gesture_pressed_row(gesture, _n_press, _x, _y):

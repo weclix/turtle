@@ -165,6 +165,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                 diff = revision1.tree.diff_to_workdir()
             else:
                 diff = revision1.tree.diff_to_tree(revision2.tree)
+            diff.find_similar()
 
             path = self.path_entry.get_text()
             if len(path) > 0 and os.path.exists(path) and path.startswith(self.turtle.repo.workdir):

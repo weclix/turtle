@@ -312,6 +312,7 @@ class LogCalculator():
                 diffs = []
                 parent_hex = str(parent.id)
                 diff = parent.tree.diff_to_tree(commit.tree)
+                diff.find_similar()
                 add_diff_to_list(diff, diffs)
                 list_of_diffs.append(diffs)
         else:
