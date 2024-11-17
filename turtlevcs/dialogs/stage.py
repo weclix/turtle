@@ -59,7 +59,7 @@ class StageDialog(Notification, DialogBase):
         if parent is None:
             parent = self
         confirm = StageConfirmDialog(
-            self.path, parent=parent, show_confirmation=self.show_confirmation)
+            self.turtle, self.path, parent=parent, show_confirmation=self.show_confirmation)
         self.show_new_window(confirm)
 
 class StageConfirmDialog(Question, DialogBase):
@@ -67,18 +67,19 @@ class StageConfirmDialog(Question, DialogBase):
     file_path = None
     show_confirmation = True
 
-    def __init__(self, path, parent=None, show_confirmation=True):
+    def __init__(self, turtle, path, parent=None, show_confirmation=True):
         Question.__init__(self, "Stage", callback=self._on_response, parent=parent)
-        DialogBase.__init__(self, path)
+        DialogBase.__init__(self, path, no_turtle=True)
+        self.turtle = turtle
 
         self.show_confirmation = show_confirmation
         if isinstance(parent, StageDialog):
             self.show_confirmation = parent.show_confirmation
 
-        _, is_new_file = self.turtle.can_be_staged(path, raise_ex=True)
+        _, new_or_deleted = self.turtle.can_be_staged(path, raise_ex=True)
         file = self.turtle.get_relative_file_path(path)
 
-        if is_new_file:
+        if new_or_deleted:
             self.set_body(f"Do you want to stage '{file}'?")
         else:
             self.file_path = self.turtle.get_file_from_current_index(file, "STAGED")

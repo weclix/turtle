@@ -823,20 +823,24 @@ class Turtle():
 
     def can_be_staged(self, path, raise_ex=False):
         """ check if a file can actually be staged, raises exception if not """
-        if os.path.exists(path):
-            status, _ = self.get_commit_info(True, False)
+        status, _ = self.get_commit_info(True, False)
 
-            file = self.get_relative_file_path(path)
+        file = self.get_relative_file_path(path)
 
-            if file in status:
-                has_wt_status, file_status = turtlevcs.has_worktree_status(status[file])
-                if has_wt_status and file_status in \
-                [pygit2.enums.FileStatus.WT_MODIFIED, pygit2.enums.FileStatus.WT_NEW]:
-                    return True, file_status == pygit2.enums.FileStatus.WT_NEW
+        if file in status:
+            has_wt_status, file_status = turtlevcs.has_worktree_status(status[file])
+            if has_wt_status:
+                if file_status == pygit2.enums.FileStatus.WT_MODIFIED:
+                    return True, False
+                if file_status in [
+                    pygit2.enums.FileStatus.WT_NEW,
+                    pygit2.enums.FileStatus.WT_DELETED]:
+                    return True, True
 
         if raise_ex:
             raise RuntimeError(f"The file '{file}' cannot be staged.")
 
+        # can_stage, new_or_deleted
         return False, False
 
     def stage_file(self, path):
@@ -846,11 +850,15 @@ class Turtle():
 
     def stage_file_as_index(self, file_path, index_path):
         """ stage contents of a given file as a specific index, i.e. for staging hunks """
-        with open(file_path, "r", encoding="utf8") as file:
-            file_contents = file.read()
-            new_id = self.repo.write(pygit2.enums.ObjectType.BLOB, file_contents)
-            index = pygit2.IndexEntry(index_path, new_id, pygit2.enums.FileMode.BLOB)
-            self.repo.index.add(index)
+        if os.path.isfile(file_path):
+            with open(file_path, "r", encoding="utf8") as file:
+                file_contents = file.read()
+                new_id = self.repo.write(pygit2.enums.ObjectType.BLOB, file_contents)
+                index = pygit2.IndexEntry(index_path, new_id, pygit2.enums.FileMode.BLOB)
+                self.repo.index.add(index)
+                self.repo.index.write()
+        else:
+            self.repo.index.remove(index_path)
             self.repo.index.write()
 
     def can_be_reverted(self, file_path, raise_ex=False):

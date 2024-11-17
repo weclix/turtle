@@ -360,7 +360,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     path, parent=self.parent_window, show_confirmation=False)
             else:
                 dialog = StageConfirmDialog(
-                    path, parent=self.parent_window, show_confirmation=False)
+                    self.turtle, path, parent=self.parent_window, show_confirmation=False)
 
             self.parent_window.show_new_window(dialog, close=False)
         except Exception as ex:
@@ -466,7 +466,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                     else:
                         can_revert = self.turtle.can_be_reverted(item.path)
                         path = str(self.turtle.get_full_file_path(item.path))
-                        can_stage = self.turtle.can_be_staged(path)
+                        can_stage, _ = self.turtle.can_be_staged(path)
 
                         entries.append(("Revert",
                                         "win.action-revert-file" if can_revert else "dummy",
