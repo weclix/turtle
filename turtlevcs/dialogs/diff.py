@@ -77,6 +77,8 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     open_dialog = None
 
+    is_updating = False
+
     def __init__(self, path, _commit=None):
         Adw.ApplicationWindow.__init__(self)
         DialogBase.__init__(self, path)
@@ -117,6 +119,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         widget.close()
 
     def __update(self, quickupdate=False):
+        self.is_updating = True
         self.refresh_button.set_sensitive(False)
 
         based_on_valid = True
@@ -126,17 +129,26 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         self.specific_commit_row2.set_visible(False)
 
         if quickupdate is False:
-            while self.branch_model.get_n_items() > 0:
-                self.branch_model.remove(0)
-            branch_list = self.turtle.get_list_of_branches()
-            for branch in branch_list:
-                self.branch_model.append(branch)
+            def update_dropdown(model):
+                """ helper function to update both branch dropdowns """
+                old_string = None
+                old_selected = self.branch_row.get_selected_item()
+                if old_selected:
+                    old_string = old_selected.get_string()
+                while model.get_n_items() > 0:
+                    model.remove(0)
+                branch_list = self.turtle.get_list_of_branches()
+                index = 0
+                selected_index = 0
+                for branch in branch_list:
+                    model.append(branch)
+                    if branch == old_string:
+                        selected_index = index
+                    index = index + 1
+                self.branch_row.set_selected(selected_index)
 
-            while self.branch_model2.get_n_items() > 0:
-                self.branch_model2.remove(0)
-            branch_list = self.turtle.get_list_of_branches()
-            for branch in branch_list:
-                self.branch_model2.append(branch)
+            update_dropdown(self.branch_model)
+            update_dropdown(self.branch_model2)
 
         head_id = self.turtle.get_current_commit_hex()
         self.head_label.set_label(head_id)
@@ -165,30 +177,24 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
                 for patch in diff:
                     if patch.delta.new_file.path.startswith(path) \
                         or patch.delta.old_file.path.startswith(path):
-                        if revision2 is None:
-                            diff_list.append((
-                                patch.delta.status,
-                                str(None),
-                                str(revision1.id),
-                                patch.delta.old_file.path,
-                                patch.delta.new_file.path))
-                        else:
-                            diff_list.append((
-                                patch.delta.status,
-                                str(revision1.id),
-                                str(revision2.id),
-                                patch.delta.new_file.path,
-                                patch.delta.old_file.path))
+                        diff_list.append((
+                            patch.delta.status,
+                            str(revision2.id if revision2 else None),
+                            str(revision1.id),
+                            patch.delta.new_file.path,
+                            patch.delta.old_file.path))
 
             self.diff_table.update_model_with_diff([diff_list])
         else:
             self.diff_table.update_model_with_diff([])
 
+        self.is_updating = False
         self.refresh_button.set_sensitive(True)
 
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
-        self._on_refresh_clicked()
+        if not self.is_updating:
+            self._on_refresh_clicked()
 
     def _path_changed(self, _widget):
         self.__update(quickupdate=True)
@@ -229,29 +235,32 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     @Gtk.Template.Callback()
     def _based_on_changed_handler(self, widget):
-        if widget.get_active():
+        if not self.is_updating and widget.get_active():
             self._based_on_changed()
             self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
     def _based_on_changed_handler2(self, widget):
-        if widget.get_active():
+        if not self.is_updating and widget.get_active():
             self._based_on_changed(second_source=True)
             self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
     def _branch_changed_handler(self, _widget, _property):
-        self._based_on_changed()
-        self.__update(quickupdate=True)
+        if not self.is_updating:
+            self._based_on_changed()
+            self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
     def _branch_changed_handler2(self, _widget, _property):
-        self._based_on_changed(second_source=True)
-        self.__update(quickupdate=True)
+        if not self.is_updating:
+            self._based_on_changed(second_source=True)
+            self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
     def _commit_entry_changed_handler(self, _widget):
-        self.__update(quickupdate=True)
+        if not self.is_updating:
+            self.__update(quickupdate=True)
 
     @Gtk.Template.Callback()
     def _commit_search_button_handler(self, widget):
