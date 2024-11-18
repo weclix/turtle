@@ -19,6 +19,7 @@ import os
 import re
 import tempfile
 import pathlib
+import shutil
 from enum import Enum
 import pygit2
 import pygit2.enums
@@ -993,6 +994,31 @@ class Turtle():
         """ reset the current branch to a specific commit """
         commit = self.repo.revparse_single(commit_hash)
         self.repo.reset(commit.id, mode)
+
+    def clean(self, non_ignored=True, ignored=True, directories=False, dry_run=False):
+        """ clean a repository """
+        cleaned_files = []
+
+        status = self.repo.status(
+            untracked_files="all", ignored=ignored)
+
+        for p, s in status.items():
+            match_new = s == pygit2.enums.FileStatus.WT_NEW and non_ignored
+            match_ignore = s == pygit2.enums.FileStatus.IGNORED and ignored
+            path = pathlib.Path(self.get_full_file_path(p))
+            match_directory = directories and path.is_dir()
+            is_file = path.is_file()
+
+            if is_file or match_directory:
+                if match_new or match_ignore:
+                    if not dry_run:
+                        if path.is_dir():
+                            shutil.rmtree(path)
+                        elif path.is_file():
+                            path.unlink()
+                    cleaned_files.append(p)
+
+        return cleaned_files
 
 
 def clone(url, path, recursive, bare, _progress_callback):

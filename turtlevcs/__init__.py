@@ -207,6 +207,7 @@ def create_parser(program, description):
         "checkout": "Checkout a branch or commit",
         "clone": "Clone a repository into a new directory",
         "commit": "Commit changes to the repository",
+        "clean": "Clean untracked files in a repository",
         "create_branch": "Create a branch",
         "create_tag": "Create a tag",
         "diff_file": "Show current changes of a file",
