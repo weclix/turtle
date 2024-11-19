@@ -363,7 +363,7 @@ class Turtle():
         """ pull a branch from remote """
         title = None
         message = None
-        if self.repo.head_is_detached:
+        if self.repo.head_is_detached or self.repo.head_is_unborn:
             if pull_action is PullAction.FETCH_ONLY and len(self.repo.remotes) == 1:
                 remote_name = self.repo.remotes[0].name
             else:
