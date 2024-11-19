@@ -98,7 +98,7 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
                 self.directory,
                 recursive,
                 bare,
-                self._progress_callback)
+                self._update_progress_message)
         except Exception as ex:
             message = str(ex)
 
@@ -109,9 +109,6 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
             summary = "Cloning Failed"
 
         self._set_progress_message(summary, details=message)
-
-    def _progress_callback(self, message):
-        pass
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):

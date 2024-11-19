@@ -112,6 +112,10 @@ class DialogBase(TurtleBase):
         self.progress.close_on_finish = close_on_finish
         self.progress.set_visible(True)
 
+    def _update_progress_message(self, message):
+        if self.progress:
+            GLib.timeout_add(0, self._set_progress_message, None, message)
+
     def _set_progress_message(self, message, details=None):
         if self.progress is not None:
             if message is not None:

@@ -46,6 +46,12 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
     storage_searched = None
     url = None
     store_password = False
+    progress_callback = None
+
+    def __init__(self, progress_callback=None):
+        pygit2.RemoteCallbacks.__init__(self)
+
+        self.progress_callback = progress_callback
 
     def credentials(self, url, username_from_url, allowed_types):
         if pygit2.enums.CredentialType.USERPASS_PLAINTEXT in allowed_types:
@@ -75,9 +81,11 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
         if message is not None:
             raise RuntimeError(f"push failed: {message}")
 
-    def transfer_progress(self, _stats):
+    def transfer_progress(self, stats):
         """ transfer_progress """
-        # TODO show progress
+        if self.progress_callback and callable(self.progress_callback):
+            self.progress_callback(
+                f"{stats.indexed_objects} / {stats.total_objects} objects")
 
     def save(self):
         """ save used credentials """
@@ -1021,9 +1029,9 @@ class Turtle():
         return cleaned_files
 
 
-def clone(url, path, recursive, bare, _progress_callback):
+def clone(url, path, recursive, bare, progress_callback):
     """ clone repository from url into local path """
-    callbacks = TurtleCallbacks()
+    callbacks = TurtleCallbacks(progress_callback)
     new_repo = pygit2.clone_repository(url, path, bare, callbacks=callbacks)
 
     callbacks.save()
