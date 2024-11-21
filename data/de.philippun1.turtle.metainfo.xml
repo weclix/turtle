@@ -18,6 +18,26 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2024-11-22" version="0.11">
+      <description>
+        <ul>
+          <li>add reset dialog</li>
+          <li>add clean dialog</li>
+          <li>add push action to log context menu</li>
+          <li>implement comparison between an index and working directory in diff dialog</li>
+          <li>prevent recursive updates in diff dialog update</li>
+          <li>deleted files can now be staged</li>
+          <li>show renames in commit table, i.e. in log dialog</li>
+          <li>show indexed objects in clone progress dialog</li>
+          <li>fetch from default remote if head is unborn</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/56">Turtle won't install</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/55">Several issue with getting turtle to work in nautilus</issue>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/54">Nautilus context menu is duplicated</issue>
+      </issues>
+    </release>
     <release date="2024-09-06" version="0.10">
       <description>
         <ul>
