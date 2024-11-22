@@ -247,6 +247,12 @@ class TurtlePlugin(TurtleServiceConnector):
                 revert.connect("activate", self._menu_activate_cb, "revert", path)
                 submenu.append_item(revert)
 
+            clean = self.menu_item_creator(
+                name=self.__create_menu_item_name("Clean", additional),
+                label="Clean")
+            clean.connect("activate", self._menu_activate_cb, "clean", path)
+            submenu.append_item(clean)
+
             push = self.menu_item_creator(
                 name=self.__create_menu_item_name("Push", additional),
                 label="Push")
