@@ -18,6 +18,16 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2025-01-05" version="0.11.1">
+      <description>
+        <ul>
+          <li>minor package related updates</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/57">incomplete dependency list in the Files plugin installation dialog</issue>
+      </issues>
+    </release>
     <release date="2024-11-22" version="0.11">
       <description>
         <ul>
