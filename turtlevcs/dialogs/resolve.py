@@ -50,7 +50,7 @@ class ResolveListModel(Gio.ListStore):
     def __init__(self):
         Gio.ListStore.__init__(self)
 
-@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/dialogs/resolve_method.ui")
+@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/resolve_method.ui")
 class ResolveMethodDialog(Adw.MessageDialog):
     """ resolve method dialog """
     __gtype_name__ = "ResolveMethodDialog"

@@ -29,7 +29,7 @@ from gi.repository import Adw
 from gi.repository import Gtk, GLib
 
 
-@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/dialogs/add_submodules.ui")
+@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/add_submodules.ui")
 class AddSubmoduleDialog(Adw.MessageDialog):
     """ add submodule dialog """
     __gtype_name__ = "AddSubmoduleDialog"
@@ -65,7 +65,7 @@ class AddSubmoduleDialog(Adw.MessageDialog):
 
 
 @Gtk.Template(
-    filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/dialogs/remove_submodule.ui")
+    filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/remove_submodule.ui")
 class RemoveSubmoduleDialog(Adw.MessageDialog):
     """ remove submodule dialog """
     __gtype_name__ = "RemoveSubmoduleDialog"

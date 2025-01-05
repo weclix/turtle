@@ -25,7 +25,7 @@ from gi.repository import Adw, Gtk, GLib, Gio
 
 
 @Gtk.Template(
-    filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/dialogs/enter_credentials.ui")
+    filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/enter_credentials.ui")
 class EnterCredentials(Adw.MessageDialog):
     """ credentials dialog """
     __gtype_name__ = "EnterCredentials"

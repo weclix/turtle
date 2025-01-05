@@ -91,7 +91,7 @@ class ReferencesFilter(Gtk.Filter):
 
 
 @Gtk.Template(
-    filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/dialogs/reference_details.ui")
+    filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/reference_details.ui")
 class ReferenceDetailsDialog(Adw.MessageDialog):
     """ reference details dialog """
     __gtype_name__ = "ReferenceDetailsDialog"

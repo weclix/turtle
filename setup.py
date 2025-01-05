@@ -39,7 +39,6 @@ dist = setup(
         "turtlevcs":
         [
             "dialogs/ui/*.ui",
-            "dialogs/ui/dialogs/*.ui"
         ]
     }
 )
