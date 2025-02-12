@@ -169,6 +169,12 @@
     </section>
     <section>
       <item>
+        <attribute name="label" translatable="yes">_Show Upstream Branch</attribute>
+        <attribute name="action">win.show-upstream-branch</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
         <attribute name="label" translatable="yes">_Branch Filter</attribute>
         <attribute name="action">win.branch-filter</attribute>
       </item>

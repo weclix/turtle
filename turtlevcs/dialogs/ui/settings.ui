@@ -305,6 +305,37 @@
           </object>
         </child>
 
+        <child>
+          <object class="AdwPreferencesGroup">
+            <property name="title">Log</property>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show All Branches</property>
+                <property name="subtitle">Show all Branches by default</property>
+                <child>
+                  <object class="GtkSwitch" id="dialogs_log_all_branches">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Show Upstream</property>
+                <property name="subtitle">Show upstream branch by default</property>
+                <child>
+                  <object class="GtkSwitch" id="dialogs_log_upstream_branch">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
       </object>
     </child>
 

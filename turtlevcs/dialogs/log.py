@@ -21,6 +21,7 @@ import math
 import configparser
 import pygit2
 import gi
+import turtlevcs
 from turtlevcs.colors import get_theme_colors, get_theme_color_by_index
 from turtlevcs.turtle import PullAction, verify_message
 from turtlevcs.turtle_app import TurtleApp
@@ -339,6 +340,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
     scrolled_window_commits = Gtk.Template.Child()
 
     show_all_branches_action = None
+    show_upstream_branch_action = None
 
     commit_table = None
 
@@ -393,13 +395,21 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
         self.connect("close-request", self._on_close_request)
 
+        settings = turtlevcs.get_settings()
+
         # settings menu action
         self.show_all_branches_action = Gio.SimpleAction.new_stateful(
             "show-all-branches",
             None,
-            GLib.Variant.new_boolean(False))
-        self.show_all_branches_action.connect("change-state", self._toggle_all_branches)
+            GLib.Variant.new_boolean(settings.get_boolean("log-show-all-branches")))
+        self.show_all_branches_action.connect("change-state", self._toggle_branches)
         self.add_action(self.show_all_branches_action)
+        self.show_upstream_branch_action = Gio.SimpleAction.new_stateful(
+            "show-upstream-branch",
+            None,
+            GLib.Variant.new_boolean(settings.get_boolean("log-show-upstream")))
+        self.show_upstream_branch_action.connect("change-state", self._toggle_branches)
+        self.add_action(self.show_upstream_branch_action)
         open_remotes_action = Gio.SimpleAction.new("branch-filter")
         open_remotes_action.connect("activate", self._open_branch_filter)
         self.add_action(open_remotes_action)
@@ -439,7 +449,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         item = self.model.get_item(selected)
         return item
 
-    def _toggle_all_branches(self, action, data):
+    def _toggle_branches(self, action, data):
         action.set_state(data)
         self.__refresh()
 
@@ -643,9 +653,12 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
             model_list.append(entry)
 
         all_branches = self.show_all_branches_action.get_state()
+        upstream_branch = self.show_upstream_branch_action.get_state()
         commit_list = self.turtle.log(
             all_branches=all_branches,
-            ignored_remotes=self.hidden_remotes, hide_local=self.hide_local)
+            ignored_remotes=self.hidden_remotes,
+            hide_local=self.hide_local,
+            upstream_branch=upstream_branch)
         self.branch_tag_dict = self.turtle.get_branch_commit_dictionary(
             self.hidden_remotes,
             self.hide_local and all_branches)

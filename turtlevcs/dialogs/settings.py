@@ -60,6 +60,8 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     dialogs_commit_unversioned = Gtk.Template.Child()
     dialogs_commit_ignored = Gtk.Template.Child()
     dialogs_stage_information = Gtk.Template.Child()
+    dialogs_log_upstream_branch = Gtk.Template.Child()
+    dialogs_log_all_branches = Gtk.Template.Child()
     git_store_password = Gtk.Template.Child()
     credentials_group = Gtk.Template.Child()
     debugging_full_trace = Gtk.Template.Child()
@@ -198,6 +200,17 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
             self.settings.bind(
                 "stage-show-information",
                 self.dialogs_stage_information,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            # log
+            self.settings.bind(
+                "log-show-upstream",
+                self.dialogs_log_upstream_branch,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "log-show-all-branches",
+                self.dialogs_log_all_branches,
                 "active",
                 Gio.SettingsBindFlags.DEFAULT)
 

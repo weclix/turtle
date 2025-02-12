@@ -127,6 +127,20 @@
         Show information dialog before staging file
       </description>
     </key>
+    <key name="log-show-all-branches" type="b">
+      <default>false</default>
+      <summary>Show all branches</summary>
+      <description>
+        Show all branches by default in log
+      </description>
+    </key>
+    <key name="log-show-upstream" type="b">
+      <default>false</default>
+      <summary>Show upstream branch</summary>
+      <description>
+        Show upstream branch by default in log
+      </description>
+    </key>
 
     <!-- debugging -->
     <key name="full-exception-trace" type="b">

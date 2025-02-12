@@ -414,7 +414,7 @@ class Turtle():
 
         return message, title
 
-    def log(self, all_branches=False, ignored_remotes=[], hide_local=False):
+    def log(self, all_branches=False, ignored_remotes=[], hide_local=False, upstream_branch=False):
         """ get commit log of current branch """
         commit_list = []
 
@@ -473,6 +473,20 @@ class Turtle():
             walker = self.repo.walk(latest_commit.id, pygit2.enums.SortMode.TOPOLOGICAL)
             for commit in walker:
                 commit_list.append(commit)
+
+            if upstream_branch:
+                branch = self.repo.branches[self.repo.head.shorthand]
+                if branch.upstream:
+                    upstream_commit_id = str(branch.upstream.target)
+                    upstream_commit = self.repo.revparse_single(upstream_commit_id)
+                    walker.push(upstream_commit.id)
+                    walker.hide(self.repo.head.target)
+                    commit_list_temp = []
+                    for commit in walker:
+                        commit_list_temp.append(commit)
+
+                    if len(commit_list_temp) > 0:
+                        commit_list = commit_list_temp + commit_list
 
         return commit_list
 
