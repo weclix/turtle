@@ -41,9 +41,10 @@ class TurtlePlugin(TurtleServiceConnector):
     # will be used by pytest
     finished_callback = None
 
-    def __init__(self, menu_item_creator, menu_creator):
+    def __init__(self, menu_item_creator, menu_creator, info_provider_update_complete_invoke):
         self.menu_item_creator = menu_item_creator
         self.menu_creator = menu_creator
+        self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
 
         try:
             self._get_bus()
@@ -272,7 +273,7 @@ class TurtlePlugin(TurtleServiceConnector):
 
         return menu_items
 
-    def update_file_info(self, file):
+    def update_file_info(self, provider, handle, closure, file):
         """ update_file_info from Nautilus.InfoProvider """
 
         try:
@@ -289,7 +290,7 @@ class TurtlePlugin(TurtleServiceConnector):
                             return
 
                     key = id(file)
-                    self.handles[key] = (file, is_repo_base)
+                    self.handles[key] = (provider, handle, closure, file, is_repo_base)
 
                     self._status_for_path_from_service(
                         key,
@@ -314,7 +315,7 @@ class TurtlePlugin(TurtleServiceConnector):
         self.enable_everywhere = enable_everywhere
 
         try:
-            (file, is_repo_base) = self.handles.pop(key, None)
+            (provider, handle, closure, file, is_repo_base) = self.handles.pop(key, None)
 
             if show_emblems and file is not None:
                 if self.show_turtle_emblem and is_repo_base:
@@ -323,6 +324,13 @@ class TurtlePlugin(TurtleServiceConnector):
                     status = int(status)
                     if status > -1:
                         self._set_emblem_for_status(file, status)
+
+            self.info_provider_update_complete_invoke(
+                closure,
+                provider,
+                handle,
+                0
+            )
 
             if self.finished_callback:
                 self.finished_callback()

@@ -25,13 +25,17 @@ class TurtleMenuProvider(GObject.GObject, Nemo.MenuProvider, Nemo.InfoProvider):
     """ menu provider class for nemo """
 
     def __init__(self):
-        self.turtle = TurtlePlugin(self.__create_menu_item, self.__create_menu)
+        self.turtle = TurtlePlugin(
+            self.__create_menu_item,
+            self.__create_menu,
+            Nemo.info_provider_update_complete_invoke)
 
     def __create_menu_item(self, name, label, tip="", icon=""):
-        item = Nemo.MenuItem(name=name,
-                                   label=label,
-                                   tip=tip,
-                                   icon=icon)
+        item = Nemo.MenuItem(
+            name=name,
+            label=label,
+            tip=tip,
+            icon=icon)
 
         return item
 
@@ -51,6 +55,8 @@ class TurtleMenuProvider(GObject.GObject, Nemo.MenuProvider, Nemo.InfoProvider):
 
         return items
 
-    def update_file_info(self, file):
-        """ update_file_info """
-        self.turtle.update_file_info(file)
+    def update_file_info_full(self, provider, handle, closure, file):
+        """ update_file_info_full from Nautilus.InfoProvider """
+        self.turtle.update_file_info(provider, handle, closure, file)
+
+        return Nemo.OperationResult.IN_PROGRESS

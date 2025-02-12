@@ -27,7 +27,8 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
     def __init__(self):
         self.turtle = TurtlePlugin(
             self.__create_menu_item,
-            self.__create_menu)
+            self.__create_menu,
+            Nautilus.info_provider_update_complete_invoke)
 
     def __create_menu_item(self, name, label, tip="", icon=""):
         item = Nautilus.MenuItem(
@@ -54,6 +55,8 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
 
         return items
 
-    def update_file_info(self, file):
-        """ update_file_info from Nautilus.InfoProvider """
-        self.turtle.update_file_info(file)
+    def update_file_info_full(self, provider, handle, closure, file):
+        """ update_file_info_full from Nautilus.InfoProvider """
+        self.turtle.update_file_info(provider, handle, closure, file)
+
+        return Nautilus.OperationResult.IN_PROGRESS

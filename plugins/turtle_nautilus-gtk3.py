@@ -16,22 +16,26 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import gi
+from turtlevcs.turtle_plugin import TurtlePlugin
 gi.require_version("Gtk", "3.0")
 from gi.repository import Nautilus, GObject
-from turtlevcs.turtle_plugin import TurtlePlugin
 
 
 class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoProvider):
-    """ menu provider class for nautilus """
+    """ menu and info provider class for nautilus """
 
     def __init__(self):
-        self.turtle = TurtlePlugin(self.__create_menu_item, self.__create_menu)
+        self.turtle = TurtlePlugin(
+            self.__create_menu_item,
+            self.__create_menu,
+            Nautilus.info_provider_update_complete_invoke)
 
     def __create_menu_item(self, name, label, tip="", icon=""):
-        item = Nautilus.MenuItem(name=name,
-                                   label=label,
-                                   tip=tip,
-                                   icon=icon)
+        item = Nautilus.MenuItem(
+            name=name,
+            label=label,
+            tip=tip,
+            icon=icon)
 
         return item
 
@@ -39,18 +43,20 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
         return Nautilus.Menu()
 
     def get_file_items(self, _window, files):
-        """ get_file_items """
+        """ get_file_items from Nautilus.MenuProvider """
         if len(files) > 0:
             items = self.turtle.create_menus(files, "file")
 
             return items
 
     def get_background_items(self, _window, file):
-        """ get_background_items """
+        """ get_background_items from Nautilus.MenuProvider """
         items = self.turtle.create_menus([file], "background")
 
         return items
 
-    def update_file_info(self, file):
-        """ update_file_info """
-        self.turtle.update_file_info(file)
+    def update_file_info_full(self, provider, handle, closure, file):
+        """ update_file_info_full from Nautilus.InfoProvider """
+        self.turtle.update_file_info(provider, handle, closure, file)
+
+        return Nautilus.OperationResult.IN_PROGRESS
