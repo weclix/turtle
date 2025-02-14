@@ -333,6 +333,18 @@
               </object>
             </child>
 
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Store Name Filter</property>
+                <property name="subtitle">Store name filter permanently</property>
+                <child>
+                  <object class="GtkSwitch" id="dialogs_log_save_name_filter">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+
           </object>
         </child>
 

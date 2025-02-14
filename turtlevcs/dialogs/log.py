@@ -127,8 +127,9 @@ class LogFilter(Gtk.Box):
 
     remotes_switches = {}
     local_switch = None
+    branches_entry = None
 
-    def __init__(self, available_remotes, hidden_remotes, hide_local):
+    def __init__(self, available_remotes, hidden_remotes, hide_local, show_branches):
         Gtk.Box.__init__(self)
 
         # add local
@@ -159,6 +160,19 @@ class LogFilter(Gtk.Box):
 
             self.hidden_sources.append(row)
 
+        branches_expander = Adw.ExpanderRow()
+        branches_expander.set_title("Show specific branches")
+        branches_expander.set_subtitle(
+            "Show branches even if all branches is not checked")
+        self.branches_entry = Adw.EntryRow()
+        self.branches_entry.set_title("Branch names, comma seperated list")
+        self.branches_entry.set_activates_default(True)
+        if show_branches:
+            self.branches_entry.set_text(show_branches)
+        branches_expander.add_row(self.branches_entry)
+        branches_expander.set_expanded(True)
+        self.hidden_sources.append(branches_expander)
+
     def get_hidden_remotes(self):
         """ get a list of all remotes that have been deselected """
         hidden_remotes = []
@@ -169,7 +183,9 @@ class LogFilter(Gtk.Box):
 
         hide_local = not self.local_switch.get_active()
 
-        return hidden_remotes, hide_local
+        show_branches = self.branches_entry.get_text()
+
+        return hidden_remotes, hide_local, show_branches
 
 
 class LogCalculator():
@@ -357,6 +373,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
     hidden_remotes = []
     hide_local = False
+    show_branches = ""
     config_path = None
 
     def __init__(self, path, select_button_visible=False):
@@ -395,19 +412,19 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
         self.connect("close-request", self._on_close_request)
 
-        settings = turtlevcs.get_settings()
+        self.settings = turtlevcs.get_settings()
 
         # settings menu action
         self.show_all_branches_action = Gio.SimpleAction.new_stateful(
             "show-all-branches",
             None,
-            GLib.Variant.new_boolean(settings.get_boolean("log-show-all-branches")))
+            GLib.Variant.new_boolean(self.settings.get_boolean("log-show-all-branches")))
         self.show_all_branches_action.connect("change-state", self._toggle_branches)
         self.add_action(self.show_all_branches_action)
         self.show_upstream_branch_action = Gio.SimpleAction.new_stateful(
             "show-upstream-branch",
             None,
-            GLib.Variant.new_boolean(settings.get_boolean("log-show-upstream")))
+            GLib.Variant.new_boolean(self.settings.get_boolean("log-show-upstream")))
         self.show_upstream_branch_action.connect("change-state", self._toggle_branches)
         self.add_action(self.show_upstream_branch_action)
         open_remotes_action = Gio.SimpleAction.new("branch-filter")
@@ -455,18 +472,25 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
     def _open_branch_filter(self, _action, _data):
         remotes = self.turtle.get_remotes()
-        hidden = LogFilter(remotes, self.hidden_remotes, self.hide_local)
-        settings = QuickSettings("Remotes", "Filter branches by source", hidden, parent=self)
+        filter_widget = LogFilter(remotes, self.hidden_remotes, self.hide_local, self.show_branches)
+        settings = QuickSettings(
+            "Filter Branches",
+            "Filter branches by source and/or name",
+            filter_widget,
+            parent=self)
         settings.connect("response", self._open_branch_filter_response)
         settings.present()
 
     def _open_branch_filter_response(self, dialog, _response):
         hidden = dialog.get_extra_child()
-        hidden_remotes, hide_local = hidden.get_hidden_remotes()
+        hidden_remotes, hide_local, show_branches = hidden.get_hidden_remotes()
 
-        if hidden_remotes != self.hidden_remotes or hide_local != self.hide_local:
+        if hidden_remotes != self.hidden_remotes \
+            or hide_local != self.hide_local \
+            or show_branches != self.show_branches:
             self.hide_local = hide_local
             self.hidden_remotes = hidden_remotes
+            self.show_branches = show_branches
             self.__refresh()
 
     def _pull_branch_from_popover(self, _widget, _data):
@@ -658,10 +682,11 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
             all_branches=all_branches,
             ignored_remotes=self.hidden_remotes,
             hide_local=self.hide_local,
-            upstream_branch=upstream_branch)
+            upstream_branch=upstream_branch,
+            show_branches=self.show_branches)
         self.branch_tag_dict = self.turtle.get_branch_commit_dictionary(
             self.hidden_remotes,
-            self.hide_local and all_branches)
+            self.hide_local)
         self.branch_tag_dict = self.turtle.get_tag_commit_dictionary(self.branch_tag_dict)
 
         self.model.maximum = self.calculate_graph(commit_list, model_list)
@@ -672,21 +697,36 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         config = configparser.ConfigParser()
         config.read(self.config_path)
         try:
-            self.hidden_remotes = config["remotes"]["hidden"].split(",")
+            self.hidden_remotes = config["filter"]["hidden_remotes"].split(",")
         except Exception as _ex:
             pass
         try:
-            hide_local = config["remotes"]["hide_local"].lower() == "true"
+            hide_local = config["filter"]["hide_local"].lower() == "true"
             self.hide_local = hide_local
+        except Exception as _ex:
+            pass
+        try:
+            show_branches = config["filter"]["show_branches"]
+            self.show_branches = show_branches
         except Exception as _ex:
             pass
 
     def __write_config(self):
-        if len(self.hidden_remotes) > 0 or os.path.exists(self.config_path):
+        show_branches = len(self.show_branches) > 0 \
+            and self.settings.get_boolean("log-save-name-filter")
+
+        if len(self.hidden_remotes) > 0 \
+                or show_branches \
+                or os.path.exists(self.config_path):
             config = configparser.ConfigParser()
-            config["remotes"] = {}
-            config["remotes"]["hidden"] = ",".join(self.hidden_remotes)
-            config["remotes"]["hide_local"] = str(self.hide_local).lower()
+            config["filter"] = {}
+            if self.hidden_remotes:
+                hidden_remotes_string = ",".join(self.hidden_remotes)
+                if len(hidden_remotes_string) > 0:
+                    config["filter"]["hidden_remotes"] = ",".join(self.hidden_remotes)
+            config["filter"]["hide_local"] = str(self.hide_local).lower()
+            if show_branches:
+                config["filter"]["show_branches"] = self.show_branches
             with open(self.config_path, "w", encoding="utf8") as config_file:
                 config.write(config_file)
 

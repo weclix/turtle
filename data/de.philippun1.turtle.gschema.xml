@@ -141,6 +141,13 @@
         Show upstream branch by default in log
       </description>
     </key>
+    <key name="log-save-name-filter" type="b">
+      <default>false</default>
+      <summary>Save name filter</summary>
+      <description>
+        Save name filter permanently
+      </description>
+    </key>
 
     <!-- debugging -->
     <key name="full-exception-trace" type="b">

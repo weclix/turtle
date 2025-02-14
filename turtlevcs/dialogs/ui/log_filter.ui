@@ -5,6 +5,7 @@
 
     <child>
       <object class="GtkListBox" id="hidden_sources">
+        <property name="width-request">400</property>
         <style>
           <class name="boxed-list"/>
         </style>

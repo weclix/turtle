@@ -414,38 +414,43 @@ class Turtle():
 
         return message, title
 
-    def log(self, all_branches=False, ignored_remotes=[], hide_local=False, upstream_branch=False):
-        """ get commit log of current branch """
+    def log(self,
+            all_branches=False,
+            ignored_remotes=[],
+            hide_local=False,
+            upstream_branch=False,
+            show_branches=None):
+        """ get commit log of current repo """
         commit_list = []
+        seen = []
+        head_id = self.repo.head.target
+
+        def add_target_to_list(branch, skip_head=True):
+            nonlocal commit_list
+            nonlocal seen
+            nonlocal head_id
+            try:
+                target_id = branch.resolve().target
+            except Exception as _ex:
+                target_id = head_id
+
+            if skip_head and not hide_local and target_id == head_id:
+                return
+
+            walker.push(target_id)
+            for s in seen:
+                walker.hide(s)
+            seen.append(target_id)
+            commit_list_temp = []
+
+            for commit in walker:
+                commit_list_temp.append(commit)
+
+            if len(commit_list_temp) > 0:
+                commit_list = commit_list_temp + commit_list
 
         if all_branches:
-            head_id = self.repo.head.target
-            seen = []
-
             walker = self.repo.walk(None, pygit2.enums.SortMode.TOPOLOGICAL)
-
-            def add_target_to_list(branch, skip_head=True):
-                nonlocal commit_list
-                try:
-                    target_id = branch.resolve().target
-                except Exception as _ex:
-                    target_id = head_id
-
-                if skip_head and not hide_local and target_id == head_id:
-                    return
-
-                walker.push(target_id)
-                for s in seen:
-                    walker.hide(s)
-                seen.append(target_id)
-                commit_list_temp = []
-
-                for commit in walker:
-                    commit_list_temp.append(commit)
-
-                if len(commit_list_temp) > 0:
-                    commit_list = commit_list_temp + commit_list
-
 
             # add local branches
             if not hide_local:
@@ -465,7 +470,7 @@ class Turtle():
             if not hide_local:
                 # try to add the head last, so it appears on top
                 # will not be possible if head is part of a branch
-                add_target_to_list(head_id, skip_head=False)
+                add_target_to_list(None, skip_head=False)
 
         else:
             latest_commit_id = str(self.repo.head.target)
@@ -473,20 +478,20 @@ class Turtle():
             walker = self.repo.walk(latest_commit.id, pygit2.enums.SortMode.TOPOLOGICAL)
             for commit in walker:
                 commit_list.append(commit)
+            seen.append(latest_commit.id)
 
             if upstream_branch:
                 branch = self.repo.branches[self.repo.head.shorthand]
-                if branch.upstream:
-                    upstream_commit_id = str(branch.upstream.target)
-                    upstream_commit = self.repo.revparse_single(upstream_commit_id)
-                    walker.push(upstream_commit.id)
-                    walker.hide(self.repo.head.target)
-                    commit_list_temp = []
-                    for commit in walker:
-                        commit_list_temp.append(commit)
+                add_target_to_list(branch.upstream)
 
-                    if len(commit_list_temp) > 0:
-                        commit_list = commit_list_temp + commit_list
+            if show_branches and isinstance(show_branches, str):
+                try:
+                    branches = show_branches.split(",")
+                    for branch_name in branches:
+                        branch = self.repo.branches[branch_name]
+                        add_target_to_list(branch)
+                except Exception as _ex:
+                    pass # branch might not be available
 
         return commit_list
 

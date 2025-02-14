@@ -62,6 +62,7 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     dialogs_stage_information = Gtk.Template.Child()
     dialogs_log_upstream_branch = Gtk.Template.Child()
     dialogs_log_all_branches = Gtk.Template.Child()
+    dialogs_log_save_name_filter = Gtk.Template.Child()
     git_store_password = Gtk.Template.Child()
     credentials_group = Gtk.Template.Child()
     debugging_full_trace = Gtk.Template.Child()
@@ -211,6 +212,11 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
             self.settings.bind(
                 "log-show-all-branches",
                 self.dialogs_log_all_branches,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "log-save-name-filter",
+                self.dialogs_log_save_name_filter,
                 "active",
                 Gio.SettingsBindFlags.DEFAULT)
 

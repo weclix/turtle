@@ -217,6 +217,7 @@ class QuickSettings(Adw.MessageDialog):
             self.set_extra_child(settings)
 
         self.add_response("ok", "Ok")
+        self.set_default_response("ok")
 
 
 def _on_activate(app):
