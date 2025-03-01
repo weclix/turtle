@@ -31,13 +31,23 @@
 
         <child>
           <object class="GtkLabel">
-            <property name="label">The following python modules need to be available on your system: pygit2, nautilus-python, dbus-python</property>
+            <property name="label">You can remove the file from this dialog again if you reopen it.</property>
           </object>
         </child>
 
         <child>
-          <object class="GtkLabel">
-            <property name="label">Only continue if the requirements are met and you know what you are doing!</property>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <child>
+              <object class="GtkLabel">
+                <property name="label">The following packages need to be installed for the plugin to work: python-pygit2, nautilus-python, python-dbus.</property>
+              </object>
+            </child>
+
+            <child>
+              <object class="GtkLabel" id="label_package_info">
+              </object>
+            </child>
           </object>
         </child>
 

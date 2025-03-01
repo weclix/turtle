@@ -33,6 +33,7 @@ class PluginInstaller(Adw.MessageDialog):
     __gtype_name__ = "PluginInstaller"
 
     label_path = Gtk.Template.Child()
+    label_package_info = Gtk.Template.Child()
 
     def __init__(self, parent=None):
         Adw.MessageDialog.__init__(self, transient_for=parent)
@@ -57,7 +58,15 @@ class PluginInstaller(Adw.MessageDialog):
         self.label_path.add_css_class("dim-label")
         self.label_path.set_label(f"{self.dst_path}")
 
-        self.add_response("ok", "Install")
+        self.label_package_info.set_markup(
+            "Package names may vary depending on distribution, see "
+            "<a href=\"https://gitlab.gnome.org/philippun1/turtle#system-requirements\">here</a>.")
+
+        plugin_exists = (self.dst_path / self.plugin_file).exists()
+
+        self.add_response("ok", "Reinstall" if plugin_exists else "Install")
+        if plugin_exists:
+            self.add_response("remove", "Remove")
         self.add_response("cancel", "Cancel")
 
         self.connect("response", self._on_response)
@@ -66,6 +75,9 @@ class PluginInstaller(Adw.MessageDialog):
         if response == "ok":
             os.makedirs(self.dst_path, exist_ok=True)
             shutil.copy(self.src_path / self.plugin_file, self.dst_path / self.plugin_file)
+        elif response == "remove":
+            if (self.dst_path / self.plugin_file).exists():
+                os.remove(self.dst_path / self.plugin_file)
 
     @Gtk.Template.Callback()
     def _copy_path_clicked(self, _button):

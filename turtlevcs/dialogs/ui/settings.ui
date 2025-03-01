@@ -183,7 +183,7 @@
                 <child>
                   <object class="GtkButton" id="plugins_install_files">
                     <property name="valign">center</property>
-                    <property name="label">Install</property>
+                    <property name="label">Setup</property>
                     <signal name="clicked" handler="_install_files_plugin" />
                   </object>
                 </child>
