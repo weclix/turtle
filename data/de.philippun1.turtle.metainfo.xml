@@ -18,6 +18,18 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2025-03-03" version="0.12">
+      <description>
+        <ul>
+          <li>add more options to filter branches in log</li>
+          <li>simplify instructions in plugin-installer dialog</li>
+          <li>use async plugin methods again (non flatpak)</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/48">[UX] Adding Nautilus extension asks about Python modules to be installed, but does not explain how to check it?</issue>
+      </issues>
+    </release>
     <release date="2025-01-05" version="0.11.1">
       <description>
         <ul>
