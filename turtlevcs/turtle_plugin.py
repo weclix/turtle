@@ -32,24 +32,37 @@ class TurtlePlugin(TurtleServiceConnector):
 
     handles = {}
 
-    # store current settings
-    show_emblems = False
-    show_turtle_emblem = False
-    show_status_emblem = False
-    enable_everywhere = False
+    settings = None
+    is_test = False
 
-    # will be used by pytest
-    finished_callback = None
-
-    def __init__(self, menu_item_creator, menu_creator, info_provider_update_complete_invoke):
+    def __init__(
+            self,
+            menu_item_creator, menu_creator,
+            info_provider_update_complete_invoke,
+            is_test=False):
         self.menu_item_creator = menu_item_creator
         self.menu_creator = menu_creator
         self.info_provider_update_complete_invoke = info_provider_update_complete_invoke
+
+        self.is_test = is_test
+        if not is_test:
+            self.settings = turtlevcs.get_settings()
 
         try:
             self._get_bus()
         except Exception as ex:
             print(f"cannot connect to dbus service: {str(ex)}")
+
+    def _show_emblems(self):
+        if self.is_test:
+            return True, True, True
+
+        show_emblems = self.settings.get_boolean("show-emblems")
+        show_status_emblem = self.settings.get_boolean("show-status-emblem")
+        show_turtle_emblem = self.settings.get_boolean("show-turtle-emblem")
+
+        return show_emblems, show_status_emblem, show_turtle_emblem
+
 
     def _open_turtle(self, module, path):
         os.system(f"turtle_cli '{module}' '{path}' &")
@@ -267,7 +280,7 @@ class TurtlePlugin(TurtleServiceConnector):
                 submenu = self.__create_submenu(path, additional, is_file)
                 menu_items = menu_entries + [submenu]
         except Exception as _ex:
-            if self.enable_everywhere:
+            if self.is_test or self.settings.get_boolean("enable-everywhere"):
                 submenu = self.__create_submenu(path, additional, non_repo=True)
                 menu_items = [submenu]
 
@@ -284,9 +297,11 @@ class TurtlePlugin(TurtleServiceConnector):
 
                 try:
                     is_repo_base = False
-                    if os.path.exists(path + "/.git"):
+                    show_emblems, show_status_emblem, show_turtle_emblem = self._show_emblems()
+
+                    if not self.is_test and os.path.exists(path + "/.git"):
                         is_repo_base = True
-                        if not self.show_status_emblem and not self.show_turtle_emblem:
+                        if not show_status_emblem and not show_turtle_emblem:
                             return
 
                     key = id(file)
@@ -296,6 +311,8 @@ class TurtlePlugin(TurtleServiceConnector):
                         key,
                         path,
                         is_repo_base,
+                        show_emblems,
+                        show_status_emblem,
                         self._check_folder_async_finished,
                         self._check_folder_async_error)
                 except Exception as _ex:
@@ -303,24 +320,16 @@ class TurtlePlugin(TurtleServiceConnector):
         except Exception as _ex:
             pass
 
-    def _check_folder_async_finished(
-            self, key, status,
-            show_emblems, show_turtle_emblem,
-            show_status_emblem, enable_everywhere):
-        # store settings locally to avoid unnecessary dbus calls
-        # (which might end up as bottle neck)
-        self.show_emblems = show_emblems
-        self.show_turtle_emblem = show_turtle_emblem
-        self.show_status_emblem = show_status_emblem
-        self.enable_everywhere = enable_everywhere
-
+    def _check_folder_async_finished(self, key, status):
         try:
             (provider, handle, closure, file, is_repo_base) = self.handles.pop(key, None)
 
+            show_emblems, show_status_emblem, show_turtle_emblem = self._show_emblems()
+
             if show_emblems and file is not None:
-                if self.show_turtle_emblem and is_repo_base:
+                if show_turtle_emblem and is_repo_base:
                     file.add_emblem("de.philippun1.turtle-symbolic")
-                if self.show_status_emblem or not is_repo_base:
+                if show_status_emblem or not is_repo_base:
                     status = int(status)
                     if status > -1:
                         self._set_emblem_for_status(file, status)
@@ -331,9 +340,6 @@ class TurtlePlugin(TurtleServiceConnector):
                 handle,
                 0
             )
-
-            if self.finished_callback:
-                self.finished_callback()
         except Exception as _ex:
             pass
 

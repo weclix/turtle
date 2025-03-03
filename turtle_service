@@ -16,17 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
-import dbus
-import dbus.service
-from dbus.mainloop.glib import DBusGMainLoop
-from gi.repository import GLib
-from turtlevcs import TURTLE_APP_ID
-from turtlevcs.service import TurtleService, TURTLE_OBJECT_PATH
+from turtlevcs.service import start_service
 
 if __name__ == "__main__":
-    DBusGMainLoop(set_as_default=True)
-    _mainloop = GLib.MainLoop()
-    _session_bus = dbus.SessionBus()
-    _name = dbus.service.BusName(TURTLE_APP_ID, _session_bus)
-    _object = TurtleService(_session_bus, TURTLE_OBJECT_PATH)
-    _mainloop.run()
+    start_service()

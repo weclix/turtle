@@ -20,6 +20,7 @@ from pathlib import Path
 import dbus
 import dbus.service
 from dbus.mainloop.glib import DBusGMainLoop
+from gi.repository import GLib
 import pygit2
 from turtlevcs import TURTLE_APP_ID, get_settings
 
@@ -146,8 +147,21 @@ class TurtleService(dbus.service.Object):
         dbus.service.Object.__init__(self, connection, object_path)
         self.checker = TurtleStatusChecker()
 
+    @dbus.service.method(TURTLE_APP_ID, in_signature="xsbbb", out_signature="xi")
+    def status_for_path(self, key, path, is_repo_base, show_emblems, show_status_emblem):
+        """ calculate git status for path """
+        status = -1
+        try:
+            if show_emblems and show_status_emblem or not is_repo_base:
+                status = self.checker.check_path(path)
+
+            return key, status
+        except Exception as _ex:
+            print(f"exception {str(_ex)}")
+            return -1, status
+
     @dbus.service.method(TURTLE_APP_ID, in_signature="xsb", out_signature="xibbbb")
-    def status_for_path(self, key, path, is_repo_base):
+    def status_for_path_flatpak(self, key, path, is_repo_base):
         """ calculate git status for path """
         status = -1
         show_emblems = False
@@ -195,7 +209,7 @@ class TurtleServiceConnector:
             self.turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
 
     def _status_for_path_from_service(
-            self, key, path, is_repo_base,
+            self, key, path, is_repo_base, show_emblems, show_status_emblem,
             reply_handler, error_handler):
         try:
             self._get_bus()
@@ -204,8 +218,21 @@ class TurtleServiceConnector:
                 key,
                 path,
                 is_repo_base,
+                show_emblems,
+                show_status_emblem,
                 dbus_interface=TURTLE_APP_ID,
                 reply_handler=reply_handler,
                 error_handler=error_handler)
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")
+
+
+def start_service(main_loop=None):
+    """ helper function to start service """
+    DBusGMainLoop(set_as_default=True)
+    if main_loop is None:
+        main_loop = GLib.MainLoop()
+    _session_bus = dbus.SessionBus()
+    _name = dbus.service.BusName(TURTLE_APP_ID, _session_bus)
+    _object = TurtleService(_session_bus, TURTLE_OBJECT_PATH)
+    main_loop.run()

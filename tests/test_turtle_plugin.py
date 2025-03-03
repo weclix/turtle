@@ -1,10 +1,13 @@
 """ tests for turtle plugin """
 import sys
 import time
+from threading import Thread
 import pytest
 import gi
+from gi.repository import GLib
 from test_base import TestBase
 from turtlevcs.turtle_plugin import TurtlePlugin
+from turtlevcs.service import start_service
 
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib
@@ -19,7 +22,7 @@ def create_menu():
     """ create_menu mock"""
     return MenuMock()
 
-def finished_callback():
+def finished_callback(_provider, _handle, _closure, _result):
     """ finished_callback """
     MAIN_LOOP.quit()
 
@@ -88,18 +91,23 @@ class TestTurtlePlugin(TestBase):
         """ test creating emblems i.e. for nautilus """
         plugin = TurtlePlugin(
             create_menu_item,
-            create_menu)
-        plugin.finished_callback = finished_callback
+            create_menu,
+            finished_callback,
+            is_test=True)
 
         nautilus_file = FileInfoMock(path)
 
+        global MAIN_LOOP
+        MAIN_LOOP = GLib.MainLoop()
+        thread = Thread(target=start_service, args=[MAIN_LOOP])
+        thread.start()
+
         start = time.time()
 
-        if plugin.update_file_info(nautilus_file):
-            # start a GLib event loop
-            global MAIN_LOOP
-            MAIN_LOOP = GLib.MainLoop.new(None, True)
-            MAIN_LOOP.run()
+        plugin.update_file_info(0, 1, 2, nautilus_file)
+        # wait for plugin to finish
+        while MAIN_LOOP.is_running():
+            pass
 
         end = time.time()
         duration = end - start
@@ -108,11 +116,15 @@ class TestTurtlePlugin(TestBase):
         emblems = nautilus_file.emblems
         print(f"emblems: {emblems}")
 
+        thread.join()
+
     def test_create_menus(self, path):
         """ test creating menus i.e. for nautilus """
         plugin = TurtlePlugin(
             create_menu_item,
-            create_menu)
+            create_menu,
+            finished_callback,
+            is_test=True)
 
         nautilus_file = FileInfoMock(path)
 
@@ -123,6 +135,8 @@ class TestTurtlePlugin(TestBase):
         end = time.time()
         duration = end - start
         print(f"duration: {duration * 1000}ms")
+
+        assert len(items) > 0
 
         print("menu items:")
 

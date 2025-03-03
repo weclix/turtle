@@ -97,7 +97,7 @@ class TurtleServiceConnector:
         try:
             self._get_bus()
 
-            self.turtle.status_for_path(
+            self.turtle.status_for_path_flatpak(
                 key,
                 path,
                 is_repo_base,
@@ -123,9 +123,6 @@ class TurtlePlugin(TurtleServiceConnector):
     show_turtle_emblem = False
     show_status_emblem = False
     enable_everywhere = False
-
-    # will be used by pytest
-    finished_callback = None
 
     def __init__(self, menu_item_creator, menu_creator):
         self.menu_item_creator = menu_item_creator
@@ -409,9 +406,6 @@ class TurtlePlugin(TurtleServiceConnector):
                     status = int(status)
                     if status > -1:
                         self._set_emblem_for_status(file, status)
-
-            if self.finished_callback:
-                self.finished_callback()
         except Exception as _ex:
             pass
 
