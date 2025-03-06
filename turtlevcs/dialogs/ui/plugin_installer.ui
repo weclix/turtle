@@ -30,12 +30,6 @@
         </child>
 
         <child>
-          <object class="GtkLabel">
-            <property name="label">You can remove the file from this dialog again if you reopen it.</property>
-          </object>
-        </child>
-
-        <child>
           <object class="GtkBox">
             <property name="orientation">vertical</property>
             <child>
@@ -46,6 +40,23 @@
 
             <child>
               <object class="GtkLabel" id="label_package_info">
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+              <child>
+                <object class="GtkLabel">
+                  <property name="label">Due to the possibility of package version mismatches it might happen that Nautilus freezes or crashes.</property>
+                </object>
+              </child>
+
+              <child>
+              <object class="GtkLabel">
+                <property name="label">You can reopen this dialog and remove the file again to fix this.</property>
               </object>
             </child>
           </object>
