@@ -18,6 +18,17 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2025-03-06" version="0.12.1">
+      <description>
+        <ul>
+          <li>fix service test</li>
+          <li>rephrase instructions in plugin-installer dialog</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/59">Emblems no longer appearing</issue>
+      </issues>
+    </release>
     <release date="2025-03-03" version="0.12">
       <description>
         <ul>
