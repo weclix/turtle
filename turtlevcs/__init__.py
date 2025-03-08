@@ -21,7 +21,6 @@ import subprocess
 import argparse
 import textwrap
 from threading import Condition
-from gi.repository import Gio
 from turtlevcs.package_information import VERSION
 
 TURTLE_APP_ID = "de.philippun1.turtle"
@@ -187,6 +186,8 @@ def get_credentials_from_dialog(url, username_from_url):
 
 def get_settings():
     """ get the gio settings object """
+    # pylint: disable-next=import-outside-toplevel
+    from gi.repository import Gio
     source = Gio.SettingsSchemaSource.get_default()
     schema = source.lookup(TURTLE_APP_ID, True)
     if schema is not None:
