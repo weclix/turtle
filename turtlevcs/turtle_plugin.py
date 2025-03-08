@@ -17,6 +17,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import pygit2
+import subprocess
 from gi.repository import Gio
 import turtlevcs
 from turtlevcs.service import TurtleServiceConnector
@@ -63,9 +64,8 @@ class TurtlePlugin(TurtleServiceConnector):
 
         return show_emblems, show_status_emblem, show_turtle_emblem
 
-
     def _open_turtle(self, module, path):
-        os.system(f"turtle_cli '{module}' '{path}' &")
+        subprocess.Popen(["turtle_cli", module, path])
 
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)

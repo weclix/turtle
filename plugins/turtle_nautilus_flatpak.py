@@ -19,6 +19,7 @@ import os
 import pygit2
 import dbus
 import dbus.service
+import subprocess
 from dbus.mainloop.glib import DBusGMainLoop
 
 import gi
@@ -134,7 +135,7 @@ class TurtlePlugin(TurtleServiceConnector):
             print(f"cannot connect to dbus service: {str(ex)}")
 
     def _open_turtle(self, module, path):
-        os.system(f"flatpak run {TURTLE_APP_ID} '{module}' '{path}' &")
+        subprocess.Popen(["flatpak", "run", TURTLE_APP_ID, module, path])
 
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)

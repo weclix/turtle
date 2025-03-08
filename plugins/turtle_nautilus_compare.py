@@ -17,6 +17,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
+import subprocess
 import turtlevcs
 gi.require_version("Gtk", "4.0")
 from gi.repository import Nautilus, GObject
@@ -43,11 +44,11 @@ class TurtleCompareMenuProvider(GObject.GObject, Nautilus.MenuProvider):
     def _menu_compare_right_cb(self, menu, file):
         left = self.left
         self.left = None
-        os.system(f"meld {left} {file} &")
+        subprocess.Popen(["meld", left, file])
 
     def _menu_compare_cb(self, menu, file1, file2):
         self.left = None
-        os.system(f"meld {file1} {file2} &")
+        subprocess.Popen(["meld", file1, file2])
 
     def get_file_items(self, files):
         """ get_file_items from Nautilus.MenuProvider """
