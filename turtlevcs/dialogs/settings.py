@@ -50,6 +50,7 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     git_https_password_row = Gtk.Template.Child()
     git_https_store_password = Gtk.Template.Child()
     plugins_enable_everywhere = Gtk.Template.Child()
+    plugins_restrict_to_home = Gtk.Template.Child()
     plugins_show_emblems = Gtk.Template.Child()
     plugins_show_turtle_emblem = Gtk.Template.Child()
     plugins_show_status_emblem_row = Gtk.Template.Child()
@@ -151,6 +152,11 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
             self.settings.bind(
                 "enable-everywhere",
                 self.plugins_enable_everywhere,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "restrict-to-home",
+                self.plugins_restrict_to_home,
                 "active",
                 Gio.SettingsBindFlags.DEFAULT)
             self.settings.bind(

@@ -64,6 +64,17 @@ class TurtlePlugin(TurtleServiceConnector):
 
         return show_emblems, show_status_emblem, show_turtle_emblem
 
+    def _valid_folder(self, path):
+        if self.is_test:
+            return True
+
+        restrict_to_home = self.settings.get_boolean("show-emblems")
+
+        if restrict_to_home and not path.startswith("/home/"):
+            return False
+
+        return True
+
     def _open_turtle(self, module, path):
         subprocess.Popen(["turtle_cli", module, path])
 
@@ -265,11 +276,12 @@ class TurtlePlugin(TurtleServiceConnector):
         """ create menu entries """
         menu_items = []
         file = files[0]
-        try:
-            path = file.get_location().get_path()
-            uri = file.get_uri()
-            # only use local files for now
-            if uri.startswith("file://"):
+        path = file.get_location().get_path()
+        uri = file.get_uri()
+
+        # only use local files for now
+        if uri.startswith("file://") and self._valid_folder(path):
+            try:
                 try:
                     is_file = file.get_file_type() == Gio.FileType.REGULAR
                 except Exception as _ex:
@@ -279,10 +291,10 @@ class TurtlePlugin(TurtleServiceConnector):
                 menu_entries = self.__create_menu_entries(path, additional, is_file, files)
                 submenu = self.__create_submenu(path, additional, is_file)
                 menu_items = menu_entries + [submenu]
-        except Exception as _ex:
-            if self.is_test or self.settings.get_boolean("enable-everywhere"):
-                submenu = self.__create_submenu(path, additional, non_repo=True)
-                menu_items = [submenu]
+            except Exception as _ex:
+                if self.is_test or self.settings.get_boolean("enable-everywhere"):
+                    submenu = self.__create_submenu(path, additional, non_repo=True)
+                    menu_items = [submenu]
 
         return menu_items
 
@@ -290,11 +302,11 @@ class TurtlePlugin(TurtleServiceConnector):
         """ update_file_info from Nautilus.InfoProvider """
 
         try:
+            path = file.get_location().get_path()
             uri = file.get_uri()
-            # only use local files for now
-            if uri.startswith("file://"):
-                path = file.get_location().get_path()
 
+            # only use local files for now
+            if uri.startswith("file://") and self._valid_folder(path):
                 try:
                     is_repo_base = False
                     show_emblems, show_status_emblem, show_turtle_emblem = self._show_emblems()

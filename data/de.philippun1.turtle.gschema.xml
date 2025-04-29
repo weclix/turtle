@@ -16,6 +16,13 @@
         Show emblems in nautilus plugin
       </description>
     </key>
+    <key name="restrict-to-home" type="b">
+      <default>true</default>
+      <summary>Restrict to home folder</summary>
+      <description>
+        Restrict plugin to home folder
+      </description>
+    </key>
     <key name="show-emblems" type="b">
       <default>true</default>
       <summary>Show emblems</summary>
