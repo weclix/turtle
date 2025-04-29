@@ -57,6 +57,7 @@ class TurtleMenuProvider(GObject.GObject, Nemo.MenuProvider, Nemo.InfoProvider):
 
     def update_file_info_full(self, provider, handle, closure, file):
         """ update_file_info_full from Nautilus.InfoProvider """
-        self.turtle.update_file_info(provider, handle, closure, file)
+        finished = self.turtle.update_file_info(provider, handle, closure, file)
 
-        return Nemo.OperationResult.IN_PROGRESS
+        return Nemo.OperationResult.COMPLETE if finished \
+            else Nemo.OperationResult.IN_PROGRESS

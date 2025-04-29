@@ -1,7 +1,7 @@
 """ tests for turtle service """
 import sys
-import pytest
 from pathlib import Path
+import pytest
 import gi
 from test_base import TestBase
 from turtlevcs.service import TurtleServiceConnector
@@ -14,11 +14,7 @@ KEY = 123
 
 def _reply_handler(
         key,
-        _status,
-        _show_emblems,
-        _show_turtle_emblem,
-        _show_status_emblem,
-        _enable_everywhere):
+        _status):
     assert key == KEY
     MAIN_LOOP.quit()
 
@@ -39,7 +35,7 @@ class TestTurtleService(TestBase):
 
             connector = TurtleServiceConnector()
             connector._status_for_path_from_service(
-                KEY, str(Path(__file__).parent.resolve()), True,
+                KEY, str(Path(__file__).parent.resolve()),
                 _reply_handler, _error_handler)
 
 

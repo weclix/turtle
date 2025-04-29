@@ -31,14 +31,24 @@ TURTLE_OBJECT_PATH = "/Service"
 class TurtleStatusChecker:
     """ turtle status checker """
 
+    repo = None
+
     def __init__(self):
         pass
+
+    def set_base_repo(self, path):
+        """ set base repo which will be used by subfolders and files """
+        self.repo = pygit2.Repository(path)
 
     def check_path(self, path):
         """ check status of path """
         status = pygit2.enums.FileStatus.CURRENT
         try:
-            repo = pygit2.Repository(path)
+            # use local repo object in case folder changes
+            repo = self.repo
+
+            if not repo or repo.workdir != path + "/":
+                repo = pygit2.Repository(path)
 
             current_folder = repo.workdir
             new_repo_status = {}
@@ -147,17 +157,24 @@ class TurtleService(dbus.service.Object):
         dbus.service.Object.__init__(self, connection, object_path)
         self.checker = TurtleStatusChecker()
 
-    @dbus.service.method(TURTLE_APP_ID, in_signature="xsbbb", out_signature="xi")
-    def status_for_path(self, key, path, is_repo_base, show_emblems, show_status_emblem):
+    @dbus.service.method(TURTLE_APP_ID, in_signature="s")
+    def set_path(self, path):
+        """ set a path to calculate status from """
+        try:
+            self.checker.set_base_repo(path)
+        except Exception as _ex:
+            print(f"set_path exception: {str(_ex)}")
+
+    @dbus.service.method(TURTLE_APP_ID, in_signature="xs", out_signature="xi")
+    def status_for_path(self, key, path):
         """ calculate git status for path """
         status = -1
         try:
-            if show_emblems and show_status_emblem or not is_repo_base:
-                status = self.checker.check_path(path)
+            status = self.checker.check_path(path)
 
             return key, status
         except Exception as _ex:
-            print(f"exception {str(_ex)}")
+            print(f"status_for_path exception: {str(_ex)}")
             return -1, status
 
     @dbus.service.method(TURTLE_APP_ID, in_signature="xsb", out_signature="xibbbb")
@@ -195,6 +212,8 @@ class TurtleServiceConnector:
     session_bus = None
     turtle = None
 
+    is_test = False
+
     def get_pid(self):
         """ get pid of current turtle service process """
         self._get_bus()
@@ -208,23 +227,36 @@ class TurtleServiceConnector:
         if self.turtle is None:
             self.turtle = self.session_bus.get_object(TURTLE_APP_ID, TURTLE_OBJECT_PATH)
 
+    def _set_path(self, path):
+        try:
+            self._get_bus()
+
+            self.turtle.set_path(path, dbus_interface=TURTLE_APP_ID)
+        except dbus.DBusException as ex:
+            print(f"dbus communication failed: {str(ex)}")
+
     def _status_for_path_from_service(
-            self, key, path, is_repo_base, show_emblems, show_status_emblem,
+            self, key, path,
             reply_handler, error_handler):
+
+        if self.is_test:
+            reply_handler(key, pygit2.enums.FileStatus.CURRENT)
+            return True
+
         try:
             self._get_bus()
 
             self.turtle.status_for_path(
                 key,
                 path,
-                is_repo_base,
-                show_emblems,
-                show_status_emblem,
                 dbus_interface=TURTLE_APP_ID,
                 reply_handler=reply_handler,
                 error_handler=error_handler)
+            return False
         except dbus.DBusException as ex:
             print(f"dbus communication failed: {str(ex)}")
+
+        return True
 
 
 def start_service(main_loop=None):

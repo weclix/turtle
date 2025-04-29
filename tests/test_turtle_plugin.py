@@ -1,13 +1,11 @@
 """ tests for turtle plugin """
 import sys
 import time
-from threading import Thread
 import pytest
 import gi
 from gi.repository import GLib
 from test_base import TestBase
 from turtlevcs.turtle_plugin import TurtlePlugin
-from turtlevcs.service import start_service
 
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, GLib
@@ -99,8 +97,6 @@ class TestTurtlePlugin(TestBase):
 
         global MAIN_LOOP
         MAIN_LOOP = GLib.MainLoop()
-        thread = Thread(target=start_service, args=[MAIN_LOOP])
-        thread.start()
 
         start = time.time()
 
@@ -115,8 +111,6 @@ class TestTurtlePlugin(TestBase):
 
         emblems = nautilus_file.emblems
         print(f"emblems: {emblems}")
-
-        thread.join()
 
     def test_create_menus(self, path):
         """ test creating menus i.e. for nautilus """

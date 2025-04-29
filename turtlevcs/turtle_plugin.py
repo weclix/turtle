@@ -16,8 +16,8 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-import pygit2
 import subprocess
+import pygit2
 from gi.repository import Gio
 import turtlevcs
 from turtlevcs.service import TurtleServiceConnector
@@ -26,7 +26,8 @@ from turtlevcs.service import TurtleServiceConnector
 class TurtlePlugin(TurtleServiceConnector):
     """ turtle plugin """
 
-    repo = None
+    repo_files = None
+    repo_background = None
 
     menu_item_creator = None
     menu_creator = None
@@ -34,7 +35,6 @@ class TurtlePlugin(TurtleServiceConnector):
     handles = {}
 
     settings = None
-    is_test = False
 
     def __init__(
             self,
@@ -54,6 +54,30 @@ class TurtlePlugin(TurtleServiceConnector):
         except Exception as ex:
             print(f"cannot connect to dbus service: {str(ex)}")
 
+    def _create_repository(self, path, is_background):
+        if is_background:
+            try:
+                if not self.repo_background or self.repo_background.workdir != path + "/":
+                    self.repo_background = pygit2.Repository(path)
+                    if self.settings.get_boolean("show-emblems"):
+                        self._set_path(path)
+            except Exception as ex:
+                self.repo_background = None
+                raise ex
+
+            return self.repo_background
+        else:
+            try:
+                if self.repo_background and path.startswith(self.repo_background.workdir):
+                    self.repo_files = self.repo_background
+                else:
+                    self.repo_files = pygit2.Repository(path)
+            except Exception as ex:
+                self.repo_files = None
+                raise ex
+
+            return self.repo_files
+
     def _show_emblems(self):
         if self.is_test:
             return True, True, True
@@ -68,7 +92,7 @@ class TurtlePlugin(TurtleServiceConnector):
         if self.is_test:
             return True
 
-        restrict_to_home = self.settings.get_boolean("show-emblems")
+        restrict_to_home = self.settings.get_boolean("restrict-to-home")
 
         if restrict_to_home and not path.startswith("/home/"):
             return False
@@ -81,7 +105,7 @@ class TurtlePlugin(TurtleServiceConnector):
     def _menu_activate_cb(self, menu, module, path):
         self._open_turtle(module, path)
 
-    def __create_menu_entries(self, path, additional, is_file=False, file_list=[]):
+    def __create_menu_entries(self, path, additional, repo, is_file=False, file_list=[]):
         commit = self.menu_item_creator(
             name=self.__create_menu_item_name("Commit", additional),
             label="Commit")
@@ -96,8 +120,8 @@ class TurtlePlugin(TurtleServiceConnector):
 
         entries = [commit, sync]
         if is_file:
-            status = self.repo.status()
-            file = path.removeprefix(self.repo.workdir)
+            status = repo.status()
+            file = path.removeprefix(repo.workdir)
             if file in status:
                 if status[file] & pygit2.enums.FileStatus.WT_MODIFIED > 0:
                     diff_file = self.menu_item_creator(
@@ -109,7 +133,7 @@ class TurtlePlugin(TurtleServiceConnector):
 
         return entries
 
-    def __create_submenu(self, path, additional, is_file=False, non_repo=False):
+    def __create_submenu(self, path, additional, repo, is_file=False, non_repo=False):
         turtle_menu = self.menu_item_creator(
             name=self.__create_menu_item_name("Turtle", additional),
             label="Turtle")
@@ -153,8 +177,8 @@ class TurtlePlugin(TurtleServiceConnector):
 
             if is_file:
                 # for files we check if we can actually revert or (un)stage
-                status = self.repo.status()
-                file = path.removeprefix(self.repo.workdir)
+                status = repo.status()
+                file = path.removeprefix(repo.workdir)
                 if file in status:
                     has_wt_status, _ = turtlevcs.has_worktree_status(status[file])
                     has_index_status, _ = turtlevcs.has_index_status(status[file])
@@ -287,23 +311,31 @@ class TurtlePlugin(TurtleServiceConnector):
                 except Exception as _ex:
                     # TODO fallback for thunar
                     is_file = not file.is_directory()
-                self.repo = pygit2.Repository(path)
-                menu_entries = self.__create_menu_entries(path, additional, is_file, files)
-                submenu = self.__create_submenu(path, additional, is_file)
+
+                repo = self._create_repository(path, additional == "background")
+                menu_entries = self.__create_menu_entries(path, additional, repo, is_file, files)
+                submenu = self.__create_submenu(path, additional, repo, is_file)
                 menu_items = menu_entries + [submenu]
             except Exception as _ex:
                 if self.is_test or self.settings.get_boolean("enable-everywhere"):
-                    submenu = self.__create_submenu(path, additional, non_repo=True)
+                    submenu = self.__create_submenu(path, additional, None, non_repo=True)
                     menu_items = [submenu]
 
         return menu_items
 
     def update_file_info(self, provider, handle, closure, file):
         """ update_file_info from Nautilus.InfoProvider """
+        finished = True
 
         try:
             path = file.get_location().get_path()
             uri = file.get_uri()
+
+            try:
+                is_file = file.get_file_type() == Gio.FileType.REGULAR
+            except Exception as _ex:
+                # TODO fallback for thunar
+                is_file = not file.is_directory()
 
             # only use local files for now
             if uri.startswith("file://") and self._valid_folder(path):
@@ -311,36 +343,37 @@ class TurtlePlugin(TurtleServiceConnector):
                     is_repo_base = False
                     show_emblems, show_status_emblem, show_turtle_emblem = self._show_emblems()
 
-                    if not self.is_test and os.path.exists(path + "/.git"):
-                        is_repo_base = True
-                        if not show_status_emblem and not show_turtle_emblem:
-                            return
+                    if show_emblems:
+                        if not is_file or self.repo_background:
+                            if not self.is_test and os.path.exists(path + "/.git"):
+                                is_repo_base = True
+                                if show_turtle_emblem:
+                                    file.add_emblem("de.philippun1.turtle-symbolic")
+                                elif not show_status_emblem:
+                                    return True
 
-                    key = id(file)
-                    self.handles[key] = (provider, handle, closure, file, is_repo_base)
+                            key = id(file)
+                            self.handles[key] = (provider, handle, closure, file, is_repo_base)
 
-                    self._status_for_path_from_service(
-                        key,
-                        path,
-                        is_repo_base,
-                        show_emblems,
-                        show_status_emblem,
-                        self._check_folder_async_finished,
-                        self._check_folder_async_error)
+                            finished = self._status_for_path_from_service(
+                                key,
+                                path,
+                                self._check_folder_async_finished,
+                                self._check_folder_async_error)
                 except Exception as _ex:
                     pass
         except Exception as _ex:
             pass
 
+        return finished
+
     def _check_folder_async_finished(self, key, status):
         try:
             (provider, handle, closure, file, is_repo_base) = self.handles.pop(key, None)
 
-            show_emblems, show_status_emblem, show_turtle_emblem = self._show_emblems()
+            show_emblems, show_status_emblem, _show_turtle_emblem = self._show_emblems()
 
             if show_emblems and file is not None:
-                if show_turtle_emblem and is_repo_base:
-                    file.add_emblem("de.philippun1.turtle-symbolic")
                 if show_status_emblem or not is_repo_base:
                     status = int(status)
                     if status > -1:
