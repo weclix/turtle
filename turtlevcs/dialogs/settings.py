@@ -244,17 +244,21 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
         grid.set_row_spacing(6)
         grid.set_column_spacing(24)
 
-        row = 0
-        for s in pygit2.enums.FileStatus:
-            icon = Gtk.Image.new_from_icon_name(turtlevcs.status_icon_map[s])
+        def add_grid_row(status, row):
+            icon = Gtk.Image.new_from_icon_name(turtlevcs.status_icon_map[status])
             grid.attach(icon, 0, row, 1, 1)
 
             label = Gtk.Label()
-            label.set_label(turtlevcs.status_friendly_name_map[s])
+            label.set_label(turtlevcs.status_friendly_name_map[status])
             label.set_hexpand(True)
             label.set_halign(Gtk.Align.START)
             grid.attach(label, 1, row, 1, 1)
 
+        # CURRENT is not part of the FileStatus iteration
+        add_grid_row(pygit2.enums.FileStatus.CURRENT, 0)
+        row = 1
+        for status in pygit2.enums.FileStatus:
+            add_grid_row(status, row)
             row += 1
 
         information = Information(title="Emblems", content=grid, parent=self)
