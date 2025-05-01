@@ -401,6 +401,24 @@
               </object>
             </child>
 
+            <child>
+              <object class="AdwActionRow" id="service_shutdown_row">
+                <property name="title">Shutdown</property>
+                <property name="subtitle">Shutdown service, will be restarted automatically</property>
+                <child>
+                  <object class="GtkButton" id="refresh_service_restart">
+                    <property name="valign">center</property>
+                    <signal name="clicked" handler="_restart_service" />
+                    <child>
+                      <object class="GtkImage">
+                        <property name="icon-name">edit-delete</property>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+              </object>
+            </child>
+
           </object>
         </child>
 

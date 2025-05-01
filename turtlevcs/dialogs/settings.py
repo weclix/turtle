@@ -69,11 +69,14 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     debugging_full_trace = Gtk.Template.Child()
     service_page = Gtk.Template.Child()
     service_pid = Gtk.Template.Child()
+    service_shutdown_row = Gtk.Template.Child()
 
     open_dialog = None
 
     repo = None
     settings = None
+
+    current_service_pid = None
 
     def __init__(self, path=None):
         Adw.PreferencesWindow.__init__(self)
@@ -100,7 +103,9 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
             window = Notification(str(ex), title="Could not get author information", parent=self)
             window.set_visible(True)
 
-        if not turtlevcs.is_flatpak():
+        if turtlevcs.is_flatpak():
+            self.service_shutdown_row.set_visible(False)
+        else:
             self.plugins_install_row.set_visible(False)
 
         if not turtlevcs.can_store_password():
@@ -313,12 +318,23 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
 
         try:
             turtle_service = TurtleServiceConnector()
-            current_pid = turtle_service.get_pid()
+            self.current_service_pid = turtle_service.get_pid()
 
             self.service_pid.set_label(
-                str(current_pid) + (" (" + container + ")" if container else ""))
+                str(self.current_service_pid) + (" (" + container + ")" if container else ""))
         except Exception as _ex:
             self.service_pid.set_label("(unavailable)")
+
+    @Gtk.Template.Callback()
+    def _restart_service(self, _widget=None):
+        # ensure correct service pid
+        self._refresh_service_status()
+
+        if self.current_service_pid and not turtlevcs.is_flatpak():
+            _ = check_output(["kill", str(self.current_service_pid)]).decode("utf8")
+
+        # restart service
+        self._refresh_service_status()
 
 
 if __name__ == "__main__":
