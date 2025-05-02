@@ -1083,12 +1083,12 @@ def sign_message(message, gpg_key=None, _gpg_password=None) -> str:
         gpg_key = f"openpgp:{gpg_key}"
     else:
         seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/keys/openpgp')
-        keys = dbus.Interface(seahorse, 'org.gnome.seahorse.Keys')
-        keys = keys.ListKeys()
+        seahorse_keys = dbus.Interface(seahorse, 'org.gnome.seahorse.Keys')
+        keys = seahorse_keys.ListKeys()
 
         for key in keys:
             key_string = str(key)
-            has, value = keys.GetKeyField(key, "flags")
+            has, value = seahorse_keys.GetKeyField(key, "flags")
             if has:
                 flag = int(value)
                 if flag & 4 > 0:
