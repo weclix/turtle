@@ -1120,6 +1120,6 @@ def verify_message(message, signed_message):
         message + "\n" +
         signed_message)
 
-    _verified, signer = crypto.VerifyText("openpgp", 1, full_signed_message)
+    verified, signer = crypto.VerifyText("openpgp", 1, full_signed_message)
 
-    return signer
+    return verified, signer
