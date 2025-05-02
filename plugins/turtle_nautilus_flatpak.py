@@ -120,10 +120,11 @@ class TurtlePlugin(TurtleServiceConnector):
     handles = {}
 
     # store current settings
-    show_emblems = False
-    show_turtle_emblem = False
+    show_emblems = True
+    show_turtle_emblem = True
     show_status_emblem = False
-    enable_everywhere = False
+    enable_everywhere = True
+    restrict_to_home = True
 
     def __init__(self, menu_item_creator, menu_creator):
         self.menu_item_creator = menu_item_creator
@@ -340,15 +341,16 @@ class TurtlePlugin(TurtleServiceConnector):
             uri = file.get_uri()
             # only use local files for now
             if uri.startswith("file://"):
-                try:
-                    is_file = file.get_file_type() == Gio.FileType.REGULAR
-                except Exception as _ex:
-                    # TODO fallback for thunar
-                    is_file = not file.is_directory()
-                self.repo = pygit2.Repository(path)
-                menu_entries = self.__create_menu_entries(path, additional, is_file, files)
-                submenu = self.__create_submenu(path, additional, is_file)
-                menu_items = menu_entries + [submenu]
+                if not self.restrict_to_home or path.startswith("/home/"):
+                    try:
+                        is_file = file.get_file_type() == Gio.FileType.REGULAR
+                    except Exception as _ex:
+                        # TODO fallback for thunar
+                        is_file = not file.is_directory()
+                    self.repo = pygit2.Repository(path)
+                    menu_entries = self.__create_menu_entries(path, additional, is_file, files)
+                    submenu = self.__create_submenu(path, additional, is_file)
+                    menu_items = menu_entries + [submenu]
         except Exception as _ex:
             if self.enable_everywhere:
                 submenu = self.__create_submenu(path, additional, non_repo=True)
@@ -364,38 +366,41 @@ class TurtlePlugin(TurtleServiceConnector):
             # only use local files for now
             if uri.startswith("file://"):
                 path = file.get_location().get_path()
+                if not self.restrict_to_home or path.startswith("/home/"):
 
-                try:
-                    is_repo_base = False
-                    if os.path.exists(path + "/.git"):
-                        is_repo_base = True
-                        if not self.show_status_emblem and not self.show_turtle_emblem:
-                            return
+                    try:
+                        is_repo_base = False
+                        if os.path.exists(path + "/.git"):
+                            is_repo_base = True
+                            if not self.show_status_emblem and not self.show_turtle_emblem:
+                                return
 
-                    key = id(file)
-                    self.handles[key] = (file, is_repo_base)
+                        key = id(file)
+                        self.handles[key] = (file, is_repo_base)
 
-                    self._status_for_path_from_service(
-                        key,
-                        path,
-                        is_repo_base,
-                        self._check_folder_async_finished,
-                        self._check_folder_async_error)
-                except Exception as _ex:
-                    pass
+                        self._status_for_path_from_service(
+                            key,
+                            path,
+                            is_repo_base,
+                            self._check_folder_async_finished,
+                            self._check_folder_async_error)
+                    except Exception as _ex:
+                        pass
         except Exception as _ex:
             pass
 
     def _check_folder_async_finished(
             self, key, status,
             show_emblems, show_turtle_emblem,
-            show_status_emblem, enable_everywhere):
+            show_status_emblem, enable_everywhere,
+            restrict_to_home):
         # store settings locally to avoid unnecessary dbus calls
         # (which might end up as bottle neck)
         self.show_emblems = show_emblems
         self.show_turtle_emblem = show_turtle_emblem
         self.show_status_emblem = show_status_emblem
         self.enable_everywhere = enable_everywhere
+        self.restrict_to_home = restrict_to_home
 
         try:
             (file, is_repo_base) = self.handles.pop(key, None)

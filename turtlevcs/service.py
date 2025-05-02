@@ -177,7 +177,7 @@ class TurtleService(dbus.service.Object):
             print(f"status_for_path exception: {str(_ex)}")
             return -1, status
 
-    @dbus.service.method(TURTLE_APP_ID, in_signature="xsb", out_signature="xibbbb")
+    @dbus.service.method(TURTLE_APP_ID, in_signature="xsb", out_signature="xibbbbb")
     def status_for_path_flatpak(self, key, path, is_repo_base):
         """ calculate git status for path """
         status = -1
@@ -185,20 +185,28 @@ class TurtleService(dbus.service.Object):
         show_turtle_emblem = False
         show_status_emblem = False
         enable_everywhere = False
+        restrict_to_home = True
         try:
             settings = get_settings()
             show_emblems = settings.get_boolean("show-emblems")
             show_turtle_emblem = settings.get_boolean("show-turtle-emblem")
             show_status_emblem = settings.get_boolean("show-status-emblem")
             enable_everywhere = settings.get_boolean("enable-everywhere")
+            restrict_to_home = settings.get_boolean("restrict-to-home")
 
             if show_emblems and show_status_emblem or not is_repo_base:
                 status = self.checker.check_path(path)
 
-            return key, status, show_emblems, show_turtle_emblem, show_status_emblem, enable_everywhere
+            return key, status, \
+                show_emblems, show_turtle_emblem, \
+                show_status_emblem, enable_everywhere, \
+                restrict_to_home
         except Exception as _ex:
             print(f"exception {str(_ex)}")
-            return -1, status, show_emblems, show_turtle_emblem, show_status_emblem, enable_everywhere
+            return -1, status, \
+                show_emblems, show_turtle_emblem, \
+                show_status_emblem, enable_everywhere, \
+                restrict_to_home
 
     @dbus.service.method(TURTLE_APP_ID, out_signature="i")
     def get_pid(self):
