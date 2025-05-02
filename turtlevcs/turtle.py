@@ -480,7 +480,7 @@ class Turtle():
                 commit_list.append(commit)
             seen.append(latest_commit.id)
 
-            if upstream_branch:
+            if upstream_branch and not self.repo.head_is_detached:
                 branch = self.repo.branches[self.repo.head.shorthand]
                 add_target_to_list(branch.upstream)
 
