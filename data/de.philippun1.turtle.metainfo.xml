@@ -18,6 +18,17 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2025-05-03" version="0.13.1">
+      <description>
+        <ul>
+          <li>use restrict-to-home settings in flatpak plugin</li>
+          <li>fix issue with gpg signing and verifying commits</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/42">Create signed commits</issue>
+      </issues>
+    </release>
     <release date="2025-05-02" version="0.13">
       <description>
         <ul>
