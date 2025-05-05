@@ -94,8 +94,9 @@ class TurtlePlugin(TurtleServiceConnector):
 
         restrict_to_home = self.settings.get_boolean("restrict-to-home")
 
-        if restrict_to_home and not path.startswith("/home/"):
-            return False
+        if restrict_to_home:
+            if not path.startswith("/home/") and not path.startswith("/var/home/"):
+                return False
 
         return True
 

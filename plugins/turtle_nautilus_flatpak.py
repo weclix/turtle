@@ -135,6 +135,13 @@ class TurtlePlugin(TurtleServiceConnector):
         except Exception as ex:
             print(f"cannot connect to dbus service: {str(ex)}")
 
+    def _valid_folder(self, path):
+        if self.restrict_to_home:
+            if not path.startswith("/home/") and not path.startswith("/var/home/"):
+                return False
+
+        return True
+
     def _open_turtle(self, module, path):
         subprocess.Popen(["flatpak", "run", TURTLE_APP_ID, module, path])
 
@@ -341,7 +348,7 @@ class TurtlePlugin(TurtleServiceConnector):
             uri = file.get_uri()
             # only use local files for now
             if uri.startswith("file://"):
-                if not self.restrict_to_home or path.startswith("/home/"):
+                if self._valid_folder(path):
                     try:
                         is_file = file.get_file_type() == Gio.FileType.REGULAR
                     except Exception as _ex:
@@ -366,7 +373,7 @@ class TurtlePlugin(TurtleServiceConnector):
             # only use local files for now
             if uri.startswith("file://"):
                 path = file.get_location().get_path()
-                if not self.restrict_to_home or path.startswith("/home/"):
+                if self._valid_folder(path):
 
                     try:
                         is_repo_base = False
