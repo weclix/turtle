@@ -18,6 +18,16 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2025-05-06" version="0.13.2">
+      <description>
+        <ul>
+          <li>fix turtle plugin for ostree distros</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/64">Turtle does not work in flatpak on Fedora Atomic desktop (Fedora Slverblue)</issue>
+      </issues>
+    </release>
     <release date="2025-05-03" version="0.13.1">
       <description>
         <ul>
