@@ -32,13 +32,26 @@ class TurtleStatusChecker:
     """ turtle status checker """
 
     repo = None
+    repo_status = {}
 
     def __init__(self):
         pass
 
     def set_base_repo(self, path):
-        """ set base repo which will be used by subfolders and files """
-        self.repo = pygit2.Repository(path)
+        """ set base repo which will be used by subfolders and files and get its status """
+        if self.repo:
+            if (path + "/").startswith(self.repo.workdir):
+                # get latest status in case we are still
+                # inside the same repo and subfolders changed
+                self.repo_status = self.repo.status(ignored=True)
+                return
+
+        try:
+            self.repo = pygit2.Repository(path)
+            self.repo_status = self.repo.status(ignored=True)
+        except Exception as _ex:
+            self.repo = None
+            self.repo_status = {}
 
     def check_path(self, path):
         """ check status of path """
@@ -46,9 +59,12 @@ class TurtleStatusChecker:
         try:
             # use local repo object in case folder changes
             repo = self.repo
+            repo_status = self.repo_status
+            path_with_slash = path + "/"
 
-            if not repo or repo.workdir != path + "/":
+            if not repo or not path_with_slash.startswith(repo.workdir):
                 repo = pygit2.Repository(path)
+                repo_status = repo.status(ignored=True)
 
             current_folder = repo.workdir
             new_repo_status = {}
@@ -58,11 +74,10 @@ class TurtleStatusChecker:
                 file_path = path.removeprefix(repo.workdir)
                 status = repo.status_file(file_path)
             else:
-                if Path(path) == Path(repo.workdir):
-                    new_repo_status = repo.status(ignored=True)
+                if path_with_slash == repo.workdir:
+                    new_repo_status = repo_status
                 else:
                     current_folder = str(Path(path).relative_to(repo.workdir)) + "/"
-                    repo_status = repo.status(ignored=True)
 
                     for key, value in repo_status.items():
                         if value == pygit2.enums.FileStatus.IGNORED:
@@ -202,7 +217,6 @@ class TurtleService(dbus.service.Object):
                 show_status_emblem, enable_everywhere, \
                 restrict_to_home
         except Exception as _ex:
-            print(f"exception {str(_ex)}")
             return -1, status, \
                 show_emblems, show_turtle_emblem, \
                 show_status_emblem, enable_everywhere, \
