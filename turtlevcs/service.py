@@ -73,6 +73,8 @@ class TurtleStatusChecker:
             if os.path.isfile(path):
                 file_path = path.removeprefix(repo.workdir)
                 status = repo.status_file(file_path)
+            elif len(os.listdir(path)) == 0:
+                status = pygit2.enums.FileStatus.WT_NEW
             else:
                 if path_with_slash == repo.workdir:
                     new_repo_status = repo_status
@@ -189,7 +191,6 @@ class TurtleService(dbus.service.Object):
 
             return key, status
         except Exception as _ex:
-            print(f"status_for_path exception: {str(_ex)}")
             return -1, status
 
     @dbus.service.method(TURTLE_APP_ID, in_signature="xsb", out_signature="xibbbbb")
