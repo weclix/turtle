@@ -341,20 +341,18 @@ class TurtlePlugin(TurtleServiceConnector):
             # only use local files for now
             if uri.startswith("file://") and self._valid_folder(path):
                 try:
-                    is_repo_base = False
                     show_emblems, show_status_emblem, show_turtle_emblem = self._show_emblems()
 
                     if show_emblems:
                         if not is_file or self.repo_background:
                             if not self.is_test and os.path.exists(path + "/.git"):
-                                is_repo_base = True
                                 if show_turtle_emblem:
                                     file.add_emblem("de.philippun1.turtle-symbolic")
-                                elif not show_status_emblem:
+                                if not show_status_emblem:
                                     return True
 
                             key = id(file)
-                            self.handles[key] = (provider, handle, closure, file, is_repo_base)
+                            self.handles[key] = (provider, handle, closure, file)
 
                             finished = self._status_for_path_from_service(
                                 key,
@@ -370,15 +368,14 @@ class TurtlePlugin(TurtleServiceConnector):
 
     def _check_folder_async_finished(self, key, status):
         try:
-            (provider, handle, closure, file, is_repo_base) = self.handles.pop(key, None)
+            (provider, handle, closure, file) = self.handles.pop(key, None)
 
-            show_emblems, show_status_emblem, _show_turtle_emblem = self._show_emblems()
+            show_emblems, _show_status_emblem, _show_turtle_emblem = self._show_emblems()
 
             if show_emblems and file is not None:
-                if show_status_emblem or not is_repo_base:
-                    status = int(status)
-                    if status > -1:
-                        self._set_emblem_for_status(file, status)
+                status = int(status)
+                if status > -1:
+                    self._set_emblem_for_status(file, status)
 
             self.info_provider_update_complete_invoke(
                 closure,
