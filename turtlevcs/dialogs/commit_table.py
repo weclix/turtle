@@ -394,7 +394,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                         path1 = temp1.name
                     else:
                         # TODO find a better way to do this
-                        temp1 = tempfile.NamedTemporaryFile(suffix=f"__-_{item.old_path}")
+                        temp1 = tempfile.NamedTemporaryFile(
+                            suffix=f"__-_{item.old_path.replace("/", "_")}")
                         path1 = temp1.name
                     if item.hex == str(None):
                         path2 = self.turtle.get_full_file_path(item.path)
