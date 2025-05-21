@@ -115,3 +115,27 @@ On Arch you can run
 ```
 sudo pacman -S python-pygit2 python-dbus python-secretstorage nautilus-python meld
 ```
+
+## Flatpak plugin requirements
+
+If you install the plugin from the flatpak version you need to install the following requirements.
+
+On Ubuntu/Debian you can run
+```
+sudo apt install python3-pygit2 python3-dbus python3-secretstorage python3-nautilus
+```
+
+On Fedora you can run
+```
+sudo dnf install python3-pygit2 python3-dbus python3-secretstorage nautilus-python
+```
+
+On Arch you can run
+```
+sudo pacman -S python-pygit2 python-dbus python-secretstorage nautilus-python
+```
+
+On a rpm-ostree distro, i.e. Fedora Silverblue, you can run
+```
+rpm-ostree install python3-pygit2 python3-dbus nautilus-python
+```
