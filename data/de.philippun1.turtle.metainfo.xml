@@ -18,6 +18,14 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2025-05-25" version="0.13.3">
+      <description>
+        <ul>
+          <li>optimize plugin emblem calculation</li>
+          <li>minor fixes</li>
+        </ul>
+      </description>
+    </release>
     <release date="2025-05-06" version="0.13.2">
       <description>
         <ul>
