@@ -59,8 +59,9 @@ class PluginInstaller(Adw.MessageDialog):
         self.label_path.set_label(f"{self.dst_path}")
 
         self.label_package_info.set_markup(
-            "Package names may vary depending on distribution, see "
-            "<a href=\"https://gitlab.gnome.org/philippun1/turtle#system-requirements\">here</a>.")
+            "Package names may vary depending on distribution, follow "
+            "<a href=\"https://gitlab.gnome.org/philippun1/turtle#flatpak-plugin-requirements\">"
+            "this link</a> for details.")
 
         plugin_exists = (self.dst_path / self.plugin_file).exists()
 
