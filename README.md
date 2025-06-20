@@ -103,17 +103,17 @@ The system requirements are only relevant if you install turtle manually.
 
 On Ubuntu/Debian you can run
 ```
-sudo apt install python3-pygit2 python3-gi-cairo python3-dbus python3-secretstorage python3-nautilus meld
+sudo apt install python3-pygit2 python3-gi-cairo python3-dbus python3-secretstorage python3-gnupg python3-nautilus meld
 ```
 
 On Fedora you can run
 ```
-sudo dnf install python3-pygit2 python3-dbus python3-secretstorage nautilus-python meld
+sudo dnf install python3-pygit2 python3-dbus python3-secretstorage python-gnupg nautilus-python meld
 ```
 
 On Arch you can run
 ```
-sudo pacman -S python-pygit2 python-dbus python-secretstorage nautilus-python meld
+sudo pacman -S python-pygit2 python-dbus python-secretstorage python-gnupg nautilus-python meld
 ```
 
 ## Flatpak plugin requirements
@@ -122,17 +122,17 @@ If you install the plugin from the flatpak version you need to install the follo
 
 On Ubuntu/Debian you can run
 ```
-sudo apt install python3-pygit2 python3-dbus python3-secretstorage python3-nautilus
+sudo apt install python3-pygit2 python3-dbus python3-nautilus
 ```
 
 On Fedora you can run
 ```
-sudo dnf install python3-pygit2 python3-dbus python3-secretstorage nautilus-python
+sudo dnf install python3-pygit2 python3-dbus nautilus-python
 ```
 
 On Arch you can run
 ```
-sudo pacman -S python-pygit2 python-dbus python-secretstorage nautilus-python
+sudo pacman -S python-pygit2 python-dbus nautilus-python
 ```
 
 On a rpm-ostree distro, i.e. Fedora Silverblue, you can run

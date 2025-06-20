@@ -19,6 +19,7 @@ import os
 import gi
 import pygit2
 import turtlevcs
+import turtlevcs.turtle
 from turtlevcs.dialogs import Question, MultilineInput
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs.commit_table import CommitTable, CommitSelection
@@ -39,11 +40,16 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     commit_button = Gtk.Template.Child()
     amend = Gtk.Template.Child()
     gpg_sign = Gtk.Template.Child()
+    gpg_key = Gtk.Template.Child()
+    gpg_key_model = Gtk.Template.Child()
     message = Gtk.Template.Child()
     show_unversioned = Gtk.Template.Child()
     show_ignored = Gtk.Template.Child()
     scolled_window = Gtk.Template.Child()
 
+    gpg_key_handler = None
+
+    listview = None
     original_message = ""
 
     def __init__(self, path):
@@ -75,11 +81,12 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
             self.banner.set_revealed(True)
             self.main_box.insert_child_after(self.banner, self.header_bar)
 
-        settings = turtlevcs.get_settings()
-        self.show_unversioned.set_active(settings.get_boolean("commit-show-unversioned"))
-        self.show_ignored.set_active(settings.get_boolean("commit-show-ignored"))
-        self.gpg_sign.set_active(settings.get_boolean("gpg-auto-sign"))
-        default_selection = CommitSelection(settings.get_enum("default-commit-selection"))
+        self.settings = turtlevcs.get_settings()
+        self.show_unversioned.set_active(self.settings.get_boolean("commit-show-unversioned"))
+        self.show_ignored.set_active(self.settings.get_boolean("commit-show-ignored"))
+        self.gpg_sign.set_active(self.settings.get_boolean("gpg-auto-sign"))
+        default_selection = CommitSelection(self.settings.get_enum("default-commit-selection"))
+
         self.__update(preselection=default_selection)
         self.file_list = None # reset preselection file_list
         self.set_focus(self.message)
@@ -93,6 +100,10 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
 
     def _on_refresh_clicked(self):
         self.__update()
+
+    def _on_gpg_key_changed(self, _widget, _property):
+        gpg_key = self.gpg_key.get_selected_item().get_string()
+        self.settings.set_string("gpg-key", gpg_key)
 
     def _on_multiline_message_response(self, response, new_message):
         if response:
@@ -144,8 +155,7 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
                 else:
                     files.append(item.path)
 
-        settings = turtlevcs.get_settings()
-        gpg_key = settings.get_string("gpg-key")
+        gpg_key = self.settings.get_string("gpg-key")
         total, error = self.turtle.commit(
             message, amend, files, deleted_files, self.gpg_sign.get_active(), gpg_key)
 
@@ -200,3 +210,36 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _show_ignored_toggle_handler(self, _widget):
         self.__update()
+
+    @Gtk.Template.Callback()
+    def _gpg_sign_toggle_handler(self, widget):
+        if self.gpg_key_handler:
+            self.gpg_key.disconnect(self.gpg_key_handler)
+            self.gpg_key_handler = None
+
+        if widget.get_active():
+            n_items = self.gpg_key_model.get_n_items()
+            self.gpg_key_model.splice(0, n_items, [])
+            gpg_key = self.settings.get_string("gpg-key")
+            try:
+                keys = turtlevcs.turtle.get_gpg_keys()
+            except Exception as _ex:
+                keys = None
+
+            if keys:
+                i = 0
+                key_id = None
+                for key in keys:
+                    self.gpg_key_model.append(key)
+                    if key == gpg_key:
+                        key_id = i
+                    i += 1
+                if key_id:
+                    self.gpg_key.set_selected(key_id)
+                self.gpg_key_handler = self.gpg_key.connect(
+                    "notify::selected",
+                    self._on_gpg_key_changed)
+
+            self.gpg_key.set_visible(True)
+        else:
+            self.gpg_key.set_visible(False)

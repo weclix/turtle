@@ -105,8 +105,20 @@
                       <object class="GtkCheckButton" id="gpg_sign">
                         <property name="label">Sign</property>
                         <property name="valign">center</property>
+                        <signal name="toggled" handler="_gpg_sign_toggle_handler" />
                       </object>
                     </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="AdwComboRow" id="gpg_key">
+                    <property name="title">GPG key</property>
+                    <property name="selectable">0</property>
+                    <property name="visible">0</property>
+                    <property name="model">
+                      <object class="GtkStringList" id="gpg_key_model">
+                      </object>
+                    </property>
                   </object>
                 </child>
               </object>

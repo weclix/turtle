@@ -93,28 +93,6 @@
                 </child>
               </object>
             </child>
-            <child>
-              <object class="AdwExpanderRow" id="git_gpg_signing">
-                <property name="title">Signing</property>
-                <property name="subtitle">Commit GPG Signing</property>
-                <child>
-                  <object class="AdwActionRow">
-                    <property name="title">Auto Sign</property>
-                    <property name="subtitle">Sign commits by default</property>
-                    <child>
-                      <object class="GtkSwitch" id="git_gpg_sign">
-                        <property name="valign">center</property>
-                      </object>
-                    </child>
-                  </object>
-                </child>
-                <child>
-                  <object class="AdwEntryRow" id="git_gpg_key">
-                    <property name="title">GPG key (use default if empty)</property>
-                  </object>
-                </child>
-              </object>
-            </child>
 
           </object>
         </child>
@@ -309,6 +287,18 @@
                     </items>
                   </object>
                 </property>
+              </object>
+            </child>
+
+            <child>
+              <object class="AdwActionRow">
+                <property name="title">Auto Sign</property>
+                <property name="subtitle">Sign commits by default</property>
+                <child>
+                  <object class="GtkSwitch" id="git_gpg_sign">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
               </object>
             </child>
 

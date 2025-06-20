@@ -476,7 +476,8 @@ class Turtle():
             references.append(self.repo.head.name)
             if upstream_branch and not self.repo.head_is_detached:
                 reference = self.repo.branches[self.repo.head.shorthand]
-                references.append(reference.upstream.name)
+                if reference.upstream:
+                    references.append(reference.upstream.name)
 
             if show_branches and isinstance(show_branches, str):
                 try:
@@ -1173,56 +1174,55 @@ def init(path, bare):
         pygit2.enums.RepositoryInitFlag.MKPATH | pygit2.enums.RepositoryInitFlag.NO_REINIT)
     return repo
 
+def get_gpg_keys():
+    """ get list of available gpg keys to sign commits """
+    # pylint: disable-next=C0415
+    import gnupg
+    gpg = gnupg.GPG()
+    keys = gpg.list_keys(secret=True)
+
+    key_strings = []
+    for key in keys:
+        if "s" in key["cap"]:
+            key_string = key["keyid"]
+            key_strings.append(key_string)
+
+    return key_strings
+
 def sign_message(message, gpg_key=None, _gpg_password=None) -> str:
     """ sign a message with seahorse """
-    # pylint: disable=C0415
-    import dbus
-    # pylint: enable=C0415
-    bus = dbus.SessionBus()
-    seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/crypto')
-    crypto = dbus.Interface(seahorse, 'org.gnome.seahorse.CryptoService')
+    # pylint: disable-next=C0415
+    import gnupg
+    gpg = gnupg.GPG()
 
-    if gpg_key:
-        gpg_key = f"openpgp:{gpg_key}"
-    else:
-        seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/keys/openpgp')
-        seahorse_keys = dbus.Interface(seahorse, 'org.gnome.seahorse.Keys')
-        keys = seahorse_keys.ListKeys()
-
-        for key in keys:
-            key_string = str(key)
-            has, value = seahorse_keys.GetKeyField(key, "flags")
-            if has:
-                flag = int(value)
-                if flag & 4 > 0:
-                    gpg_key = key_string
-                    break
+    if not gpg_key:
+        keys = get_gpg_keys()
+        if len(keys) > 0:
+            gpg_key = keys[0]
 
     if gpg_key is None:
         raise RuntimeError("no gpg key available")
 
-    signed = crypto.SignText(gpg_key, 0, message)
+    signed = gpg.sign(message, keyid=gpg_key, detach=True)
+
+    if signed.returncode != 0:
+        raise RuntimeError("failed to sign commit")
 
     signed_message = str(signed)
-    pos = signed_message.find("-----BEGIN PGP SIGNATURE-----")
-    signed_message = signed_message[pos:]
 
     return signed_message
 
 def verify_message(message, signed_message):
     """ verify signed message with seahorse """
-    # pylint: disable=C0415
-    import dbus
-    # pylint: enable=C0415
-    bus = dbus.SessionBus()
-    seahorse = bus.get_object('org.gnome.seahorse', '/org/gnome/seahorse/crypto')
-    crypto = dbus.Interface(seahorse, 'org.gnome.seahorse.CryptoService')
+    # pylint: disable-next=C0415
+    import gnupg
+    gpg = gnupg.GPG()
 
-    full_signed_message = (
-        "-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA512\n\n" +
-        message + "\n" +
-        signed_message)
+    with tempfile.NamedTemporaryFile() as f:
+        f.write(signed_message.encode("utf8"))
+        f.flush()
+        verified = gpg.verify_data(f.name, message.encode("utf8"))
 
-    verified, signer = crypto.VerifyText("openpgp", 1, full_signed_message)
+        return verified.key_id, verified.username
 
-    return verified, signer
+    return None, None

@@ -62,11 +62,11 @@ class LogListModelEntry(GObject.Object):
         self.author = author
         if gpg_signature and gpg_signature[0] and gpg_signature[1]:
             try:
-                message, signer = verify_message(
+                key_id, username = verify_message(
                     gpg_signature[1].decode(), gpg_signature[0].decode())
-                if message:
-                    self.gpg_signature = f"[signed message]\n{message}" \
-                        + (f"[signed by \"{signer}\"]\n" if signer else "")
+                if key_id:
+                    self.gpg_signature = f"[signed with {key_id} " + \
+                        (f"by \"{username}\"" if username else ", unverified") + "]\n"
                 else:
                     self.gpg_signature = "[invalid signature]"
             except Exception as _ex:
@@ -775,7 +775,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         tooltip = ""
 
         if item.message != item.message_full:
-            tooltip += f"\"{item.message_full}\""
+            tooltip += f"{item.message_full}"
 
         if item.gpg_signature:
             tooltip += f"\n\n{item.gpg_signature}"

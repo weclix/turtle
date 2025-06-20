@@ -168,7 +168,6 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     git_agent = Gtk.Template.Child()
     git_ssh_key = Gtk.Template.Child()
     git_gpg_sign = Gtk.Template.Child()
-    git_gpg_key = Gtk.Template.Child()
     git_https_password_row = Gtk.Template.Child()
     git_https_store_password = Gtk.Template.Child()
     plugins_enable_everywhere = Gtk.Template.Child()
@@ -267,11 +266,6 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
                 "gpg-auto-sign",
                 self.git_gpg_sign,
                 "active",
-                Gio.SettingsBindFlags.DEFAULT)
-            self.settings.bind(
-                "gpg-key",
-                self.git_gpg_key,
-                "text",
                 Gio.SettingsBindFlags.DEFAULT)
 
             self.git_credential_ssh_key.set_active(self.settings.get_boolean("specific-ssh-key"))
