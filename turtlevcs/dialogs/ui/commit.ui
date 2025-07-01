@@ -4,7 +4,7 @@
   <template class="CommitWindow" parent="AdwApplicationWindow">
     <property name="title"></property>
     <property name="icon-name">de.philippun1.turtle</property>
-    <property name="default-width">620</property>
+    <property name="default-width">660</property>
     <property name="default-height">540</property>
     <child>
       <object class="GtkBox" id="main_box">
