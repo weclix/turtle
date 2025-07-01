@@ -43,6 +43,7 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     git_selected_credentials = Gtk.Template.Child()
     git_credential_ssh_agent = Gtk.Template.Child()
     git_credential_ssh_key = Gtk.Template.Child()
+    git_agent_available = Gtk.Template.Child()
     git_agent = Gtk.Template.Child()
     git_ssh_key = Gtk.Template.Child()
     git_gpg_sign = Gtk.Template.Child()
@@ -102,6 +103,9 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
         except Exception as ex:
             window = Notification(str(ex), title="Could not get author information", parent=self)
             window.set_visible(True)
+
+        if "SSH_AUTH_SOCK" in os.environ:
+            self.git_agent_available.set_visible(False)
 
         if turtlevcs.is_flatpak():
             self.service_shutdown_row.set_visible(False)

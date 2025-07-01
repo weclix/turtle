@@ -42,6 +42,7 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
     """ callback class for remote actions """
 
     agent = False
+    agent_requested = False
     user_pass = None
     storage_searched = None
     url = None
@@ -73,6 +74,9 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
 
             return self.user_pass
         elif pygit2.enums.CredentialType.SSH_KEY in allowed_types:
+            if self.agent_requested and not "SSH_AUTH_SOCK" in os.environ:
+                raise RuntimeError("SSH agent not available")
+            self.agent_requested = True
             return turtlevcs.get_keypair()
         else:
             raise RuntimeError("Unsupported credential type")

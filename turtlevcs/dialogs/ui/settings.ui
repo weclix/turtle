@@ -51,6 +51,19 @@
                   </object>
                 </child>
                 <child>
+                  <object class="GtkListBoxRow" id="git_agent_available">
+                    <child>
+                      <object class="GtkLabel">
+                        <property name="label">SSH agent not available!</property>
+                        <property name="valign">center</property>
+                        <style>
+                          <class name="error"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
                   <object class="AdwEntryRow" id="git_agent">
                     <property name="title">SSH Agent Name</property>
                   </object>
