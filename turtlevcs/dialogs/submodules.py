@@ -21,6 +21,7 @@ import pathlib
 import gi
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs import Notification
+from turtlevcs.turtle import TurtleCallbacks
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -204,9 +205,8 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
         for path, checkbutton in self.submodule_selections:
             try:
                 if checkbutton.get_active():
-                    submodule = self.turtle.repo.lookup_submodule(path)
-                    if submodule:
-                        selected.append(path)
+                    submodule = self.turtle.repo.submodules.get(path)
+                    selected.append(submodule)
             except Exception:
                 pass
 
@@ -215,12 +215,14 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
         if len(selected) > 1:
             message += "s"
 
-        try:
-            init = self.checkbutton_init.get_active()
-            self.turtle.repo.update_submodules(selected, init)
-        except Exception as ex:
-            title = "Failed"
-            message = str(ex)
+        init = self.checkbutton_init.get_active()
+        for submodule in selected:
+            try:
+                callbacks = TurtleCallbacks()
+                submodule.update(init, callbacks)
+            except Exception as ex:
+                title = "Failed"
+                message = str(ex)
 
         window = Notification(message, title=title, parent=self)
         window.present()
@@ -245,7 +247,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
 
         for name in submodules:
             valid = True
-            submodule = self.turtle.repo.lookup_submodule(name)
+            submodule = self.turtle.repo.submodules.get(name)
             row = Adw.ActionRow()
             row.set_selectable(False)
             checkbutton = Gtk.CheckButton()
