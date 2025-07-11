@@ -16,10 +16,8 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-import sys
 import gi
 import pygit2
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Notification
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs.commit_table import CommitTable
@@ -144,15 +142,3 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _refresh_clicked(self, widget):
         self.__update()
-
-
-if __name__ == "__main__":
-    args = sys.argv
-    IS_FILE = False
-
-    if len(args) > 1:
-        PATH = args[1]
-        if os.path.isfile(PATH):
-            IS_FILE = True
-
-    TurtleApp(AddFileDialog if IS_FILE else AddWindow).run()

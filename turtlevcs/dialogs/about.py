@@ -17,31 +17,25 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import gi
 import turtlevcs
-from turtlevcs.turtle_app import TurtleApp
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
 from gi.repository import Gtk
 
+def create_about_window():
+    """ create Adw.AboutWindow """
+    window = Adw.AboutWindow()
 
-class About():
-    """ about dialog """
-    window = None
+    authors = ["Philipp Unger"]
+    artists = ["Brage Fuglseth"]
 
-    def __init__(self, _path=None):
-        self.window = Adw.AboutWindow()
+    window.set_application_name("Turtle")
+    window.set_version(turtlevcs.get_full_version())
+    window.set_developers(authors)
+    window.set_artists(artists)
+    window.set_license_type(Gtk.License.GPL_3_0)
+    window.set_application_icon(turtlevcs.TURTLE_APP_ID)
+    window.set_website("https://gitlab.gnome.org/philippun1/turtle")
+    window.set_issue_url("https://gitlab.gnome.org/philippun1/turtle/-/issues")
 
-        authors = ["Philipp Unger"]
-        artists = ["Brage Fuglseth"]
-
-        self.window.set_application_name("Turtle")
-        self.window.set_version(turtlevcs.get_full_version())
-        self.window.set_developers(authors)
-        self.window.set_artists(artists)
-        self.window.set_license_type(Gtk.License.GPL_3_0)
-        self.window.set_application_icon(turtlevcs.TURTLE_APP_ID)
-        self.window.set_website("https://gitlab.gnome.org/philippun1/turtle")
-        self.window.set_issue_url("https://gitlab.gnome.org/philippun1/turtle/-/issues")
-
-if __name__ == "__main__":
-    TurtleApp(About).run()
+    return window

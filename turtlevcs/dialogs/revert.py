@@ -15,12 +15,8 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
-import os
-import sys
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import DialogBase
-from turtlevcs.dialogs.add import AddWindow
 
 
 
@@ -49,19 +45,3 @@ class RevertFileDialog(Question, DialogBase):
 
             notification = Notification(message, title)
             self.show_new_window(notification)
-
-
-if __name__ == "__main__":
-    args = sys.argv
-    IS_FILE = False
-
-    if len(args) > 1:
-        _path = args[1]
-        if os.path.isfile(_path):
-            IS_FILE = True
-
-    # we can just reuse the AddWindow, which also supports reverting
-    if IS_FILE:
-        TurtleApp(RevertFileDialog).run()
-    else:
-        TurtleApp(AddWindow, parameter=True).run()

@@ -18,7 +18,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import gi
 import turtlevcs.turtle
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs import Notification
 
@@ -103,7 +102,3 @@ class InitWindow(Adw.ApplicationWindow, DialogBase):
             path = dialog.get_file().get_path()
             if os.path.exists(path):
                 self.directory_entry.set_text(path)
-
-
-if __name__ == "__main__":
-    TurtleApp(InitWindow).run()

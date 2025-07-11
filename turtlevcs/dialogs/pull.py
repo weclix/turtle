@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.turtle import PullAction
 from turtlevcs.dialogs.base import DialogBase, PullBase
 
@@ -71,7 +70,3 @@ class PullWindow(Adw.ApplicationWindow, DialogBase, PullBase):
         elif self.fetch_and_rebase.get_active():
             pull_action = PullAction.FETCH_AND_REBASE
         self._pull(pull_action=pull_action)
-
-
-if __name__ == "__main__":
-    TurtleApp(PullWindow).run()

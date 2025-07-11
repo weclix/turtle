@@ -18,10 +18,9 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import gi
 import turtlevcs
-from turtlevcs.turtle_app import TurtleApp
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gtk, GLib, Gio
+from gi.repository import Adw, Gtk, GLib
 
 
 @Gtk.Template(
@@ -96,6 +95,3 @@ class EnterCredentials(Adw.MessageDialog):
         if self.condition is not None:
             with self.condition:
                 self.condition.notify()
-
-if __name__ == "__main__":
-    TurtleApp(EnterCredentials).run()

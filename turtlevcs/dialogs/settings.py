@@ -21,7 +21,6 @@ import gi
 import pygit2
 import turtlevcs
 from turtlevcs.dialogs import Notification, Information
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.service import TurtleServiceConnector
 from turtlevcs.dialogs.plugin_installer import PluginInstaller
 from turtlevcs.dialogs.base import DialogBase
@@ -339,7 +338,3 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
 
         # restart service
         self._refresh_service_status()
-
-
-if __name__ == "__main__":
-    TurtleApp(SettingsWindow).run()

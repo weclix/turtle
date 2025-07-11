@@ -18,9 +18,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import gi
 import pygit2
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, BasedOnBase
-from turtlevcs.dialogs import Notification
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -141,7 +139,3 @@ class ResetWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
             based_on_valid = self._is_based_on_valid()
 
         self.reset_button.set_sensitive(based_on_valid)
-
-
-if __name__ == "__main__":
-    TurtleApp(ResetWindow).run()

@@ -18,7 +18,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import gi
 from turtlevcs.turtle import PullAction
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PullBase
 
 gi.require_version("Gtk", "4.0")
@@ -102,7 +101,3 @@ class UpdateWindow(Adw.ApplicationWindow, DialogBase, PullBase):
     def _upstream_changed_handler(self, _widget, _property):
         if not self.is_updating:
             self.__refresh_on_change()
-
-
-if __name__ == "__main__":
-    TurtleApp(UpdateWindow).run()

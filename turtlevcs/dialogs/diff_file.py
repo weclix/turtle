@@ -16,7 +16,6 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Subprocess
 from turtlevcs.dialogs.base import DialogBase
 
@@ -36,6 +35,3 @@ class DiffFile(Subprocess, DialogBase):
         self.process_args = ["meld", temp2.name, path]
 
         self.start()
-
-if __name__ == "__main__":
-    TurtleApp(DiffFile).run()

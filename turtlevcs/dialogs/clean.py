@@ -17,9 +17,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase
-from turtlevcs.dialogs import Notification
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -91,7 +89,3 @@ class CleanWindow(Adw.ApplicationWindow, DialogBase):
         buf.set_text(text)
 
         self.clean_button.set_sensitive(True)
-
-
-if __name__ == "__main__":
-    TurtleApp(CleanWindow).run()

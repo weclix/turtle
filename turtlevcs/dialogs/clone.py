@@ -19,7 +19,6 @@ import os
 import pathlib
 import gi
 import turtlevcs.turtle
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase
 
 gi.require_version("Gtk", "4.0")
@@ -148,7 +147,3 @@ class CloneWindow(Adw.ApplicationWindow, DialogBase):
             path = dialog.get_file().get_path()
             if os.path.exists(path):
                 self.directory_entry.set_text(path)
-
-
-if __name__ == "__main__":
-    TurtleApp(CloneWindow).run()

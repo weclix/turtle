@@ -18,7 +18,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import subprocess
 import gi
 import turtlevcs
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import DialogBase
 
@@ -69,8 +68,9 @@ class StageConfirmDialog(Question, DialogBase):
 
     def __init__(self, turtle, path, parent=None, show_confirmation=True):
         Question.__init__(self, "Stage", callback=self._on_response, parent=parent)
-        DialogBase.__init__(self, path, no_turtle=True)
         self.turtle = turtle
+        no_create_turtle = turtle is not None
+        DialogBase.__init__(self, path, no_turtle=no_create_turtle)
 
         self.show_confirmation = show_confirmation
         if isinstance(parent, StageDialog):
@@ -114,9 +114,3 @@ class StageConfirmDialog(Question, DialogBase):
             parent.update()
         except Exception as _ex:
             pass
-
-if __name__ == "__main__":
-    SETTINGS = turtlevcs.get_settings()
-    show_stage_info = SETTINGS.get_boolean("stage-show-information")
-
-    TurtleApp(StageDialog if show_stage_info else StageConfirmDialog).run()

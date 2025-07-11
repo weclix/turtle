@@ -19,7 +19,6 @@ import os
 import shutil
 import pathlib
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs import Notification
 
@@ -280,7 +279,3 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
             self.submodules.append(row)
 
         self.add_button.set_sensitive(True)
-
-
-if __name__ == "__main__":
-    TurtleApp(SubmodulesWindow).run()

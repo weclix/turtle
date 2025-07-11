@@ -18,7 +18,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import gi
 import pygit2
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase
 
 gi.require_version("Gtk", "4.0")
@@ -239,7 +238,3 @@ class ReferencesWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _column_name_unbind_handler(self, _factory, listitem):
         pass
-
-
-if __name__ == "__main__":
-    TurtleApp(ReferencesWindow).run()

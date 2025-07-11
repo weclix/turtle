@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, BasedOnBase
 
 gi.require_version("Gtk", "4.0")
@@ -161,7 +160,3 @@ class CheckoutWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     @Gtk.Template.Callback()
     def _new_branch_toggled_handler(self, _widget):
         self.__update(quickupdate=True)
-
-
-if __name__ == "__main__":
-    TurtleApp(CheckoutWindow).run()

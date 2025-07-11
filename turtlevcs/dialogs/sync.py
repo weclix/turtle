@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.turtle import PullAction
 from turtlevcs.dialogs.base import DialogBase, PushBase, PullBase
 
@@ -130,7 +129,3 @@ class SyncWindow(Adw.ApplicationWindow, DialogBase, PushBase, PullBase):
         self._branch_or_upstream_changed()
         self.__refresh()
         self.updating_model_from_signal = False
-
-
-if __name__ == "__main__":
-    TurtleApp(SyncWindow).run()

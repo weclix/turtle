@@ -17,10 +17,12 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import sys
 import turtlevcs
+from turtlevcs.turtle_app import TurtleApp
 
 
 if __name__ == "__main__":
     parser = turtlevcs.create_parser("python -m turtlevcs", "python module")
     arguments = parser.parse_args(sys.argv[1:])
 
-    turtlevcs.launch_dialog(arguments.module, sys.argv[2:])
+    app = TurtleApp(arguments.module, arguments.args)
+    app.run()

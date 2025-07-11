@@ -18,7 +18,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 from enum import Enum
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, BasedOnBase, CreateFrom
 
 gi.require_version("Gtk", "4.0")
@@ -217,7 +216,3 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         log.set_transient_for(self)
         log.set_modal(True)
         log.set_visible(True)
-
-
-if __name__ == "__main__":
-    TurtleApp(CreateWindow).run()

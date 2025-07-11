@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, BasedOnBase
 from turtlevcs.dialogs.commit_table import CommitTable
 
@@ -283,7 +282,3 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     # @Gtk.Template.Callback()
     # def _path_search_button_handler(self):
     #     pass
-
-
-if __name__ == "__main__":
-    TurtleApp(DiffWindow).run()

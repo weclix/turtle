@@ -18,7 +18,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import os
 import shutil
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Question, Subprocess
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs.commit import CommitWindow
@@ -291,7 +290,3 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
         button = box.get_last_child()
         button.set_name(str(position))
         button.connect("clicked", self._choose_resolve_button_clicked)
-
-
-if __name__ == "__main__":
-    TurtleApp(ResolveWindow).run()

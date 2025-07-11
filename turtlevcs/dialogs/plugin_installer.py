@@ -19,7 +19,6 @@ import os
 import shutil
 from pathlib import Path
 import gi
-from turtlevcs.turtle_app import TurtleApp
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -85,7 +84,3 @@ class PluginInstaller(Adw.MessageDialog):
         clipboard = Gdk.Display().get_default().get_clipboard()
         path = self.label_path.get_label()
         clipboard.set(path)
-
-
-if __name__ == "__main__":
-    TurtleApp(PluginInstaller).run()

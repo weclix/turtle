@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PushBase
 
 gi.require_version("Gtk", "4.0")
@@ -89,7 +88,3 @@ class PushWindow(Adw.ApplicationWindow, DialogBase, PushBase):
     @Gtk.Template.Callback()
     def _upstream_changed_handler(self, _widget, _property):
         self._branch_or_upstream_changed()
-
-
-if __name__ == "__main__":
-    TurtleApp(PushWindow).run()

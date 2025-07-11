@@ -24,7 +24,6 @@ import gi
 import turtlevcs
 from turtlevcs.colors import get_theme_colors, get_theme_color_by_index
 from turtlevcs.turtle import PullAction, verify_message
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
 from turtlevcs.dialogs.commit_table import CommitTable
 from turtlevcs.dialogs import Notification, Question, QuickSettings
@@ -555,7 +554,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
     def _create_branch_at(self, _widget, data):
         # pylint: disable=C0415
         # avoid circular dependency
-        from turtlevcs.dialogs.create_branch import CreateWindow
+        from turtlevcs.dialogs.create import CreateWindow
         # pylint: enable=C0415
         name = data.get_string()
         create_branch = CreateWindow(self.turtle.repo.workdir, commit=name)
@@ -567,7 +566,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
     def _create_tag_at(self, _widget, data):
         # pylint: disable=C0415
         # avoid circular dependency
-        from turtlevcs.dialogs.create_branch import CreateWindow, CreateType
+        from turtlevcs.dialogs.create import CreateWindow, CreateType
         # pylint: enable=C0415
         name = data.get_string()
         create_tag = CreateWindow(
@@ -1012,7 +1011,3 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
         label = listitem.get_child()
         if isinstance(label, Gtk.Label):
             label.set_label("")
-
-
-if __name__ == "__main__":
-    TurtleApp(LogWindow).run()

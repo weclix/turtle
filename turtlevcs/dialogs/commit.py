@@ -19,7 +19,6 @@ import os
 import gi
 import pygit2
 import turtlevcs
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs import Question, MultilineInput
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs.commit_table import CommitTable, CommitSelection
@@ -202,7 +201,3 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     @Gtk.Template.Callback()
     def _show_ignored_toggle_handler(self, _widget):
         self.__update()
-
-
-if __name__ == "__main__":
-    TurtleApp(CommitWindow).run()

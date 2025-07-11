@@ -17,7 +17,6 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import os
 import gi
-from turtlevcs.turtle_app import TurtleApp
 from turtlevcs.dialogs.base import DialogBase
 from turtlevcs.dialogs import Question, Notification
 
@@ -192,7 +191,3 @@ class RemotesWindow(Adw.ApplicationWindow, DialogBase):
             self.remotes.append(row)
 
         self.add_button.set_sensitive(True)
-
-
-if __name__ == "__main__":
-    TurtleApp(RemotesWindow).run()

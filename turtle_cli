@@ -18,10 +18,13 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import sys
 import turtlevcs
+from turtlevcs.turtle_app import TurtleApp
+
 
 args = sys.argv
 
 parser = turtlevcs.create_parser("turtle_cli", "command line tool")
 arguments = parser.parse_args(args[1:])
 
-turtlevcs.launch_dialog(arguments.module, args[2:])
+app = TurtleApp(arguments.module, arguments.args)
+app.run()
