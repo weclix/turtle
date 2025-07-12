@@ -44,6 +44,13 @@
         Show status emblem on repository root folder in nautilus plugin
       </description>
     </key>
+    <key name="show-branch-in-menu" type="b">
+      <default>true</default>
+      <summary>Show branch in context menu</summary>
+      <description>
+        Show branch name in file manager context menu as "Commit to branch-name"
+      </description>
+    </key>
     <key name="show-compare" type="b">
       <default>true</default>
       <summary>Show compare</summary>

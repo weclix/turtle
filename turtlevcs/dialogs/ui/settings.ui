@@ -191,6 +191,17 @@
             </child>
             <child>
               <object class="AdwActionRow">
+                <property name="title">Show branch in menu</property>
+                <property name="subtitle">Show branch name in Files context menu</property>
+                <child>
+                  <object class="GtkSwitch" id="plugins_show_branch_in_menu">
+                    <property name="valign">center</property>
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
+              <object class="AdwActionRow">
                 <property name="title">Show Compare</property>
                 <property name="subtitle">Show Compare Menu in Files</property>
                 <child>

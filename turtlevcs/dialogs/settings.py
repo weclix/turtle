@@ -55,6 +55,7 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     plugins_show_turtle_emblem = Gtk.Template.Child()
     plugins_show_status_emblem_row = Gtk.Template.Child()
     plugins_show_status_emblem = Gtk.Template.Child()
+    plugins_show_branch_in_menu = Gtk.Template.Child()
     plugins_show_compare = Gtk.Template.Child()
     plugins_install_row = Gtk.Template.Child()
     dialogs_commit_selection = Gtk.Template.Child()
@@ -180,6 +181,11 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
             self.settings.bind(
                 "show-status-emblem",
                 self.plugins_show_status_emblem,
+                "active",
+                Gio.SettingsBindFlags.DEFAULT)
+            self.settings.bind(
+                "show-branch-in-menu",
+                self.plugins_show_branch_in_menu,
                 "active",
                 Gio.SettingsBindFlags.DEFAULT)
             self.settings.bind(

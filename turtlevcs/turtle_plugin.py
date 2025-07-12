@@ -107,9 +107,19 @@ class TurtlePlugin(TurtleServiceConnector):
         self._open_turtle(module, path)
 
     def __create_menu_entries(self, path, additional, repo, is_file=False, file_list=[]):
+        commit_label = "Commit"
+        try:
+            show_branch = self.settings.get_boolean("show-branch-in-menu")
+            if show_branch:
+                head_name = repo.head.shorthand
+                head_name = head_name.replace("_", "__")
+                commit_label = f"Commit to \"{head_name}\""
+        except Exception as _ex:
+            pass
+
         commit = self.menu_item_creator(
             name=self.__create_menu_item_name("Commit", additional),
-            label="Commit")
+            label=commit_label)
         if len(file_list) > 0:
             path = ",".join(f.get_location().get_path() for f in file_list)
         commit.connect("activate", self._menu_activate_cb, "commit", path)
