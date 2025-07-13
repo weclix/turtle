@@ -16,6 +16,7 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
+import time
 import subprocess
 import pygit2
 from gi.repository import Gio
@@ -35,6 +36,8 @@ class TurtlePlugin(TurtleServiceConnector):
     handles = {}
 
     settings = None
+
+    repo_time = 0
 
     def __init__(
             self,
@@ -57,7 +60,13 @@ class TurtlePlugin(TurtleServiceConnector):
     def _create_repository(self, path, is_background):
         if is_background:
             try:
-                if not self.repo_background or self.repo_background.workdir != path + "/":
+                new_repo_time = time.time()
+                diff_time = new_repo_time - self.repo_time
+
+                # update the repo status once repo folder is left or after 3 seconds to enforce
+                # a status update in service even if we do not leave repo folder, i.e. on F5 refresh
+                if not self.repo_background or self.repo_background.workdir != path + "/" or diff_time > 3:
+                    self.repo_time = new_repo_time
                     self.repo_background = pygit2.Repository(path)
                     if self.settings.get_boolean("show-emblems"):
                         self._set_path(path)
