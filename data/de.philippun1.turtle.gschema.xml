@@ -58,6 +58,16 @@
         Show compare in nautilus plugin
       </description>
     </key>
+    <key name="menu-items" type="as">
+      <default>["*commit", "*sync", "+init", "+clone", "+diff", "+log", "+add", "+revert", "+stage", "+unstage", "+clean", "+push", "+pull", "+merge", "+checkout", "+create_branch", "+create_tag", "+resolve", "+reset", "+references", "+remotes", "+submodules", "+settings", "+about"]</default>
+      <summary>Visible menu items</summary>
+      <description>
+        Ordered list of visible menu items, prefixes:
+        * = main menu,
+        + = submenu,
+        - = hidden
+      </description>
+    </key>
 
 
     <!-- git -->

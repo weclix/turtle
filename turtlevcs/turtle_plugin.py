@@ -24,11 +24,26 @@ import turtlevcs
 from turtlevcs.service import TurtleServiceConnector
 
 
+TURTLE_SHARED_ITEMS = [
+    "settings",
+    "about"
+]
+TURTLE_NON_REPO_ITEMS = [
+    "init",
+    "clone"
+]
+
 class TurtlePlugin(TurtleServiceConnector):
     """ turtle plugin """
 
     repo_files = None
     repo_background = None
+
+    path_files = None
+    path_background = None
+
+    items_file = None
+    items_background = None
 
     menu_item_creator = None
     menu_creator = None
@@ -112,99 +127,98 @@ class TurtlePlugin(TurtleServiceConnector):
     def _open_turtle(self, module, path):
         subprocess.Popen(["turtle_cli", module, path])
 
-    def _menu_activate_cb(self, menu, module, path):
+    def _menu_activate_cb(self, menu, module):
+        name = menu.props.name
+        path = self.path_background if "background" in name else self.path_files
+
         self._open_turtle(module, path)
 
-    def __create_menu_entries(self, path, additional, repo, is_file=False, file_list=[]):
-        commit_label = "Commit"
-        try:
-            show_branch = self.settings.get_boolean("show-branch-in-menu")
-            if show_branch:
-                head_name = repo.head.shorthand
-                head_name = head_name.replace("_", "__")
-                commit_label = f"Commit to \"{head_name}\""
-        except Exception as _ex:
-            pass
-
-        commit = self.menu_item_creator(
-            name=self.__create_menu_item_name("Commit", additional),
-            label=commit_label,
-            tip="Commit current changes")
-        if len(file_list) > 0:
-            path = ",".join(f.get_location().get_path() for f in file_list)
-        commit.connect("activate", self._menu_activate_cb, "commit", path)
-
-        sync = self.menu_item_creator(
-            name=self.__create_menu_item_name("Sync", additional),
-            label="Sync",
-            tip="Sync with remote")
-        sync.connect("activate", self._menu_activate_cb, "sync", path)
-
-        entries = [commit, sync]
-        if is_file:
-            status = repo.status()
-            file = path.removeprefix(repo.workdir)
-            if file in status:
-                if status[file] & pygit2.enums.FileStatus.WT_MODIFIED > 0:
-                    diff_file = self.menu_item_creator(
-                        name=self.__create_menu_item_name("Diff", additional),
-                        label="Diff",
-                        tip="Show diff of a file")
-                    diff_file.connect("activate", self._menu_activate_cb, "diff_file", path)
-
-                    entries.append(diff_file)
-
-        return entries
-
-    def __create_submenu(self, path, additional, repo, is_file=False, non_repo=False):
-        turtle_menu = self.menu_item_creator(
-            name=self.__create_menu_item_name("Turtle", additional),
-            label="Turtle",
-            tip="Turtle submenu",
-            icon="de.philippun1.turtle-symbolic")
-        submenu = self.menu_creator()
-        try:
-            turtle_menu.set_submenu(submenu)
-        except Exception as _ex:
-            # fallback to set_menu mode for thunar
-            turtle_menu.set_menu(submenu)
-
-        if non_repo:
-            init = self.menu_item_creator(
-                name=self.__create_menu_item_name("Init", additional),
-                label="Init",
-                tip="Init repository")
-            init.connect("activate", self._menu_activate_cb, "init", path)
-            submenu.append_item(init)
-
-            clone = self.menu_item_creator(
-                name=self.__create_menu_item_name("Clone", additional),
-                label="Clone",
-                tip="Clone repository")
-            clone.connect("activate", self._menu_activate_cb, "clone", path)
-            submenu.append_item(clone)
+    def __create_menus(self, path, background, repo, is_file):
+        if self.is_test:
+            menu_settings = ["*commit", "+init", "+diff", "+unstage", "+clean", "+about"]
         else:
-            diff = self.menu_item_creator(
-                name=self.__create_menu_item_name("Diff", additional),
-                label="Diff",
-                tip="Show diffs")
-            diff.connect("activate", self._menu_activate_cb, "diff", path)
-            submenu.append_item(diff)
+            menu_settings = self.settings.get_strv("menu-items")
+        turtle_items = []
+        menu_items = []
 
-            log = self.menu_item_creator(
-                name=self.__create_menu_item_name("Log", additional),
-                label="Log",
-                tip="Show commit log")
-            log.connect("activate", self._menu_activate_cb, "log", path)
-            submenu.append_item(log)
+        for item in menu_settings:
+            if item.startswith("*"):
+                turtle_items.append(item[1:])
+            elif item.startswith("+"):
+                menu_items.append(item[1:])
 
-            add = self.menu_item_creator(
-                name=self.__create_menu_item_name("Add", additional),
-                label="Add",
-                tip="Add files to index")
-            add.connect("activate", self._menu_activate_cb, "add", path)
-            submenu.append_item(add)
+        if repo:
+            turtle_items = [i for i in turtle_items if i not in TURTLE_NON_REPO_ITEMS]
+            menu_items = [i for i in menu_items if i not in TURTLE_NON_REPO_ITEMS]
+        else:
+            turtle_items = [i for i in turtle_items if i in (
+                TURTLE_NON_REPO_ITEMS + TURTLE_SHARED_ITEMS)]
+            menu_items = [i for i in menu_items if i in (
+                TURTLE_NON_REPO_ITEMS + TURTLE_SHARED_ITEMS)]
 
+        main_menu_items = self.__create_menu_helper(turtle_items, path, background, repo, is_file)
+        sub_menu_items = self.__create_menu_helper(menu_items, path, background, repo, is_file)
+
+        if len(sub_menu_items) > 0:
+            turtle_menu = self.menu_item_creator(
+                name=self.__create_menu_item_name("Turtle", background),
+                label="Turtle",
+                tip="Turtle Menu",
+                icon="de.philippun1.turtle-symbolic")
+            submenu = self.menu_creator()
+
+            try:
+                turtle_menu.set_submenu(submenu)
+            except Exception as _ex:
+                # fallback to set_menu mode for thunar
+                turtle_menu.set_menu(submenu)
+
+            for sub_item in sub_menu_items:
+                submenu.append_item(sub_item)
+
+            main_menu_items += [turtle_menu]
+
+        return main_menu_items
+
+    def __create_menu_helper(self, items, path, background, repo, is_file):
+        menu_items = []
+
+        for item in items:
+            menu_item = self.__create_menu_item_helper(path, item, background, repo, is_file)
+            if menu_item:
+                menu_items.append(menu_item)
+
+        return menu_items
+
+    def __create_menu_item_helper(self, path, name, background, repo, is_file):
+        item = self.__get_menu_item_by_id(name, background)
+
+        if name == "commit":
+            commit_label = "Commit"
+
+            try:
+                show_branch = self.settings.get_boolean("show-branch-in-menu")
+                if show_branch:
+                    head_name = repo.head.shorthand
+                    head_name = head_name.replace("_", "__")
+                    commit_label = f"Commit to \"{head_name}\""
+            except Exception as _ex:
+                pass
+
+            item.props.label = commit_label
+        elif name == "diff_file":
+            valid_diff = False
+            if is_file:
+                status = repo.status()
+                file = path.removeprefix(repo.workdir)
+                if file in status:
+                    if status[file] & pygit2.enums.FileStatus.WT_MODIFIED > 0:
+                        valid_diff = True
+
+            if not valid_diff:
+                return None
+
+        if name in ["revert", "stage", "unstage"]:
             if is_file:
                 # for files we check if we can actually revert or (un)stage
                 status = repo.status()
@@ -213,163 +227,53 @@ class TurtlePlugin(TurtleServiceConnector):
                     has_wt_status, _ = turtlevcs.has_worktree_status(status[file])
                     has_index_status, _ = turtlevcs.has_index_status(status[file])
 
-                    if has_wt_status:
-                        revert = self.menu_item_creator(
-                            name=self.__create_menu_item_name("Revert", additional),
-                            label="Revert",
-                            tip="Revert changes")
-                        revert.connect("activate", self._menu_activate_cb, "revert", path)
-                        submenu.append_item(revert)
+                    if not has_wt_status and name in ["revert", "stage"]:
+                        return None
 
-                        stage = self.menu_item_creator(
-                            name=self.__create_menu_item_name("Stage", additional),
-                            label="Stage",
-                            tip="Stage parts of files")
-                        stage.connect("activate", self._menu_activate_cb, "stage", path)
-                        submenu.append_item(stage)
+                    if not has_index_status and name == "unstage":
+                        return None
+            elif name != "revert":
+                # folders only have revert dialog
+                return None
 
-                    if has_index_status:
-                        unstage = self.menu_item_creator(
-                            name=self.__create_menu_item_name("Unstage", additional),
-                            label="Unstage",
-                            tip="Unstage files")
-                        unstage.connect("activate", self._menu_activate_cb, "unstage", path)
-                        submenu.append_item(unstage)
-            else:
-                # always show revert for non files
-                revert = self.menu_item_creator(
-                    name=self.__create_menu_item_name("Revert", additional),
-                    label="Revert",
-                    tip="Revert working tree changes")
-                revert.connect("activate", self._menu_activate_cb, "revert", path)
-                submenu.append_item(revert)
 
-            clean = self.menu_item_creator(
-                name=self.__create_menu_item_name("Clean", additional),
-                label="Clean",
-                tip="Clean repository")
-            clean.connect("activate", self._menu_activate_cb, "clean", path)
-            submenu.append_item(clean)
+        return item
 
-            push = self.menu_item_creator(
-                name=self.__create_menu_item_name("Push", additional),
-                label="Push",
-                tip="Push commits")
-            push.connect("activate", self._menu_activate_cb, "push", path)
-            submenu.append_item(push)
-
-            pull = self.menu_item_creator(
-                name=self.__create_menu_item_name("Pull", additional),
-                label="Pull",
-                tip="Pull commits")
-            pull.connect("activate", self._menu_activate_cb, "pull", path)
-            submenu.append_item(pull)
-
-            merge = self.menu_item_creator(
-                name=self.__create_menu_item_name("Merge", additional),
-                label="Merge",
-                tip="Merge into current branch")
-            merge.connect("activate", self._menu_activate_cb, "merge", path)
-            submenu.append_item(merge)
-
-            checkout = self.menu_item_creator(
-                name=self.__create_menu_item_name("Checkout", additional),
-                label="Checkout",
-                tip="Checkout a branch or commit")
-            checkout.connect("activate", self._menu_activate_cb, "checkout", path)
-            submenu.append_item(checkout)
-
-            create_branch = self.menu_item_creator(
-                name=self.__create_menu_item_name("CreateBranch", additional),
-                label="Create Branch",
-                tip="Create new branch at a specific commit")
-            create_branch.connect("activate", self._menu_activate_cb, "create_branch", path)
-            submenu.append_item(create_branch)
-
-            create_tag = self.menu_item_creator(
-                name=self.__create_menu_item_name("CreateTag", additional),
-                label="Create Tag",
-                tip="Create new tag at a specific commit")
-            create_tag.connect("activate", self._menu_activate_cb, "create_tag", path)
-            submenu.append_item(create_tag)
-
-            resolve = self.menu_item_creator(
-                name=self.__create_menu_item_name("Resolve", additional),
-                label="Resolve",
-                tip="Resolve conflicts")
-            resolve.connect("activate", self._menu_activate_cb, "resolve", path)
-            submenu.append_item(resolve)
-
-            reset = self.menu_item_creator(
-                name=self.__create_menu_item_name("Reset", additional),
-                label="Reset",
-                tip="Reset to a specific commit")
-            reset.connect("activate", self._menu_activate_cb, "reset", path)
-            submenu.append_item(reset)
-
-            references = self.menu_item_creator(
-                name=self.__create_menu_item_name("References", additional),
-                label="References",
-                tip="Show references")
-            references.connect("activate", self._menu_activate_cb, "references", path)
-            submenu.append_item(references)
-
-            remotes = self.menu_item_creator(
-                name=self.__create_menu_item_name("Remotes", additional),
-                label="Remotes",
-                tip="Show remotes")
-            remotes.connect("activate", self._menu_activate_cb, "remotes", path)
-            submenu.append_item(remotes)
-
-            submodules = self.menu_item_creator(
-                name=self.__create_menu_item_name("Submodules", additional),
-                label="Submodules",
-                tip="Manage submodules")
-            submodules.connect("activate", self._menu_activate_cb, "submodules", path)
-            submenu.append_item(submodules)
-
-        settings = self.menu_item_creator(
-            name=self.__create_menu_item_name("Settings", additional),
-            label="Settings",
-            tip="Turtle settings",
-            icon="emblem-system-symbolic")
-        settings.connect("activate", self._menu_activate_cb, "settings", path)
-        submenu.append_item(settings)
-
-        about = self.menu_item_creator(
-            name=self.__create_menu_item_name("About", additional),
-            label="About",
-            tip="About Turtle",
-            icon="help-about-symbolic")
-        about.connect("activate", self._menu_activate_cb, "about", path)
-        submenu.append_item(about)
-
-        return turtle_menu
-
-    def create_menus(self, files, additional):
+    def get_menu_items(self, files, background):
         """ create menu entries """
+
+        self._create_menu_items()
+
         menu_items = []
         file = files[0]
         path = file.get_location().get_path()
         uri = file.get_uri()
 
+        path_list = ",".join(f.get_location().get_path() for f in files)
+        if background:
+            self.path_background = path_list
+        else:
+            self.path_files = path_list
+
         # only use local files for now
         if uri.startswith("file://") and self._valid_folder(path):
             try:
-                try:
-                    is_file = file.get_file_type() == Gio.FileType.REGULAR
-                except Exception as _ex:
-                    # TODO fallback for thunar
-                    is_file = not file.is_directory()
+                is_file = file.get_file_type() == Gio.FileType.REGULAR
+            except Exception as _ex:
+                # TODO fallback for thunar
+                is_file = not file.is_directory()
 
-                repo = self._create_repository(path, additional == "background")
-                menu_entries = self.__create_menu_entries(path, additional, repo, is_file, files)
-                submenu = self.__create_submenu(path, additional, repo, is_file)
-                menu_items = menu_entries + [submenu]
+            show_menu = False
+            repo = None
+            try:
+                repo = self._create_repository(path, background)
+                show_menu = True
             except Exception as _ex:
                 if self.is_test or self.settings.get_boolean("enable-everywhere"):
-                    submenu = self.__create_submenu(path, additional, None, non_repo=True)
-                    menu_items = [submenu]
+                    show_menu = True
+
+            if show_menu:
+                menu_items = self.__create_menus(path, background, repo, is_file)
 
         return menu_items
 
@@ -447,11 +351,34 @@ class TurtlePlugin(TurtleServiceConnector):
 
         file.add_emblem(emblem)
 
-    def __create_menu_item_name(self, name, additional=""):
+    def _create_menu_items(self):
+        def _create_items(items, background):
+            for identifier, name, tip, icon in turtlevcs.MENU_ITEMS:
+                item = self.menu_item_creator(
+                    name=self.__create_menu_item_name(identifier, background),
+                    label=name,
+                    tip=tip,
+                    icon=icon)
+                item.connect("activate", self._menu_activate_cb, identifier)
+                items[identifier] = item
+
+        if self.items_background is None:
+            self.items_background = {}
+            _create_items(self.items_background, background=True)
+
+        if self.items_file is None:
+            self.items_file = {}
+            _create_items(self.items_file, background=False)
+
+    def __create_menu_item_name(self, name, background):
         item_name = "TurtleMenuProvider::"
-        if len(additional) > 0:
-            item_name += additional + "::"
+        if background:
+            item_name += "background" + "::"
 
         item_name += name
 
         return item_name
+
+    def __get_menu_item_by_id(self, identifier, background):
+        return self.items_background[identifier] if background \
+            else self.items_file[identifier]

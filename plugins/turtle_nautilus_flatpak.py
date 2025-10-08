@@ -342,7 +342,7 @@ class TurtlePlugin(TurtleServiceConnector):
 
         return turtle_menu
 
-    def create_menus(self, files, additional):
+    def get_menu_items(self, files, additional):
         """ create menu entries """
         menu_items = []
         file = files[0]
@@ -470,13 +470,13 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
     def get_file_items(self, files):
         """ get_file_items from Nautilus.MenuProvider """
         if len(files) > 0:
-            items = self.turtle.create_menus(files, "file")
+            items = self.turtle.get_menu_items(files, "file")
 
             return items
 
     def get_background_items(self, file):
         """ get_background_items from Nautilus.MenuProvider """
-        items = self.turtle.create_menus([file], "background")
+        items = self.turtle.get_menu_items([file], "background")
 
         return items
 

@@ -44,12 +44,12 @@ class TurtleMenuProvider(GObject.GObject, Thunarx.MenuProvider):
     def get_file_menu_items(self, _window, files):
         """ get_file_menu_items """
         if len(files) > 0:
-            items = self.turtle.create_menus(files, "file")
+            items = self.turtle.get_menu_items(files, "file")
 
             return items
 
     def get_folder_menu_items(self, _window, file):
         """ get_folder_menu_items """
-        items = self.turtle.create_menus([file], "background")
+        items = self.turtle.get_menu_items([file], "background")
 
         return items

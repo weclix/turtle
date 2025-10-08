@@ -45,13 +45,13 @@ class TurtleMenuProvider(GObject.GObject, Nemo.MenuProvider, Nemo.InfoProvider):
     def get_file_items(self, _window, files):
         """ get_file_items """
         if len(files) > 0:
-            items = self.turtle.create_menus(files, "file")
+            items = self.turtle.get_menu_items(files, "file")
 
             return items
 
     def get_background_items(self, _window, file):
         """ get_background_items """
-        items = self.turtle.create_menus([file], "background")
+        items = self.turtle.get_menu_items([file], "background")
 
         return items
 

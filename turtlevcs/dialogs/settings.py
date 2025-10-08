@@ -28,7 +28,129 @@ from turtlevcs.dialogs.base import DialogBase
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw
-from gi.repository import Gtk, Gio
+from gi.repository import Gtk, Gdk, Gio, GObject
+
+
+@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/settings_menu.ui")
+class SettingsMenuWindow(Adw.MessageDialog):
+    """ settings menu dialog """
+    __gtype_name__ = "SettingsMenuWindow"
+
+    menu_entries = Gtk.Template.Child()
+    submenu_entries = Gtk.Template.Child()
+    hidden_entries = Gtk.Template.Child()
+
+    drag_x = 0
+    drag_y = 0
+
+    def __init__(self, parent=None):
+        Adw.MessageDialog.__init__(self, transient_for=parent)
+
+        self.settings = turtlevcs.get_settings()
+        items = self.settings.get_strv("menu-items")
+        for item in items:
+            row = Gtk.ListBoxRow()
+            row.set_selectable(False)
+            if item.startswith("*"):
+                self.menu_entries.append(row)
+            elif item.startswith("+"):
+                self.submenu_entries.append(row)
+            else:
+                self.hidden_entries.append(row)
+
+            identifier = item[1:]
+            text = ""
+            for i, t, _, __ in turtlevcs.MENU_ITEMS:
+                if identifier == i:
+                    text = t
+                    break
+            label = Gtk.Label(label=text)
+            row.identifier = identifier
+            row.set_child(label)
+
+            drop_controller = Gtk.DropControllerMotion()
+
+            drag_source = Gtk.DragSource(
+                actions=Gdk.DragAction.MOVE,
+            )
+
+            row.add_controller(drag_source)
+            row.add_controller(drop_controller)
+
+            drag_source.connect("prepare", self._on_prepare, row)
+            drag_source.connect("drag-begin", self._on_drag_begin, row)
+
+            drop_controller.connect(
+                "enter",
+                lambda _target, _x, _y, row: self.menu_entries.drag_highlight_row(row), row
+            )
+
+            drop_controller.connect(
+                "leave",
+                lambda _target: self.menu_entries.drag_unhighlight_row())
+
+        def add_drop_target(menu):
+            drop_target = Gtk.DropTarget.new(Gtk.ListBoxRow, Gdk.DragAction.MOVE)
+            menu.add_controller(drop_target)
+            drop_target.connect("drop", self._on_drop)
+
+        add_drop_target(self.menu_entries)
+        add_drop_target(self.submenu_entries)
+        add_drop_target(self.hidden_entries)
+
+        self.add_response("ok", "Ok")
+        self.add_response("cancel", "Cancel")
+        self.add_response("reset", "Reset")
+        self.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+
+    def _on_prepare(self, _source, x, y, row):
+        self.drag_x = x
+        self.drag_y = y
+
+        value = GObject.Value()
+        value.init(Gtk.ListBoxRow)
+        value.set_object(row)
+
+        return Gdk.ContentProvider.new_for_value(value)
+
+    def _on_drag_begin(self, _source, drag, row):
+        allocation = row.get_allocation()
+        drag_widget = Gtk.ListBox()
+
+        drag_widget.set_size_request(allocation.width, allocation.height)
+        drag_widget.add_css_class("boxed-list")
+
+        text = row.get_child().get_label()
+        label = Gtk.Label(label=text)
+        drag_row = Gtk.ListBoxRow(child=label)
+
+        drag_widget.append(drag_row)
+        drag_widget.drag_highlight_row(drag_row)
+
+        icon = Gtk.DragIcon.get_for_drag(drag)
+        icon.set_child(drag_widget)
+
+        drag.set_hotspot(self.drag_x, self.drag_y)
+
+    def _on_drop(self, drop, value, _x, y):
+        menu = drop.get_widget()
+        target_row = menu.get_row_at_y(y)
+        target_index = None
+        if target_row:
+            target_index = target_row.get_index()
+        else:
+            target_index = -1
+
+        if not value:
+            return False
+
+        source_menu = value.get_parent()
+        source_menu.remove(value)
+        menu.insert(value, target_index)
+        if target_row:
+            target_row.set_state_flags(Gtk.StateFlags.NORMAL, True)
+
+        return True
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/settings.ui")
@@ -277,6 +399,35 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
 
         information = Information(title="Emblems", content=grid, parent=self)
         information.set_visible(True)
+
+    @Gtk.Template.Callback()
+    def _modify_menu_items(self, _widget):
+        settings = SettingsMenuWindow(self)
+        settings.connect("response", self._modify_menu_items_finished)
+        settings.present()
+
+    def _modify_menu_items_finished(self, widget, response):
+        if response == "ok":
+            def create_menu_list(menu, prefix):
+                menu_list = []
+                i = 0
+                entry = menu.get_row_at_index(i)
+                while entry:
+                    i += 1
+                    menu_list.append(prefix + entry.identifier)
+                    entry = menu.get_row_at_index(i)
+
+                return menu_list
+
+            full_menu_list = []
+            full_menu_list += create_menu_list(widget.menu_entries, "*")
+            full_menu_list += create_menu_list(widget.submenu_entries, "+")
+            full_menu_list += create_menu_list(widget.hidden_entries, "-")
+
+            self.settings.set_strv("menu-items", full_menu_list)
+        elif response == "reset":
+            self.settings.reset("menu-items")
+
 
     @Gtk.Template.Callback()
     def _install_files_plugin(self, _widget):

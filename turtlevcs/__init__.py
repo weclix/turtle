@@ -25,6 +25,34 @@ from turtlevcs.package_information import VERSION
 
 TURTLE_APP_ID = "de.philippun1.turtle"
 
+MENU_ITEMS = [
+    ("about", "About", "About Turtle", "help-about-symbolic"),
+    ("add", "Add", "Add files to index", None),
+    ("checkout", "Checkout", "Checkout a branch or commit", None),
+    ("clean", "Clean", "Clean repository", None),
+    ("clone", "Clone", "Clone repository", None),
+    ("commit", "Commit", "Commit current changes", None),
+    ("create_branch", "Create Branch", "Create new branch at a specific commit", None),
+    ("create_tag", "Create Tag", "Create new tag at a specific commit", None),
+    ("diff_file", "Diff", "Show diff of a file", None),
+    ("diff", "Diff", "Show diffs", None),
+    ("init", "Init", "Init repository", None),
+    ("log", "Log", "Show commit log", None),
+    ("merge", "Merge", "Merge into current branch", None),
+    ("pull", "Pull", "Pull commits", None),
+    ("push", "Push", "Push commits", None),
+    ("references", "References", "Show references", None),
+    ("remotes", "Remotes", "Show remotes", None),
+    ("reset", "Reset", "Reset to a specific commit", None),
+    ("resolve", "Resolve", "Resolve conflicts", None),
+    ("revert", "Revert", "Revert changes", None),
+    ("settings", "Settings", "Turtle settings", "emblem-system-symbolic"),
+    ("stage", "Stage", "Stage parts of files", None),
+    ("submodules", "Submodules", "Manage submodules", None),
+    ("sync", "Sync", "Sync with remote", None),
+    ("unstage", "Unstage", "Unstage files", None),
+]
+
 try:
     import pygit2
 
@@ -225,6 +253,7 @@ def create_parser(program, description):
         "resolve": "Resolve conflicts in the working tree",
         "revert": "Revert changed files in the working tree",
         "settings": "Show and modify settings",
+        "settings_menu": "Show and modify menu entries",
         "stage": "Stage a file",
         "submodules": "Initialize, update or inspect submodules",
         "sync": "Pull, push or fetch changes from or to a remote repository",

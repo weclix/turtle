@@ -212,6 +212,19 @@
               </object>
             </child>
             <child>
+              <object class="AdwActionRow">
+                <property name="title">Modify Menu Entries</property>
+                <property name="subtitle">Modify visibility and order of menu items</property>
+                <child>
+                  <object class="GtkButton" id="plugins_modify_menu_items">
+                    <property name="valign">center</property>
+                    <property name="label">Modify</property>
+                    <signal name="clicked" handler="_modify_menu_items" />
+                  </object>
+                </child>
+              </object>
+            </child>
+            <child>
               <object class="AdwActionRow" id="plugins_install_row">
                 <property name="title">Install plugin</property>
                 <property name="subtitle">Install the Files plugin directly into $HOME/.local</property>

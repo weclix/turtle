@@ -8,7 +8,7 @@ from test_base import TestBase
 from turtlevcs.turtle_plugin import TurtlePlugin
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gio, GLib
+from gi.repository import Gio, GLib, Nautilus
 
 MAIN_LOOP = None
 
@@ -95,6 +95,12 @@ class TestTurtlePlugin(TestBase):
 
         nautilus_file = FileInfoMock(path)
 
+        menu_item = Nautilus.MenuItem(
+            name="name",
+            label="label",
+            tip="tip",
+            icon="icon")
+
         global MAIN_LOOP
         MAIN_LOOP = GLib.MainLoop()
 
@@ -124,7 +130,7 @@ class TestTurtlePlugin(TestBase):
 
         start = time.time()
 
-        items = plugin.create_menus([nautilus_file], "test_create_menus")
+        items = plugin.get_menu_items([nautilus_file], "test_create_menus")
 
         end = time.time()
         duration = end - start

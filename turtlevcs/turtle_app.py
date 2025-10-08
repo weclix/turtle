@@ -122,6 +122,9 @@ class TurtleApp(Adw.Application):
             case "settings":
                 from turtlevcs.dialogs.settings import SettingsWindow
                 self.window = SettingsWindow(self.path)
+            case "settings_menu":
+                from turtlevcs.dialogs.settings import SettingsMenuWindow
+                self.window = SettingsMenuWindow()
             case "stage":
                 from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog
 
