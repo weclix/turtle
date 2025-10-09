@@ -48,7 +48,7 @@ turtle_cli log ~/Projects/turtle
 ## Setup
 
 ### Flatpak
-There is a flatpak on flathub
+There is a flatpak [on flathub](https://flathub.org/apps/de.philippun1.turtle)
 ```
 sudo flatpak install flathub de.philippun1.turtle
 ```
