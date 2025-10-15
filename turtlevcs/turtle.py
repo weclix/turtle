@@ -20,6 +20,7 @@ import re
 import tempfile
 import pathlib
 import shutil
+import operator
 from enum import Enum
 import pygit2
 import pygit2.enums
@@ -136,6 +137,16 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
         except ImportError:
             pass
 
+class Commit():
+    """ a commit to span a graph of branch slices """
+
+    commit: pygit2.Commit
+    children: list
+
+    def __init__(self, commit: pygit2.Commit):
+        self.commit = commit
+        self.children = []
+
 
 class TurtleBase():
     """ a base class which creates and contains a turtle object """
@@ -173,6 +184,9 @@ class Turtle():
 
     def get_current_commit_hex(self):
         """ get hex of the currently checked out commit """
+        if self.repo.head_is_unborn:
+            return "0"
+
         return str(self.repo.head.target)
 
     def get_current_branch_name(self):
@@ -427,75 +441,138 @@ class Turtle():
         """ get commit log of current repo """
         commit_list = []
         seen = []
-        head_id = self.repo.head.target
+        references = []
+        sorted_branches = []
 
-        def add_target_to_list(branch, skip_head=True):
-            nonlocal commit_list
-            nonlocal seen
-            nonlocal head_id
-            try:
-                target_id = branch.resolve().target
-            except Exception as _ex:
-                target_id = head_id
-
-            if skip_head and not hide_local and target_id == head_id:
-                return
-
-            walker.push(target_id)
-            for s in seen:
-                walker.hide(s)
-            seen.append(target_id)
-            commit_list_temp = []
-
-            for commit in walker:
-                commit_list_temp.append(commit)
-
-            if len(commit_list_temp) > 0:
-                commit_list = commit_list_temp + commit_list
+        if self.repo.head_is_unborn:
+            return []
 
         if all_branches:
-            walker = self.repo.walk(None, pygit2.enums.SortMode.TOPOLOGICAL)
+            if self.repo.head_is_detached:
+                commit = self.repo.get(self.repo.head.target)
+                sorted_branches.append((commit.commit_time, "HEAD", self.repo.head.target))
 
-            # add local branches
-            if not hide_local:
-                for branch_name in self.repo.branches.local:
-                    branch = self.repo.branches[branch_name]
-                    add_target_to_list(branch)
-
-            # add remote branches
-            for branch_name in self.repo.branches.remote:
-                branch = self.repo.branches[branch_name]
-
-                if branch.remote_name in ignored_remotes:
-                    continue
-
-                add_target_to_list(branch)
-
-            if not hide_local:
-                # try to add the head last, so it appears on top
-                # will not be possible if head is part of a branch
-                add_target_to_list(None, skip_head=False)
-
+            for ref in self.repo.references:
+                if ref.startswith("refs/heads/"):
+                    if not hide_local:
+                        references.append(ref)
+                elif ref.startswith("refs/remotes/"):
+                    if len(ignored_remotes) == 0:
+                        references.append(ref)
+                    else:
+                        remote_name = ref.removeprefix("refs/remotes").split("/", 1)
+                        if remote_name not in ignored_remotes:
+                            references.append(ref)
+                elif ref.startswith("refs/tags/"):
+                    references.append(ref)
         else:
-            latest_commit_id = str(self.repo.head.target)
-            latest_commit = self.repo.revparse_single(latest_commit_id)
-            walker = self.repo.walk(latest_commit.id, pygit2.enums.SortMode.TOPOLOGICAL)
-            for commit in walker:
-                commit_list.append(commit)
-            seen.append(latest_commit.id)
-
+            references.append(self.repo.head.name)
             if upstream_branch and not self.repo.head_is_detached:
-                branch = self.repo.branches[self.repo.head.shorthand]
-                add_target_to_list(branch.upstream)
+                reference = self.repo.branches[self.repo.head.shorthand]
+                references.append(reference.upstream.name)
 
             if show_branches and isinstance(show_branches, str):
                 try:
                     branches = show_branches.split(",")
                     for branch_name in branches:
                         branch = self.repo.branches[branch_name]
-                        add_target_to_list(branch)
+                        references.append(branch.name)
                 except Exception as _ex:
                     pass # branch might not be available
+
+        # sort references by commit date
+        for reference_name in references:
+            try:
+                reference = self.repo.references[reference_name]
+                target = self.repo.get(reference.target)
+                if reference_name.startswith("refs/tags/"):
+                    target = self.repo.get(target.target)
+
+                sorted_branches.append((target.commit_time, reference.name, target.id))
+            except Exception as _ex:
+                pass # branch name might be invalid, i.e. from custom branch setting
+
+        sorted_branches = sorted(sorted_branches, key=operator.itemgetter(0), reverse=True)
+
+        # walk references and store commits
+        seen = []
+        seen_commits = []
+        branch_commits = []
+        walker = self.repo.walk(None, pygit2.enums.SortMode.TOPOLOGICAL)
+
+        for _time, name, target in sorted_branches:
+            commits = []
+
+            if str(target) not in seen_commits:
+                walker = self.repo.walk(target, pygit2.enums.SortMode.TOPOLOGICAL)
+
+                for s in seen:
+                    walker.hide(s)
+
+                for commit in walker:
+                    commits.append(Commit(commit))
+                    seen_commits.append(str(commit.id))
+
+                seen.append(target)
+                if len(commits) > 0:
+                    branch_commits.append((name, commits[:]))
+
+        # find root commit(s) and add directly to the commit_graph
+        commit_graph = []
+        branch_commits_old = branch_commits[:]
+        branch_commits.clear()
+        for name, commits in branch_commits_old:
+            if len(commits[-1].commit.parents) == 0:
+                commit_graph.extend(commits)
+            else:
+                branch_commits.append((name, commits))
+
+        def _search_for_parent(graph, commits, checked_commits):
+            index = len(graph) - 1
+            branch_index = len(commits) - 1
+            found_parent = None
+            while index >= 0 and len(commits) > 0:
+                try:
+                    for parent in commits[branch_index].commit.parents:
+                        if graph[index].commit.id == parent.id:
+                            found_parent = graph[index].commit.id
+                except Exception as _ex:
+                    pass
+                if found_parent:
+                    found_parent = None
+                    while branch_index >= 0:
+                        checked_commits.append(commits[branch_index].commit.short_id)
+                        if  len(commits[branch_index-1].commit.parents) > 1:
+                            all_parents_found = True
+                            for parent in commits[branch_index-1].commit.parents:
+                                if parent.short_id not in checked_commits:
+                                    all_parents_found = False
+                                    break
+                            if not all_parents_found:
+                                break
+                        branch_index -= 1
+                    if branch_index < 0:
+                        branch_index = 0
+                    graph[index].children.extend(commits[branch_index:len(commits)])
+                    commits = commits[0:branch_index]
+                    branch_index = len(commits) - 1
+                else:
+                    _search_for_parent(graph[index].children, commits, checked_commits)
+                index -= 1
+
+        # weave in other references
+        for name, commits in branch_commits:
+            checked_commits = []
+
+            _search_for_parent(commit_graph, commits, checked_commits)
+
+        # convert graph to list
+        def _add_commits_to_list(commits: list[Commit]):
+            for commit in commits:
+                _add_commits_to_list(commit.children)
+                commit_list.append(commit.commit)
+
+        _add_commits_to_list(commit_graph)
 
         return commit_list
 
