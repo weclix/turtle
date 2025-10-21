@@ -584,7 +584,7 @@ class Turtle():
         for ref_name in self.repo.references:
             if regex.match(ref_name):
                 ref = self.repo.references[ref_name]
-                commit = str(ref.target)
+                commit = str(ref.peel().id)
                 if commit in tag_dict:
                     tag_dict[commit].append((ref.name, ref.shorthand))
                 else:
