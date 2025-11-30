@@ -156,7 +156,8 @@ class TurtlePlugin(TurtleServiceConnector):
     def __create_submenu(self, path, additional, repo, is_file=False, non_repo=False):
         turtle_menu = self.menu_item_creator(
             name=self.__create_menu_item_name("Turtle", additional),
-            label="Turtle")
+            label="Turtle",
+            icon="de.philippun1.turtle-symbolic")
         submenu = self.menu_creator()
         try:
             turtle_menu.set_submenu(submenu)
@@ -304,13 +305,15 @@ class TurtlePlugin(TurtleServiceConnector):
 
         settings = self.menu_item_creator(
             name=self.__create_menu_item_name("Settings", additional),
-            label="Settings")
+            label="Settings",
+            icon="emblem-system-symbolic")
         settings.connect("activate", self._menu_activate_cb, "settings", path)
         submenu.append_item(settings)
 
         about = self.menu_item_creator(
             name=self.__create_menu_item_name("About", additional),
-            label="About")
+            label="About",
+            icon="help-about-symbolic")
         about.connect("activate", self._menu_activate_cb, "about", path)
         submenu.append_item(about)
 

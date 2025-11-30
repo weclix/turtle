@@ -27,7 +27,7 @@ class TurtleMenuProvider(GObject.GObject, Caja.MenuProvider, Caja.InfoProvider):
     def __init__(self):
         self.turtle = TurtlePlugin(self.__create_menu_item, self.__create_menu)
 
-    def __create_menu_item(self, name, label, tip="", icon=""):
+    def __create_menu_item(self, name, label, tip=None, icon=None):
         item = Caja.MenuItem(name=name,
                                    label=label,
                                    tip=tip,

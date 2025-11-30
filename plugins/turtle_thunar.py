@@ -29,7 +29,7 @@ class TurtleMenuProvider(GObject.GObject, Thunarx.MenuProvider):
             self.__create_menu_item,
             self.__create_menu)
 
-    def __create_menu_item(self, name, label, tip="", icon=""):
+    def __create_menu_item(self, name, label, tip=None, icon=None):
         item = Thunarx.MenuItem(
             name=name,
             label=label,

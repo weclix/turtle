@@ -30,7 +30,7 @@ class TurtleMenuProvider(GObject.GObject, Nautilus.MenuProvider, Nautilus.InfoPr
             self.__create_menu,
             Nautilus.info_provider_update_complete_invoke)
 
-    def __create_menu_item(self, name, label, tip="", icon=""):
+    def __create_menu_item(self, name, label, tip=None, icon=None):
         item = Nautilus.MenuItem(
             name=name,
             label=label,

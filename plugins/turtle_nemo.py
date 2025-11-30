@@ -30,7 +30,7 @@ class TurtleMenuProvider(GObject.GObject, Nemo.MenuProvider, Nemo.InfoProvider):
             self.__create_menu,
             Nemo.info_provider_update_complete_invoke)
 
-    def __create_menu_item(self, name, label, tip="", icon=""):
+    def __create_menu_item(self, name, label, tip=None, icon=None):
         item = Nemo.MenuItem(
             name=name,
             label=label,
