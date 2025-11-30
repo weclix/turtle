@@ -128,14 +128,16 @@ class TurtlePlugin(TurtleServiceConnector):
 
         commit = self.menu_item_creator(
             name=self.__create_menu_item_name("Commit", additional),
-            label=commit_label)
+            label=commit_label,
+            tip="Commit current changes")
         if len(file_list) > 0:
             path = ",".join(f.get_location().get_path() for f in file_list)
         commit.connect("activate", self._menu_activate_cb, "commit", path)
 
         sync = self.menu_item_creator(
             name=self.__create_menu_item_name("Sync", additional),
-            label="Sync")
+            label="Sync",
+            tip="Sync with remote")
         sync.connect("activate", self._menu_activate_cb, "sync", path)
 
         entries = [commit, sync]
@@ -146,7 +148,8 @@ class TurtlePlugin(TurtleServiceConnector):
                 if status[file] & pygit2.enums.FileStatus.WT_MODIFIED > 0:
                     diff_file = self.menu_item_creator(
                         name=self.__create_menu_item_name("Diff", additional),
-                        label="Diff")
+                        label="Diff",
+                        tip="Show diff of a file")
                     diff_file.connect("activate", self._menu_activate_cb, "diff_file", path)
 
                     entries.append(diff_file)
@@ -157,6 +160,7 @@ class TurtlePlugin(TurtleServiceConnector):
         turtle_menu = self.menu_item_creator(
             name=self.__create_menu_item_name("Turtle", additional),
             label="Turtle",
+            tip="Turtle submenu",
             icon="de.philippun1.turtle-symbolic")
         submenu = self.menu_creator()
         try:
@@ -168,31 +172,36 @@ class TurtlePlugin(TurtleServiceConnector):
         if non_repo:
             init = self.menu_item_creator(
                 name=self.__create_menu_item_name("Init", additional),
-                label="Init")
+                label="Init",
+                tip="Init repository")
             init.connect("activate", self._menu_activate_cb, "init", path)
             submenu.append_item(init)
 
             clone = self.menu_item_creator(
                 name=self.__create_menu_item_name("Clone", additional),
-                label="Clone")
+                label="Clone",
+                tip="Clone repository")
             clone.connect("activate", self._menu_activate_cb, "clone", path)
             submenu.append_item(clone)
         else:
             diff = self.menu_item_creator(
                 name=self.__create_menu_item_name("Diff", additional),
-                label="Diff")
+                label="Diff",
+                tip="Show diffs")
             diff.connect("activate", self._menu_activate_cb, "diff", path)
             submenu.append_item(diff)
 
             log = self.menu_item_creator(
                 name=self.__create_menu_item_name("Log", additional),
-                label="Log")
+                label="Log",
+                tip="Show commit log")
             log.connect("activate", self._menu_activate_cb, "log", path)
             submenu.append_item(log)
 
             add = self.menu_item_creator(
                 name=self.__create_menu_item_name("Add", additional),
-                label="Add")
+                label="Add",
+                tip="Add files to index")
             add.connect("activate", self._menu_activate_cb, "add", path)
             submenu.append_item(add)
 
@@ -207,105 +216,122 @@ class TurtlePlugin(TurtleServiceConnector):
                     if has_wt_status:
                         revert = self.menu_item_creator(
                             name=self.__create_menu_item_name("Revert", additional),
-                            label="Revert")
+                            label="Revert",
+                            tip="Revert changes")
                         revert.connect("activate", self._menu_activate_cb, "revert", path)
                         submenu.append_item(revert)
 
                         stage = self.menu_item_creator(
                             name=self.__create_menu_item_name("Stage", additional),
-                            label="Stage")
+                            label="Stage",
+                            tip="Stage parts of files")
                         stage.connect("activate", self._menu_activate_cb, "stage", path)
                         submenu.append_item(stage)
 
                     if has_index_status:
                         unstage = self.menu_item_creator(
                             name=self.__create_menu_item_name("Unstage", additional),
-                            label="Unstage")
+                            label="Unstage",
+                            tip="Unstage files")
                         unstage.connect("activate", self._menu_activate_cb, "unstage", path)
                         submenu.append_item(unstage)
             else:
                 # always show revert for non files
                 revert = self.menu_item_creator(
                     name=self.__create_menu_item_name("Revert", additional),
-                    label="Revert")
+                    label="Revert",
+                    tip="Revert working tree changes")
                 revert.connect("activate", self._menu_activate_cb, "revert", path)
                 submenu.append_item(revert)
 
             clean = self.menu_item_creator(
                 name=self.__create_menu_item_name("Clean", additional),
-                label="Clean")
+                label="Clean",
+                tip="Clean repository")
             clean.connect("activate", self._menu_activate_cb, "clean", path)
             submenu.append_item(clean)
 
             push = self.menu_item_creator(
                 name=self.__create_menu_item_name("Push", additional),
-                label="Push")
+                label="Push",
+                tip="Push commits")
             push.connect("activate", self._menu_activate_cb, "push", path)
             submenu.append_item(push)
 
             pull = self.menu_item_creator(
                 name=self.__create_menu_item_name("Pull", additional),
-                label="Pull")
+                label="Pull",
+                tip="Pull commits")
             pull.connect("activate", self._menu_activate_cb, "pull", path)
             submenu.append_item(pull)
 
             merge = self.menu_item_creator(
                 name=self.__create_menu_item_name("Merge", additional),
-                label="Merge")
+                label="Merge",
+                tip="Merge into current branch")
             merge.connect("activate", self._menu_activate_cb, "merge", path)
             submenu.append_item(merge)
 
             checkout = self.menu_item_creator(
                 name=self.__create_menu_item_name("Checkout", additional),
-                label="Checkout")
+                label="Checkout",
+                tip="Checkout a branch or commit")
             checkout.connect("activate", self._menu_activate_cb, "checkout", path)
             submenu.append_item(checkout)
 
             create_branch = self.menu_item_creator(
                 name=self.__create_menu_item_name("CreateBranch", additional),
-                label="Create Branch")
+                label="Create Branch",
+                tip="Create new branch at a specific commit")
             create_branch.connect("activate", self._menu_activate_cb, "create_branch", path)
             submenu.append_item(create_branch)
 
             create_tag = self.menu_item_creator(
                 name=self.__create_menu_item_name("CreateTag", additional),
-                label="Create Tag")
+                label="Create Tag",
+                tip="Create new tag at a specific commit")
             create_tag.connect("activate", self._menu_activate_cb, "create_tag", path)
             submenu.append_item(create_tag)
 
             resolve = self.menu_item_creator(
                 name=self.__create_menu_item_name("Resolve", additional),
-                label="Resolve")
+                label="Resolve",
+                tip="Resolve conflicts")
             resolve.connect("activate", self._menu_activate_cb, "resolve", path)
             submenu.append_item(resolve)
 
             reset = self.menu_item_creator(
                 name=self.__create_menu_item_name("Reset", additional),
-                label="Reset")
+                label="Reset",
+                tip="Reset to a specific commit")
             reset.connect("activate", self._menu_activate_cb, "reset", path)
             submenu.append_item(reset)
 
             references = self.menu_item_creator(
                 name=self.__create_menu_item_name("References", additional),
-                label="References")
+                label="References",
+                tip="Show references")
             references.connect("activate", self._menu_activate_cb, "references", path)
             submenu.append_item(references)
 
             remotes = self.menu_item_creator(
                 name=self.__create_menu_item_name("Remotes", additional),
-                label="Remotes")
+                label="Remotes",
+                tip="Show remotes")
             remotes.connect("activate", self._menu_activate_cb, "remotes", path)
             submenu.append_item(remotes)
 
             submodules = self.menu_item_creator(
                 name=self.__create_menu_item_name("Submodules", additional),
-                label="Submodules")
+                label="Submodules",
+                tip="Manage submodules")
             submodules.connect("activate", self._menu_activate_cb, "submodules", path)
             submenu.append_item(submodules)
 
         settings = self.menu_item_creator(
             name=self.__create_menu_item_name("Settings", additional),
             label="Settings",
+            tip="Turtle settings",
             icon="emblem-system-symbolic")
         settings.connect("activate", self._menu_activate_cb, "settings", path)
         submenu.append_item(settings)
@@ -313,6 +339,7 @@ class TurtlePlugin(TurtleServiceConnector):
         about = self.menu_item_creator(
             name=self.__create_menu_item_name("About", additional),
             label="About",
+            tip="About Turtle",
             icon="help-about-symbolic")
         about.connect("activate", self._menu_activate_cb, "about", path)
         submenu.append_item(about)
