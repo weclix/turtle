@@ -193,15 +193,18 @@ class TurtleService(dbus.service.Object):
         except Exception as _ex:
             return -1, status
 
-    @dbus.service.method(TURTLE_APP_ID, in_signature="xsb", out_signature="xibbbbb")
+    @dbus.service.method(TURTLE_APP_ID, in_signature="xsb", out_signature="xibbbbbsb")
     def status_for_path_flatpak(self, key, path, is_repo_base):
         """ calculate git status for path """
+
         status = -1
         show_emblems = False
         show_turtle_emblem = False
         show_status_emblem = False
         enable_everywhere = False
         restrict_to_home = True
+        menu_items_as_string = ""
+        show_branch_in_menu = True
         try:
             settings = get_settings()
             show_emblems = settings.get_boolean("show-emblems")
@@ -209,19 +212,19 @@ class TurtleService(dbus.service.Object):
             show_status_emblem = settings.get_boolean("show-status-emblem")
             enable_everywhere = settings.get_boolean("enable-everywhere")
             restrict_to_home = settings.get_boolean("restrict-to-home")
+            menu_items = settings.get_strv("menu-items")
+            menu_items_as_string = ",".join(menu_items)
+            show_branch_in_menu = settings.get_boolean("show-branch-in-menu")
 
             if show_emblems and show_status_emblem or not is_repo_base:
                 status = self.checker.check_path(path)
-
-            return key, status, \
-                show_emblems, show_turtle_emblem, \
-                show_status_emblem, enable_everywhere, \
-                restrict_to_home
         except Exception as _ex:
-            return -1, status, \
-                show_emblems, show_turtle_emblem, \
-                show_status_emblem, enable_everywhere, \
-                restrict_to_home
+            key = -1
+
+        return key, status, \
+            show_emblems, show_turtle_emblem, \
+            show_status_emblem, enable_everywhere, \
+            restrict_to_home, menu_items_as_string, show_branch_in_menu
 
     @dbus.service.method(TURTLE_APP_ID, out_signature="i")
     def get_pid(self):
