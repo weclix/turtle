@@ -18,6 +18,23 @@
   </description>
   <launchable type="desktop-id">de.philippun1.turtle.desktop</launchable>
   <releases>
+    <release date="2026-01-14" version="0.14">
+      <description>
+        <ul>
+          <li>add setting to reorder or hide menu entries</li>
+          <li>weave branches into log commit list to get a more readable graph</li>
+          <li>check if SSH agent is available</li>
+          <li>add branch name to plugin context menu commit entry</li>
+          <li>add timeout to trigger emblem status calculation less often</li>
+          <li>add tooltips and icons (only for supported file managers) to plugin menu entries</li>
+          <li>update flatpak plugin to use async emblem status calculation</li>
+          <li>minor fixes</li>
+        </ul>
+      </description>
+      <issues>
+        <issue url="https://gitlab.gnome.org/philippun1/turtle/-/issues/67">Feature Request: Add ability to re-arrange context menu entries</issue>
+      </issues>
+    </release>
     <release date="2025-05-25" version="0.13.3">
       <description>
         <ul>
@@ -343,7 +360,9 @@
     <keyword translate="no">git</keyword>
     <keyword translate="no">pygit2</keyword>
   </keywords>
-  <developer_name>Philipp Unger</developer_name>
+  <developer id="de.philippun1">
+    <name>Philipp Unger</name>
+  </developer>
   <update_contact>philipp.unger.1988@gmail.com</update_contact>
   <url type="homepage">https://gitlab.gnome.org/philippun1/turtle</url>
   <url type="bugtracker">https://gitlab.gnome.org/philippun1/turtle/-/issues</url>
