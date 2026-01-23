@@ -366,4 +366,5 @@
   <update_contact>philipp.unger.1988@gmail.com</update_contact>
   <url type="homepage">https://gitlab.gnome.org/philippun1/turtle</url>
   <url type="bugtracker">https://gitlab.gnome.org/philippun1/turtle/-/issues</url>
+  <url type="vcs-browser">https://gitlab.gnome.org/philippun1/turtle</url>
 </component>
