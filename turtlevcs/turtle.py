@@ -504,7 +504,7 @@ class Turtle():
             commits = []
 
             if str(target) not in seen_commits:
-                walker = self.repo.walk(target, pygit2.enums.SortMode.TOPOLOGICAL)
+                walker.push(target)
 
                 for s in seen:
                     walker.hide(s)
