@@ -45,8 +45,8 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
     agent = False
     agent_requested = False
     user_pass = None
-    storage_searched = None
-    url = None
+    storage_searched = False
+    url = ""
     store_password = False
     progress_callback = None
 
@@ -74,13 +74,14 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
             self.url = url
 
             return self.user_pass
-        elif pygit2.enums.CredentialType.SSH_KEY in allowed_types:
-            if self.agent_requested and not "SSH_AUTH_SOCK" in os.environ:
+
+        if pygit2.enums.CredentialType.SSH_KEY in allowed_types:
+            if self.agent_requested and "SSH_AUTH_SOCK" not in os.environ:
                 raise RuntimeError("SSH agent not available")
             self.agent_requested = True
             return turtlevcs.get_keypair()
-        else:
-            raise RuntimeError("Unsupported credential type")
+
+        raise RuntimeError("Unsupported credential type")
 
     def push_update_reference(self, _refname, message):
         if message is not None:
@@ -101,6 +102,7 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
                 return
 
             try:
+                # pylint: disable-next=import-outside-toplevel
                 import secretstorage
                 conn = secretstorage.dbus_init()
                 collection = secretstorage.get_default_collection(conn)
@@ -111,12 +113,13 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
                     "application": turtlevcs.TURTLE_APP_ID,
                     "url": self.url,
                     "user": user,
-                    }, secret=password)
+                    }, secret=password.encode())
             except ImportError:
                 pass
 
     def _search_credentials_for_url(self, url, user):
         try:
+            # pylint: disable-next=import-outside-toplevel
             import secretstorage
             conn = secretstorage.dbus_init()
             collection = secretstorage.get_default_collection(conn)
@@ -136,6 +139,8 @@ class TurtleCallbacks(pygit2.RemoteCallbacks):
                 return pygit2.UserPass(user, password)
         except ImportError:
             pass
+
+        return None
 
 class Commit():
     """ a commit to span a graph of branch slices """
@@ -160,7 +165,6 @@ class TurtleBase():
 
 class Turtle():
     """ turtle who takes care of the git stuff """
-    repo = None
 
     def __init__(self, path):
         self.repo = pygit2.Repository(path)
@@ -434,7 +438,7 @@ class Turtle():
 
     def log(self,
             all_branches=False,
-            ignored_remotes=[],
+            ignored_remotes=None,
             hide_local=False,
             upstream_branch=False,
             show_branches=None):
@@ -443,6 +447,9 @@ class Turtle():
         seen = []
         references = []
         sorted_branches = []
+
+        if not ignored_remotes:
+            ignored_remotes = []
 
         if self.repo.head_is_unborn:
             return []
@@ -540,6 +547,7 @@ class Turtle():
                     pass
                 if found_parent:
                     found_parent = None
+
                     while branch_index >= 0:
                         checked_commits.append(commits[branch_index].commit.short_id)
                         if  len(commits[branch_index-1].commit.parents) > 1:
@@ -551,8 +559,8 @@ class Turtle():
                             if not all_parents_found:
                                 break
                         branch_index -= 1
-                    if branch_index < 0:
-                        branch_index = 0
+
+                    branch_index = max(branch_index, 0)
                     graph[index].children.extend(commits[branch_index:len(commits)])
                     commits = commits[0:branch_index]
                     branch_index = len(commits) - 1
@@ -587,6 +595,7 @@ class Turtle():
     def get_file_from_index(self, file):
         """ store content of file from index into a tmp file and return temp file object """
         file_path = file.split("/")[-1]
+        # pylint: disable-next=consider-using-with
         temp = tempfile.NamedTemporaryFile(suffix=f"__INDEX_{file_path}")
 
         index = self.repo.index
@@ -611,6 +620,7 @@ class Turtle():
             commit = self.repo.revparse_single(commit_hex)
 
             file_path = file.split("/")[-1]
+            # pylint: disable-next=consider-using-with
             temp = tempfile.NamedTemporaryFile(suffix=f"__{commit.short_id}_{file_path}")
 
             index.read_tree(commit.tree)
@@ -632,9 +642,12 @@ class Turtle():
 
         return self.get_file_from_commit(commit_hex, file)
 
-    def get_branch_commit_dictionary(self, ignored_remotes=[], hide_local=False):
+    def get_branch_commit_dictionary(self, ignored_remotes=None, hide_local=False):
         """ get a dictionary [commit] = branch """
         branch_dict = {}
+
+        if not ignored_remotes:
+            ignored_remotes = []
 
         def add_branch_to_dict(branch):
             if not isinstance(branch.target, str):
@@ -654,8 +667,11 @@ class Turtle():
 
         return branch_dict
 
-    def get_tag_commit_dictionary(self, tag_dict={}):
+    def get_tag_commit_dictionary(self, tag_dict=None):
         """ get a dictionary [commit] = tag """
+
+        if not tag_dict:
+            tag_dict = {}
 
         regex = re.compile('^refs/tags/')
         for ref_name in self.repo.references:
@@ -817,7 +833,7 @@ class Turtle():
                 remotes.set_push_url(new_name, push_url)
             else:
                 try:
-                    remotes.set_push_url(new_name, None)
+                    remotes.set_push_url(new_name, "")
                 except Exception:
                     # we cannot unset an empty push url, ignore exception
                     pass
@@ -830,9 +846,9 @@ class Turtle():
         """ remove remote by name """
         self.repo.remotes.delete(name)
 
-    def get_revision_by_commit(self, hex):
+    def get_revision_by_commit(self, commit_hex):
         """ get revision object by commit """
-        return self.repo.revparse_single(hex)
+        return self.repo.revparse_single(commit_hex)
 
     def get_revision_by_branch(self, name):
         """ get revision object by branch name """
@@ -886,6 +902,7 @@ class Turtle():
         temp = None
         try:
             file_path = index.path.split("/")[-1]
+            # pylint: disable-next=consider-using-with
             temp = tempfile.NamedTemporaryFile(suffix=f"__{name}_{file_path}")
 
             blob = self.repo[index.id]
@@ -903,15 +920,14 @@ class Turtle():
          if so also return the merge_head """
         merge_path = self.repo.path + "MERGE_HEAD"
         try:
-            merge_file = open(merge_path, "r", encoding="utf8")
-            if merge_file is not None:
+            with open(merge_path, "r", encoding="utf8") as merge_file:
                 merge_head = merge_file.readline().strip()
                 is_merge = len(merge_head) > 0
 
                 return is_merge, merge_head
         except Exception as _ex:
             pass
-        return False, None
+        return False, ""
 
     def is_rebase_in_progress(self):
         """ check if a merge is currently in progress
@@ -920,8 +936,7 @@ class Turtle():
         rebase_merge_path = pathlib.Path(self.repo.path) / "rebase-merge"
         try:
             if rebase_merge_path.exists() and rebase_merge_path.is_dir():
-                rebase_file = open(rebase_path, "r", encoding="utf8")
-                if rebase_file is not None:
+                with open(rebase_path, "r", encoding="utf8") as rebase_file:
                     rebase_head = rebase_file.readline().strip()
                     is_rebase = len(rebase_head) > 0
 
@@ -1026,7 +1041,7 @@ class Turtle():
         finally:
             self.repo.index.write()
 
-    def merge(self, branch_name=None, commit_hash=None, ff_only=False, no_ff=False):
+    def merge(self, branch_name="", commit_hash=None, ff_only=False, no_ff=False):
         """ merge a branch or commit into the current branch """
 
         if ff_only and no_ff:
@@ -1039,6 +1054,7 @@ class Turtle():
         title = None
 
         merge_head = None
+        merge_head_name = ""
         if branch_name:
             branch = self.repo.branches[branch_name]
             merge_head = branch.target

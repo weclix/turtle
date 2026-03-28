@@ -22,6 +22,7 @@ from turtlevcs.dialogs import Notification, Question
 from turtlevcs.dialogs.base import DialogBase
 
 gi.require_version("Gtk", "4.0")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Gtk, Gio
 
 

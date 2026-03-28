@@ -25,8 +25,8 @@ from turtlevcs.turtle import TurtleCallbacks
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, GLib
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, GLib
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/add_submodules.ui")
@@ -150,8 +150,7 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
             # remove from .gitmodules
             path = str(self.turtle.get_full_file_path(".gitmodules"))
             # config.read_file(path)
-            gitmodules = open(path, "r", encoding="utf8")
-            if gitmodules is not None:
+            with open(path, "r", encoding="utf8") as gitmodules:
                 lines = gitmodules.readlines()
                 new_lines = []
                 is_current = False
@@ -165,12 +164,8 @@ class SubmodulesWindow(Adw.ApplicationWindow, DialogBase):
                     if not is_current:
                         new_lines.append(line)
 
-                gitmodules.close()
-
-            gitmodules = open(path, "w", encoding="utf8")
-            if gitmodules is not None:
+            with open(path, "w", encoding="utf8") as gitmodules:
                 gitmodules.writelines(new_lines)
-                gitmodules.close()
 
             # remove folder from index
             try:

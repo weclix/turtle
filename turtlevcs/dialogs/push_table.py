@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 import gi
 
 gi.require_version("Gtk", "4.0")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Gtk, Gio, GObject
 
 

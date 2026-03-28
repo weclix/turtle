@@ -22,8 +22,8 @@ from turtlevcs.dialogs.base import DialogBase, PullBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/pull.ui")
@@ -63,10 +63,13 @@ class PullWindow(Adw.ApplicationWindow, DialogBase, PullBase):
 
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
+        pull_action = PullAction.FETCH_ONLY
+
         if self.fetch_only.get_active():
             pull_action = PullAction.FETCH_ONLY
         elif self.fetch_and_merge.get_active():
             pull_action = PullAction.FETCH_AND_MERGE
         elif self.fetch_and_rebase.get_active():
             pull_action = PullAction.FETCH_AND_REBASE
+
         self._pull(pull_action=pull_action)

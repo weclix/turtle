@@ -22,8 +22,8 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, Gdk
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, Gdk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/plugin_installer.ui")

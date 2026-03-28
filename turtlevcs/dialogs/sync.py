@@ -22,8 +22,8 @@ from turtlevcs.dialogs.base import DialogBase, PushBase, PullBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, Gio
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, Gio
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/sync.ui")

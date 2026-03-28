@@ -22,8 +22,8 @@ from turtlevcs.dialogs import Question, Notification
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/remotes_dialog.ui")

@@ -16,9 +16,9 @@ You should have received a copy of the GNU General Public License
 along with Turtle. If not, see <https://www.gnu.org/licenses/>. 
 """
 import os
-from pygit2 import enums
 import tempfile
 from enum import Enum
+from pygit2 import enums
 import gi
 import turtlevcs
 from turtlevcs.dialogs import Notification, Question, Subprocess
@@ -27,6 +27,7 @@ from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Gtk, Gio, GObject
 
 class CommitSelection(Enum):
@@ -55,8 +56,8 @@ class CommitListModelEntryBase(GObject.Object):
         """ get path string, including old path if renamed """
         if self.old_path and self.path != self.old_path:
             return f"{self.old_path} → {self.path}"
-        else:
-            return self.path
+
+        return self.path
 
 class CommitListModelEntry(CommitListModelEntryBase):
     """ an entry in the commit model, which represents a single file """
@@ -67,7 +68,10 @@ class CommitListModelEntry(CommitListModelEntryBase):
     is_staged = False
     controller = None
 
-    def __init__(self, path, status, commit_hex=None, parent_hex=None, is_committed=False, old_path=None):
+    def __init__(
+            self, path, status,
+            commit_hex=None, parent_hex=None,
+            is_committed=False, old_path=None):
         CommitListModelEntryBase.__init__(self, path, old_path)
         self.status = status
         self.hex = commit_hex
@@ -198,10 +202,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
     """ commit dialog """
     __gtype_name__ = "CommitTable"
 
-    turtle = None
     parent_window = None
     model = CommitListModel()
-    select_all_checkbox = None
     selection_model = Gtk.Template.Child()
     column_selected = Gtk.Template.Child()
 
@@ -322,7 +324,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
     def _select_all(self, _gesture, _n_press, _x, _y):
         self.select_all_checkbox.activate()
         self.model.select_all(self.select_all_checkbox.get_active())
-        self.parent_window.update()
+        if self.parent_window:
+            self.parent_window.update()
 
     def _update_all_selected(self, _widget=None):
         self.select_all_checkbox.set_active(self.model.all_selected())
@@ -341,7 +344,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         if response:
             self.turtle.unstage(path)
 
-        self.parent_window.update()
+        if self.parent_window:
+            self.parent_window.update()
 
     def _revert_file_from_popover(self, _widget, data):
         name = data.get_string()
@@ -358,7 +362,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         if response:
             self.turtle.revert(path)
 
-        self.parent_window.update()
+        if self.parent_window:
+            self.parent_window.update()
 
     def _stage_file_from_popover(self, _widget, data):
         try:
@@ -374,7 +379,8 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                 dialog = StageConfirmDialog(
                     self.turtle, path, parent=self.parent_window, show_confirmation=False)
 
-            self.parent_window.show_new_window(dialog, close=False)
+            if self.parent_window:
+                self.parent_window.show_new_window(dialog, close=False)
         except Exception as ex:
             notification = Notification(str(ex), title="Failed Stage", parent=self.parent_window)
             notification.set_visible(True)
@@ -394,6 +400,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
                         path1 = temp1.name
                     else:
                         # TODO find a better way to do this
+                        # pylint: disable-next=consider-using-with
                         temp1 = tempfile.NamedTemporaryFile(
                             suffix=f"__-_{item.old_path.replace("/", "_")}")
                         path1 = temp1.name

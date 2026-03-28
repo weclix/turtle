@@ -103,9 +103,9 @@ class TurtleStatusChecker:
 
         if len(repo_status) > 0 or len(ignored_folders) > 0:
             if current_folder in repo_status:
-                if repo_status[current_folder] == pygit2.enums.FileStatus.STATUS_IGNORED:
+                if repo_status[current_folder] == pygit2.enums.FileStatus.IGNORED:
                     # folder is ignored, we can return at once
-                    return pygit2.enums.FileStatus.STATUS_IGNORED
+                    return pygit2.enums.FileStatus.IGNORED
 
             status_modified = [
                 pygit2.enums.FileStatus.CONFLICTED,
@@ -167,8 +167,6 @@ class TurtleStatusChecker:
 
 class TurtleService(dbus.service.Object):
     """ turtle dbus service """
-
-    checker = None
 
     def __init__(self, connection, object_path):
         dbus.service.Object.__init__(self, connection, object_path)

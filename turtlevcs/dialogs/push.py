@@ -21,8 +21,8 @@ from turtlevcs.dialogs.base import DialogBase, PushBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/push.ui")
@@ -42,7 +42,6 @@ class PushWindow(Adw.ApplicationWindow, DialogBase, PushBase):
 
     branch_name = None
     remote_name = None
-    push_table = None
 
     def __init__(self, path):
         Adw.ApplicationWindow.__init__(self)

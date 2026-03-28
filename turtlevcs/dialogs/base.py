@@ -21,6 +21,7 @@ from turtlevcs.turtle import TurtleBase, PullAction, CreateFrom
 from turtlevcs.dialogs.push_table import PushTable
 from turtlevcs.dialogs import Progress
 gi.require_version("Gtk", "4.0")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Gtk, Gdk, Gio, GLib
 
 
@@ -308,6 +309,7 @@ class BasedOnBase():
     source2 = CreateFrom.HEAD
 
     with_working_copy = False
+    second_source_log = False
 
     def __init__(self, with_working_copy=False):
         self.with_working_copy = with_working_copy
@@ -368,10 +370,11 @@ class BasedOnBase():
     def _get_base(self):
         if self.source is CreateFrom.HEAD:
             return self.turtle.get_current_commit_hex()
-        elif self.source is CreateFrom.BRANCH:
+
+        if self.source is CreateFrom.BRANCH:
             return self.branch_row.get_selected_item().get_string()
-        else:
-            return self.commit_row.get_text()
+
+        return self.commit_row.get_text()
 
     def _get_base_revision(self, second_source=False):
         revision = None
@@ -392,3 +395,22 @@ class BasedOnBase():
             revision = self.turtle.get_revision_by_commit(commit_hex)
 
         return revision
+
+    def _commit_search(self):
+        # avoid circular dependency
+        # pylint: disable-next=import-outside-toplevel
+        from turtlevcs.dialogs.log import LogWindow
+
+        log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
+        log.connect("commit-selected", self._commit_search_response)
+        log.set_transient_for(self)
+        log.set_modal(True)
+        log.set_visible(True)
+
+    def _commit_search_response(self, widget):
+        commit = widget.get_selected_commit()
+        if self.second_source_log:
+            self.commit_row2.set_text(commit.hex)
+        else:
+            self.commit_row.set_text(commit.hex)
+        widget.close()

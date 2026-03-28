@@ -163,7 +163,8 @@ def get_author(repo):
     """ get the author signature """
     if isinstance(repo, pygit2.Repository):
         return repo.default_signature
-    return None
+
+    raise RuntimeError("no author available")
 
 
 def get_keypair():
@@ -173,7 +174,7 @@ def get_keypair():
         if settings.get_boolean("specific-ssh-key"):
             key = settings.get_string("ssh-key")
             if len(key) > 0 and os.path.exists(key):
-                return pygit2.Keypair(None, f"{key}.pub", key, None)
+                return pygit2.Keypair("", f"{key}.pub", key, None)
         else:
             agent = settings.get_string("agent")
             if len(agent) > 0:
@@ -188,6 +189,7 @@ def can_store_password():
     """
     has_storage = False
     try:
+        # pylint: disable-next=import-outside-toplevel,unused-import
         import secretstorage
         has_storage = True
     except ImportError:
@@ -199,6 +201,7 @@ def get_credentials_from_dialog(url, username_from_url):
     """ open a dialog to get credentials """
     condition = Condition()
 
+    # pylint: disable-next=import-outside-toplevel
     from turtlevcs.dialogs.enter_credentials import EnterCredentials
 
     credentials = EnterCredentials(
@@ -222,7 +225,7 @@ def get_settings():
         settings = Gio.Settings(schema_id=TURTLE_APP_ID)
         return settings
 
-    return None
+    raise RuntimeError("settings not available")
 
 def is_flatpak():
     """ check if the application is running in a flatpak """

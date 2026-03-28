@@ -27,8 +27,8 @@ from turtlevcs.dialogs.base import DialogBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, Gdk, Gio, GObject
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, Gdk, Gio, GObject
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/settings_menu.ui")
@@ -195,9 +195,6 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
     service_shutdown_row = Gtk.Template.Child()
 
     open_dialog = None
-
-    repo = None
-    settings = None
 
     current_service_pid = None
 

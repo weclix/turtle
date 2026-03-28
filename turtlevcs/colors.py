@@ -17,6 +17,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 """
 import gi
 gi.require_version("Adw", "1")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Adw
 
 THEME_COLORS = [

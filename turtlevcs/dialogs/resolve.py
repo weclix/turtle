@@ -24,8 +24,8 @@ from turtlevcs.dialogs.commit import CommitWindow
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, Gio, GObject
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, Gio, GObject
 
 
 
@@ -61,10 +61,6 @@ class ResolveMethodDialog(Adw.MessageDialog):
     button_ours = Gtk.Template.Child()
     button_current = Gtk.Template.Child()
     button_triple = Gtk.Template.Child()
-
-    turtle = None
-
-    item = None
 
     def __init__(self, parent, turtle, item):
         Adw.MessageDialog.__init__(self, transient_for=parent)
@@ -126,7 +122,6 @@ class ResolveWindow(Adw.ApplicationWindow, DialogBase):
     merge_button = Gtk.Template.Child()
     selection_model = Gtk.Template.Child()
 
-    model = None
     original_message = ""
 
     file_resolve = None

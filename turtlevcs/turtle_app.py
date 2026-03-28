@@ -22,8 +22,8 @@ import turtlevcs
 from turtlevcs.dialogs import Notification
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, Gdk, Gio
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, Gdk, Gio
 
 
 class TurtleApp(Adw.Application):

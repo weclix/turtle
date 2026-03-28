@@ -24,8 +24,8 @@ from turtlevcs.dialogs.commit_table import CommitTable
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk
 
 
 class AddFileDialog(Notification, DialogBase):
@@ -53,7 +53,6 @@ class AddWindow(Adw.ApplicationWindow, DialogBase):
     add_button = Gtk.Template.Child()
     scolled_window = Gtk.Template.Child()
 
-    listview = None
     revert_instead_of_add = False
 
     def __init__(self, path, revert_instead_of_add=False):

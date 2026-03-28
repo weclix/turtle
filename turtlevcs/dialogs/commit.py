@@ -25,8 +25,8 @@ from turtlevcs.dialogs.commit_table import CommitTable, CommitSelection
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/commit.ui")
@@ -44,7 +44,6 @@ class CommitWindow(Adw.ApplicationWindow, DialogBase):
     show_ignored = Gtk.Template.Child()
     scolled_window = Gtk.Template.Child()
 
-    listview = None
     original_message = ""
 
     def __init__(self, path):

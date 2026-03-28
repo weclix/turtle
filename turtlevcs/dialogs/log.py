@@ -30,8 +30,8 @@ from turtlevcs.dialogs import Notification, Question, QuickSettings
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, Gdk, Gio, GLib, GObject
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, Gdk, Gio, GLib, GObject
 
 GRAPH_LINE_WIDTH = 18
 
@@ -130,8 +130,6 @@ class LogFilter(Gtk.Box):
     hidden_sources = Gtk.Template.Child()
 
     remotes_switches = {}
-    local_switch = None
-    branches_entry = None
 
     def __init__(self, available_remotes, hidden_remotes, hide_local, show_branches):
         Gtk.Box.__init__(self)
@@ -224,9 +222,8 @@ class LogCalculator():
         if not color_found:
             # colors may be used multiple times, find the (first) least used one
             lowest_color_index = self.branch_colors_in_use[0]
-            for i in self.branch_colors_in_use:
-                if i < lowest_color_index:
-                    lowest_color_index = i
+            for j in self.branch_colors_in_use:
+                lowest_color_index = min(lowest_color_index, j)
 
             index = self.branch_colors_in_use.index(lowest_color_index)
             self.branch_colors_in_use[index] += 1
@@ -302,8 +299,7 @@ class LogCalculator():
             revisions = next_revisions
             old_lines = lines
 
-            if len(entry.lines) > maximum:
-                maximum = len(entry.lines)
+            maximum = max(maximum, len(entry.lines))
 
             model_list.append(entry)
 
@@ -359,18 +355,11 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
     selection_model = Gtk.Template.Child()
     scrolled_window_commits = Gtk.Template.Child()
 
-    show_all_branches_action = None
-    show_upstream_branch_action = None
-
-    commit_table = None
-
     current_hex = None
     current_branch = None
     branch_tag_dict = {}
 
     select_mode = False
-
-    model = None
 
     selected_commit_hex = None
     last_selected_commit = 0
@@ -378,7 +367,6 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
     hidden_remotes = []
     hide_local = False
     show_branches = ""
-    config_path = None
 
     def __init__(self, path, select_button_visible=False):
         Adw.ApplicationWindow.__init__(self)
@@ -884,7 +872,8 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
                     super_box,
                     [
                         (f"Checkout {item.short_id}", "win.action-checkout-commit", item.hex),
-                        (f"Create branch at {item.short_id}", "win.action-create-branch-at", item.hex),
+                        (f"Create branch at {item.short_id}",
+                         "win.action-create-branch-at", item.hex),
                         (f"Create tag at {item.short_id}", "win.action-create-tag-at", item.hex),
                         (f"Reset to {item.short_id}", "win.action-reset", item.hex),
                     ],

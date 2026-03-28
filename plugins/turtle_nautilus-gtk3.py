@@ -18,6 +18,7 @@ along with Turtle. If not, see <https://www.gnu.org/licenses/>.
 import gi
 from turtlevcs.turtle_plugin import TurtlePlugin
 gi.require_version("Gtk", "3.0")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Nautilus, GObject
 
 

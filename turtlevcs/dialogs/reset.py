@@ -22,8 +22,8 @@ from turtlevcs.dialogs.base import DialogBase, BasedOnBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, GObject
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, GObject
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/reset.ui")
@@ -37,9 +37,6 @@ class ResetWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     reset_button = Gtk.Template.Child()
 
     commit_type_row = Gtk.Template.Child()
-    # soft_button = Gtk.Template.Child()
-    # mixed_button = Gtk.Template.Child()
-    # hard_button = Gtk.Template.Child()
 
     head_button = Gtk.Template.Child()
     branch_button = Gtk.Template.Child()
@@ -102,20 +99,7 @@ class ResetWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     @Gtk.Template.Callback()
     def _commit_search_button_handler(self, _widget):
-        # pylint: disable=C0415
-        # avoid circular dependency
-        from turtlevcs.dialogs.log import LogWindow
-        # pylint: enable=C0415
-        log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
-        log.connect("commit-selected", self._commit_search_response)
-        log.set_transient_for(self)
-        log.set_modal(True)
-        log.set_visible(True)
-
-    def _commit_search_response(self, widget):
-        commit = widget.get_selected_commit()
-        self.commit_row.set_text(commit.hex)
-        widget.close()
+        self._commit_search()
 
     def __update(self, quickupdate=False):
         self.reset_button.set_sensitive(False)

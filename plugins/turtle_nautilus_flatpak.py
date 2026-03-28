@@ -24,6 +24,7 @@ from dbus.mainloop.glib import DBusGMainLoop
 
 import gi
 gi.require_version("Gtk", "4.0")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Nautilus, GObject, Gio
 
 

@@ -45,12 +45,7 @@ class TurtlePlugin(TurtleServiceConnector):
     items_file = None
     items_background = None
 
-    menu_item_creator = None
-    menu_creator = None
-
     handles = {}
-
-    settings = None
 
     repo_time = 0
 
@@ -80,7 +75,9 @@ class TurtlePlugin(TurtleServiceConnector):
 
                 # update the repo status once repo folder is left or after 3 seconds to enforce
                 # a status update in service even if we do not leave repo folder, i.e. on F5 refresh
-                if not self.repo_background or self.repo_background.workdir != path + "/" or diff_time > 3:
+                if (not self.repo_background
+                    or self.repo_background.workdir != path + "/"
+                    or diff_time > 3):
                     self.repo_time = new_repo_time
                     self.repo_background = pygit2.Repository(path)
                     if self.settings.get_boolean("show-emblems"):
@@ -90,17 +87,17 @@ class TurtlePlugin(TurtleServiceConnector):
                 raise ex
 
             return self.repo_background
-        else:
-            try:
-                if self.repo_background and path.startswith(self.repo_background.workdir):
-                    self.repo_files = self.repo_background
-                else:
-                    self.repo_files = pygit2.Repository(path)
-            except Exception as ex:
-                self.repo_files = None
-                raise ex
 
-            return self.repo_files
+        try:
+            if self.repo_background and path.startswith(self.repo_background.workdir):
+                self.repo_files = self.repo_background
+            else:
+                self.repo_files = pygit2.Repository(path)
+        except Exception as ex:
+            self.repo_files = None
+            raise ex
+
+        return self.repo_files
 
     def _show_emblems(self):
         if self.is_test:
@@ -125,6 +122,7 @@ class TurtlePlugin(TurtleServiceConnector):
         return True
 
     def _open_turtle(self, module, path):
+        # pylint: disable-next=consider-using-with
         subprocess.Popen(["turtle_cli", module, path])
 
     def _menu_activate_cb(self, menu, module):
@@ -260,7 +258,7 @@ class TurtlePlugin(TurtleServiceConnector):
             try:
                 is_file = file.get_file_type() == Gio.FileType.REGULAR
             except Exception as _ex:
-                # TODO fallback for thunar
+                # fallback for thunar
                 is_file = not file.is_directory()
 
             show_menu = False
@@ -288,7 +286,7 @@ class TurtlePlugin(TurtleServiceConnector):
             try:
                 is_file = file.get_file_type() == Gio.FileType.REGULAR
             except Exception as _ex:
-                # TODO fallback for thunar
+                # fallback for thunar
                 is_file = not file.is_directory()
 
             # only use local files for now

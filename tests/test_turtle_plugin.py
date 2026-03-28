@@ -3,11 +3,11 @@ import sys
 import time
 import pytest
 import gi
-from gi.repository import GLib
 from test_base import TestBase
 from turtlevcs.turtle_plugin import TurtlePlugin
 
 gi.require_version("Gtk", "4.0")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Gio, GLib, Nautilus
 
 MAIN_LOOP = None
@@ -26,7 +26,6 @@ def finished_callback(_provider, _handle, _closure, _result):
 
 class FileInfoMock():
     """ FileInfoMock """
-    path = None
     emblems = []
 
     def __init__(self, path):

@@ -21,8 +21,8 @@ from turtlevcs.dialogs.base import DialogBase, BasedOnBase
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/merge.ui")
@@ -84,7 +84,7 @@ class MergeWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         summary = None
 
         try:
-            branch_name = None
+            branch_name = ""
             commit_hash = None
             if self.branch_button.get_active():
                 branch_name = self.branch_row.get_selected_item().get_string()
@@ -111,11 +111,6 @@ class MergeWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     def _progress_callback(self, message):
         pass
 
-    def _commit_search_response(self, widget):
-        commit = widget.get_selected_commit()
-        self.commit_row.set_text(commit.hex)
-        widget.close()
-
     @Gtk.Template.Callback()
     def _ok_clicked(self, widget):
         self.__merge()
@@ -132,12 +127,4 @@ class MergeWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     @Gtk.Template.Callback()
     def _commit_search_button_handler(self, _widget):
-        # pylint: disable=C0415
-        # avoid circular dependency
-        from turtlevcs.dialogs.log import LogWindow
-        # pylint: enable=C0415
-        log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
-        log.connect("commit-selected", self._commit_search_response)
-        log.set_transient_for(self)
-        log.set_modal(True)
-        log.set_visible(True)
+        self._commit_search()

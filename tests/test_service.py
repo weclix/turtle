@@ -7,6 +7,7 @@ from test_base import TestBase
 from turtlevcs.service import TurtleServiceConnector
 
 gi.require_version("Gtk", "4.0")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import GLib
 
 MAIN_LOOP = None

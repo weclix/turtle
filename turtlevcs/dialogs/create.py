@@ -22,13 +22,13 @@ from turtlevcs.dialogs.base import DialogBase, BasedOnBase, CreateFrom
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, GObject
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, GObject
 
 
 class CreateType(Enum):
     """ enum to specify the create dialog type"""
-    BRANCH = 0,
+    BRANCH = 0
     TAG = 1
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/create.ui")
@@ -172,11 +172,6 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
         self._set_progress_message(title, summary)
 
-    def _commit_search_response(self, widget):
-        commit = widget.get_selected_commit()
-        self.commit_row.set_text(commit.hex)
-        widget.close()
-
     @Gtk.Template.Callback()
     def _ok_clicked(self, _widget):
         self.__create()
@@ -207,12 +202,4 @@ class CreateWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
     @Gtk.Template.Callback()
     def _commit_search_button_handler(self, _widget):
-        # pylint: disable=C0415
-        # avoid circular dependency
-        from turtlevcs.dialogs.log import LogWindow
-        # pylint: enable=C0415
-        log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
-        log.connect("commit-selected", self._commit_search_response)
-        log.set_transient_for(self)
-        log.set_modal(True)
-        log.set_visible(True)
+        self._commit_search()

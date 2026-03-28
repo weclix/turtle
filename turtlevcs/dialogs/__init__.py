@@ -22,6 +22,7 @@ import gi
 import turtlevcs
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
+# pylint: disable-next=wrong-import-position,wrong-import-order
 from gi.repository import Adw, Gtk, GLib
 
 
@@ -55,10 +56,8 @@ class Information(Adw.MessageDialog):
 
 class Progress(Adw.MessageDialog, threading.Thread):
     """ progress dialog, runs a function in a thread and shows its progress """
-    functions = None
+    functions = []
     running = False
-    box = None
-    progress_bar = None
     close_on_finish = False
 
     def __init__(self, message, functions, parent=None, start_automatically=True):

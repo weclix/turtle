@@ -22,8 +22,8 @@ from turtlevcs.dialogs.commit_table import CommitTable
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw
-from gi.repository import Gtk, GObject, Gio
+# pylint: disable-next=wrong-import-position,wrong-import-order
+from gi.repository import Adw, Gtk, GObject, Gio
 
 
 @Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/diff.ui")
@@ -70,10 +70,6 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     head_label2 = Gtk.Template.Child()
     specific_commit_label2 = Gtk.Template.Child()
 
-    second_source_log = False
-
-    diff_table = None
-
     open_dialog = None
 
     is_updating = False
@@ -108,14 +104,6 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
         else:
             self.specific_commit_row.set_visible(False)
         super()._based_on_changed(second_source)
-
-    def _commit_search_response(self, widget):
-        commit = widget.get_selected_commit()
-        if self.second_source_log:
-            self.commit_row2.set_text(commit.hex)
-        else:
-            self.commit_row.set_text(commit.hex)
-        widget.close()
 
     def __update(self, quickupdate=False):
         self.is_updating = True
@@ -265,15 +253,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
     @Gtk.Template.Callback()
     def _commit_search_button_handler(self, widget):
         self.second_source_log = widget == self.commit_row_button2
-        # pylint: disable=C0415
-        # avoid circular dependency
-        from turtlevcs.dialogs.log import LogWindow
-        # pylint: enable=C0415
-        log = LogWindow(self.turtle.repo.workdir, select_button_visible=True)
-        log.connect("commit-selected", self._commit_search_response)
-        log.set_transient_for(self)
-        log.set_modal(True)
-        log.set_visible(True)
+        self._commit_search()
 
     # @Gtk.Template.Callback()
     # def _path_entry_changed_handler(self):
