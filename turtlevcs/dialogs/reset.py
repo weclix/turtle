@@ -64,6 +64,8 @@ class ResetWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
         self._based_on_changed_handler(self.head_button)
 
+        self.commit_type_row.set_selected(pygit2.enums.ResetMode.MIXED - 1)
+
     def _on_cancel_clicked(self):
         self.close()
 
