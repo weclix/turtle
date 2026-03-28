@@ -437,7 +437,7 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
         self._set_title_repo()
 
-        self.commit_table = CommitTable(self.turtle)
+        self.commit_table = CommitTable(self.turtle, parent_window=self)
         self.commit_table.column_selected.set_visible(False)
         self.scrolled_window_commits.set_child(self.commit_table)
 

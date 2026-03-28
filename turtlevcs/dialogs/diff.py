@@ -84,7 +84,7 @@ class DiffWindow(Adw.ApplicationWindow, DialogBase, BasedOnBase):
 
         self._set_title_repo(prefix="Diff")
 
-        self.diff_table = CommitTable(self.turtle)
+        self.diff_table = CommitTable(self.turtle, parent_window=self)
         self.diff_table.column_selected.set_visible(False)
         self.scolled_window.set_child(self.diff_table)
 

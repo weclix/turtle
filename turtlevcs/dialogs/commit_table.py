@@ -207,13 +207,13 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
     selection_model = Gtk.Template.Child()
     column_selected = Gtk.Template.Child()
 
-    def __init__(self, turtle, parent_window=None):
+    def __init__(self, turtle, parent_window):
         Gtk.ColumnView.__init__(self)
         PopoverBase.__init__(self)
 
         self.turtle = turtle
 
-        if parent_window is not None:
+        if parent_window:
             self.parent_window = parent_window
             parent_window._add_action("action-unstage-file", self._unstage_file_from_popover)
             parent_window._add_action("action-revert-file", self._revert_file_from_popover)
