@@ -136,7 +136,7 @@
                     <signal name="changed" handler="_commit_entry_changed_handler" />
                     <child>
                       <object class="GtkButton">
-                        <property name="icon-name">search-symbolic</property>
+                        <property name="icon-name">edit-find-symbolic</property>
                         <property name="valign">center</property>
                         <signal name="clicked" handler="_commit_search_button_handler" />
                       </object>

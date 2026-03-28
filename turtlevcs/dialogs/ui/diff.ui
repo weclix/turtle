@@ -151,7 +151,7 @@
                     <signal name="changed" handler="_commit_entry_changed_handler" />
                     <child>
                       <object class="GtkButton">
-                        <property name="icon-name">search-symbolic</property>
+                        <property name="icon-name">edit-find-symbolic</property>
                         <property name="valign">center</property>
                         <signal name="clicked" handler="_commit_search_button_handler" />
                       </object>
@@ -260,7 +260,7 @@
                     <signal name="changed" handler="_commit_entry_changed_handler" />
                     <child>
                       <object class="GtkButton" id="commit_row_button2">
-                        <property name="icon-name">search-symbolic</property>
+                        <property name="icon-name">edit-find-symbolic</property>
                         <property name="valign">center</property>
                         <signal name="clicked" handler="_commit_search_button_handler" />
                       </object>
@@ -294,7 +294,7 @@
                     <signal name="changed" handler="_path_entry_changed_handler" />
                     <child>
                       <object class="GtkButton">
-                        <property name="icon-name">search-symbolic</property>
+                        <property name="icon-name">edit-find-symbolic</property>
                         <property name="valign">center</property>
                         <signal name="clicked" handler="_path_search_button_handler" />
                       </object>
