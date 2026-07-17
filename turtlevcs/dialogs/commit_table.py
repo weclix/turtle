@@ -24,6 +24,7 @@ import turtlevcs
 from turtlevcs.dialogs import Notification, Question, Subprocess
 from turtlevcs.dialogs.base import PopoverBase
 from turtlevcs.dialogs.stage import StageDialog, StageConfirmDialog
+from turtlevcs.dialogs.helper import make_column_checkable
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -223,28 +224,7 @@ class CommitTable(Gtk.ColumnView, PopoverBase):
         # or use header-factory introduced in Gtk 4.12
         self.selection_model.set_model(self.model)
 
-        # TODO find a better way to do this
-        try:
-            self.select_all_checkbox = Gtk.CheckButton()
-            child = self.get_first_child()
-            while child is not None:
-                name = child.__class__.__name__
-                if name in ["GtkColumnViewRowWidget", "GtkListItemWidget"]:
-                    row_title = child.get_first_child()
-                    box = row_title.get_first_child()
-                    label = box.get_first_child()
-                    if label is not None:
-                        title = label.get_text()
-                        if title == "":
-                            box.remove(label)
-                            box.append(self.select_all_checkbox)
-                            gesture = Gtk.GestureClick()
-                            gesture.connect("pressed", self._select_all)
-                            row_title.add_controller(gesture)
-                            break
-                child = child.get_next_sibling()
-        except Exception as _ex:
-            pass
+        self.select_all_checkbox = make_column_checkable(self.get_first_child(), self._select_all)
 
     def update_model_with_status(self,
             status,

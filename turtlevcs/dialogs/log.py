@@ -27,6 +27,7 @@ from turtlevcs.turtle import PullAction, verify_message
 from turtlevcs.dialogs.base import DialogBase, PopoverBase
 from turtlevcs.dialogs.commit_table import CommitTable
 from turtlevcs.dialogs import Notification, Question, QuickSettings
+from turtlevcs.dialogs.log_filter import LogFilter
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -120,74 +121,6 @@ class LogListModel(GObject.Object, Gio.ListModel):
         old_length = len(self.items)
         self.items = items
         self.items_changed(0, old_length, len(self.items))
-
-
-@Gtk.Template(filename=f"{os.path.dirname(os.path.abspath(__file__))}/ui/log_filter.ui")
-class LogFilter(Gtk.Box):
-    """ log filter widget """
-    __gtype_name__ = "LogFilter"
-
-    hidden_sources = Gtk.Template.Child()
-
-    remotes_switches = {}
-
-    def __init__(self, available_remotes, hidden_remotes, hide_local, show_branches):
-        Gtk.Box.__init__(self)
-
-        # add local
-        row = Adw.ActionRow()
-        row.set_selectable(False)
-        row.set_title("Local")
-        row.set_subtitle("Local Branches")
-
-        self.local_switch = Gtk.Switch()
-        self.local_switch.set_valign(Gtk.Align.CENTER)
-        self.local_switch.set_active(not hide_local)
-        row.add_suffix(self.local_switch)
-
-        self.hidden_sources.append(row)
-
-        # add remotes
-        for remote in available_remotes:
-            row = Adw.ActionRow()
-            row.set_selectable(False)
-            row.set_title(remote.name)
-            row.set_subtitle(remote.url)
-
-            switch = Gtk.Switch()
-            switch.set_valign(Gtk.Align.CENTER)
-            switch.set_active(remote.name not in hidden_remotes)
-            row.add_suffix(switch)
-            self.remotes_switches[remote.name] = switch
-
-            self.hidden_sources.append(row)
-
-        branches_expander = Adw.ExpanderRow()
-        branches_expander.set_title("Show specific branches")
-        branches_expander.set_subtitle(
-            "Show branches even if all branches is not checked")
-        self.branches_entry = Adw.EntryRow()
-        self.branches_entry.set_title("Branch names, comma seperated list")
-        self.branches_entry.set_activates_default(True)
-        if show_branches:
-            self.branches_entry.set_text(show_branches)
-        branches_expander.add_row(self.branches_entry)
-        branches_expander.set_expanded(True)
-        self.hidden_sources.append(branches_expander)
-
-    def get_hidden_remotes(self):
-        """ get a list of all remotes that have been deselected """
-        hidden_remotes = []
-
-        for remote, switch in self.remotes_switches.items():
-            if switch.get_active() is False:
-                hidden_remotes.append(remote)
-
-        hide_local = not self.local_switch.get_active()
-
-        show_branches = self.branches_entry.get_text()
-
-        return hidden_remotes, hide_local, show_branches
 
 
 class LogCalculator():
@@ -464,7 +397,10 @@ class LogWindow(Adw.ApplicationWindow, DialogBase, PopoverBase, LogCalculator):
 
     def _open_branch_filter(self, _action, _data):
         remotes = self.turtle.get_remotes()
-        filter_widget = LogFilter(remotes, self.hidden_remotes, self.hide_local, self.show_branches)
+        branches = self.turtle.get_branches()
+        filter_widget = LogFilter(
+            remotes, branches,
+            self.hidden_remotes, self.hide_local, self.show_branches)
         settings = QuickSettings(
             "Filter Branches",
             "Filter branches by source and/or name",

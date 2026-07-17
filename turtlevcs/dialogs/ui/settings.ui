@@ -383,8 +383,8 @@
 
             <child>
               <object class="AdwActionRow">
-                <property name="title">Store Name Filter</property>
-                <property name="subtitle">Store name filter permanently</property>
+                <property name="title">Store Branch Name Filter</property>
+                <property name="subtitle">Store branch name filter permanently</property>
                 <child>
                   <object class="GtkSwitch" id="dialogs_log_save_name_filter">
                     <property name="valign">center</property>

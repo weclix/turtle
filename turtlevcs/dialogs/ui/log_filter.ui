@@ -4,11 +4,107 @@
   <template class="LogFilter" parent="GtkBox">
 
     <child>
-      <object class="GtkListBox" id="hidden_sources">
-        <property name="width-request">400</property>
-        <style>
-          <class name="boxed-list"/>
-        </style>
+      <object class="GtkBox">
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
+
+        <child>
+          <object class="AdwViewSwitcher">
+            <property name="stack">stack</property>
+            <property name="policy">wide</property>
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwViewStack" id="stack">
+            <property name="vexpand">true</property>
+            
+            <child>
+              <object class="AdwViewStackPage" id="page_branches">
+                <property name="title">Branches</property>
+                <property name="icon-name">send-to-symbolic</property>
+                <property name="child">
+                  <object class="GtkBox">
+                    <property name="orientation">vertical</property>
+                    <child>
+                      <object class="GtkEntry" id="branch_filter_entry">
+                        <property name="placeholder-text">Type to filter branches...</property>
+                        <signal name="changed" handler="_branch_filter_changed_handler" />
+                      </object>
+                    </child>
+                    <child>
+                      <object class="GtkScrolledWindow">
+                        <property name="margin-top">6</property>
+                        <property name="height-request">400</property>
+                        <child>
+                          <object class="GtkColumnView" id="branch_filter_view">
+                            <property name="vexpand">true</property>
+                            <property name="model">
+                              <object class="GtkSingleSelection" id="selection_model">
+                              </object>
+                            </property>
+                            <style>
+                              <class name="card"/>
+                            </style>
+                            <child>
+                              <object class="GtkColumnViewColumn" id="column_selected">
+                                <property name="title"></property>
+                                <property name="factory">
+                                  <object class="GtkSignalListItemFactory">
+                                    <signal name="setup" handler="_column_selected_setup_handler" />
+                                    <signal name="teardown" handler="_column_selected_teardown_handler" />
+                                    <signal name="bind" handler="_column_selected_bind_handler" />
+                                  </object>
+                                </property>
+                              </object>
+                            </child>
+                            <child>
+                              <object class="GtkColumnViewColumn">
+                                <property name="title">Branch</property>
+                                <property name="expand">1</property>
+                                <property name="factory">
+                                  <object class="GtkSignalListItemFactory">
+                                    <signal name="setup" handler="_column_branch_setup_handler" />
+                                    <signal name="teardown" handler="_column_branch_teardown_handler" />
+                                    <signal name="bind" handler="_column_branch_bind_handler" />
+                                    <signal name="unbind" handler="_column_branch_unbind_handler" />
+                                  </object>
+                                </property>
+                              </object>
+                            </child>
+                          </object>
+                        </child>
+                      </object>
+                    </child>
+                  </object>
+                </property>
+              </object>
+            </child>
+
+            <child>
+              <object class="AdwViewStackPage" id="page_remotes">
+                <property name="title">Remotes</property>
+                <property name="icon-name">network-server-symbolic</property>
+                <property name="child">
+                  <object class="GtkListBox" id="hidden_sources">
+                    <property name="width-request">400</property>
+                    <style>
+                      <class name="boxed-list"/>
+                    </style>
+                  </object>
+                </property>
+              </object>
+            </child>
+
+          </object>
+        </child>
+
+        <child>
+          <object class="AdwViewSwitcherBar" id="switcher_bar">
+            <property name="stack">stack</property>
+          </object>
+        </child>
+
       </object>
     </child>
 

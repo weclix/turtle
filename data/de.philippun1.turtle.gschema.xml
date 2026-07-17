@@ -167,9 +167,9 @@
     </key>
     <key name="log-save-name-filter" type="b">
       <default>false</default>
-      <summary>Save name filter</summary>
+      <summary>Save branch name filter</summary>
       <description>
-        Save name filter permanently
+        Save branch name filter permanently
       </description>
     </key>
 

@@ -815,6 +815,12 @@ class Turtle():
 
         return remotes
 
+    def get_branches(self):
+        """ get branches """
+        branches = self.repo.branches
+
+        return branches
+
     def get_remote_url_by_name(self, name):
         """ get urls for remote """
         remote = self.repo.remotes[name]
