@@ -203,6 +203,7 @@ class SettingsWindow(Adw.PreferencesWindow, DialogBase):
         DialogBase.__init__(self, path, no_turtle=True)
 
         self.settings = turtlevcs.get_settings()
+        self.repo = None
 
         try:
             if path is not None:
